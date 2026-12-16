@@ -17,3 +17,10 @@ linux/chroot/
 linux/binary/
 
 __pycache__/
+
+# .NET (app/)
+app/**/bin/
+app/**/obj/
+app/**/TestResults/
+*.user
+.vs/

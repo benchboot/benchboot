@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A regra de dependência da Clean Architecture verificada por teste. -->
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BenchBoot.Dominio\BenchBoot.Dominio.csproj" />
+    <ProjectReference Include="..\..\src\BenchBoot.Aplicacao\BenchBoot.Aplicacao.csproj" />
+    <ProjectReference Include="..\..\src\BenchBoot.Infraestrutura\BenchBoot.Infraestrutura.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,57 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{csproj,props,targets,slnx,xml,xaml,manifest,json,yml,yaml}]
+indent_size = 2
+
+[*.cs]
+# Organização
+dotnet_sort_system_directives_first = true
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_using_directive_placement = outside_namespace:warning
+
+# Clareza
+csharp_prefer_braces = true:warning
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_readonly_field = true:warning
+dotnet_style_prefer_auto_properties = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_style_predefined_type_for_locals_parameters_members = true:warning
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+
+# Nomes
+dotnet_naming_rule.interfaces_comecam_com_i.symbols = interfaces
+dotnet_naming_rule.interfaces_comecam_com_i.style = prefixo_i
+dotnet_naming_rule.interfaces_comecam_com_i.severity = warning
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.prefixo_i.required_prefix = I
+dotnet_naming_style.prefixo_i.capitalization = pascal_case
+
+dotnet_naming_rule.campos_privados_com_sublinhado.symbols = campos_privados
+dotnet_naming_rule.campos_privados_com_sublinhado.style = sublinhado
+dotnet_naming_rule.campos_privados_com_sublinhado.severity = warning
+dotnet_naming_symbols.campos_privados.applicable_kinds = field
+dotnet_naming_symbols.campos_privados.applicable_accessibilities = private
+dotnet_naming_symbols.campos_privados.required_modifiers =
+dotnet_naming_style.sublinhado.required_prefix = _
+dotnet_naming_style.sublinhado.capitalization = camel_case
+
+# Campos static readonly e const seguem PascalCase
+dotnet_naming_rule.constantes_pascal.symbols = constantes
+dotnet_naming_rule.constantes_pascal.style = pascal
+dotnet_naming_rule.constantes_pascal.severity = warning
+dotnet_naming_symbols.constantes.applicable_kinds = field
+dotnet_naming_symbols.constantes.required_modifiers = static, readonly
+dotnet_naming_style.pascal.capitalization = pascal_case
+
+# Segurança: regras de análise de segurança tratadas como erro
+dotnet_analyzer_diagnostic.category-Security.severity = error

@@ -3,3 +3,6 @@
 *.cmd    text eol=crlf
 *.sh     text eol=lf
 linux/** text eol=lf
+
+# App .NET: LF em todo lugar para o dotnet format dar o mesmo resultado no Windows e no CI
+app/** text eol=lf

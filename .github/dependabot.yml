@@ -1,0 +1,20 @@
+# Atualizações de dependências por PR (cada uma passa pela esteira antes do merge).
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /app
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: chore(app)
+    groups:
+      testes:
+        patterns: ['xunit*', 'Microsoft.Testing.*', 'Shouldly', 'NSubstitute', 'NetArchTest*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci

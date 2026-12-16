@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Interface WPF (MVVM). Só conversa com a Aplicação; a Infraestrutura entra pela composição. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>BenchBoot</AssemblyName>
+    <RootNamespace>BenchBoot.App</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BenchBoot.Aplicacao\BenchBoot.Aplicacao.csproj" />
+    <ProjectReference Include="..\BenchBoot.Infraestrutura\BenchBoot.Infraestrutura.csproj" />
+  </ItemGroup>
+</Project>

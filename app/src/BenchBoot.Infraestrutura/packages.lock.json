@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "benchboot.aplicacao": {
+        "type": "Project",
+        "dependencies": {
+          "BenchBoot.Dominio": "[0.1.0, )"
+        }
+      },
+      "benchboot.dominio": {
+        "type": "Project"
+      }
+    }
+  }
+}

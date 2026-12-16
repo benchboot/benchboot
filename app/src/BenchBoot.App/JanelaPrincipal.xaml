@@ -1,0 +1,14 @@
+<Window x:Class="BenchBoot.App.JanelaPrincipal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BenchBoot"
+        Width="1120" Height="720" MinWidth="960" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="#F4F6F9">
+    <!-- Esqueleto: as telas do protótipo aprovado entram na entrega 5. -->
+    <Grid>
+        <TextBlock Text="BenchBoot"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   FontSize="26" FontWeight="SemiBold" Foreground="#15202B" />
+    </Grid>
+</Window>

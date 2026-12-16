@@ -1,0 +1,21 @@
+<Project>
+  <!-- Regras de qualidade aplicadas a todos os projetos do app (Clean Code checado no build). -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
+    <!-- Permite compilar o projeto WPF fora do Windows (só build; o app roda no Windows). -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Company>Fabrintek</Company>
+    <Product>BenchBoot</Product>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

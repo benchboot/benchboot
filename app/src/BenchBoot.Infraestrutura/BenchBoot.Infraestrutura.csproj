@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Implementa as portas: GitHub Releases, discos USB, Ventoy, cache, credenciais. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BenchBoot.Aplicacao\BenchBoot.Aplicacao.csproj" />
+  </ItemGroup>
+</Project>
