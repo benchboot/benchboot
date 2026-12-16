@@ -23,15 +23,20 @@ BIOS e UEFI (com Secure Boot) e traz:
 | `winpe/` | Build do WinPE: script de preparação (PowerShell), scripts PEBakery da BenchBoot, perfil de build |
 | `linux/` | Build do Linux Live de diagnóstico (Debian `live-build`) e o utilitário `bb-diag` |
 | `ventoy/` | `ventoy.json` com menu, nomes amigáveis e tema |
-| `tools/` | `manifest.json`: catálogo de ferramentas, licença e decisão |
+| `tools/` | `manifest.json` (catálogo), scripts para publicar e baixar ISOs dos Releases |
+| `isos/` | Lista das ISOs de terceiros espelhadas nos Releases |
+| `.github/workflows/` | Build do Linux Live e espelhamento das ISOs de terceiros |
 | `docs/` | Arquitetura e roteiro de testes do protótipo |
 
 ## Como gerar
 
 1. **WinPE** (numa máquina Windows 10/11 x64): veja [`winpe/README.md`](winpe/README.md).
 2. **Linux Live** (numa máquina ou VM Debian/Ubuntu): veja [`linux/README.md`](linux/README.md).
-3. **Pendrive**: instale o Ventoy no pendrive, copie os `.iso` para a raiz e a pasta
-   `ventoy/ventoy/` para `/ventoy/` do pendrive. Veja [`ventoy/README.md`](ventoy/README.md).
+3. **Pendrive**: instale o Ventoy, rode `tools/baixar-isos.ps1` para baixar as ISOs dos
+   Releases e copie `ventoy/ventoy/` para `/ventoy/`. Veja [`ventoy/README.md`](ventoy/README.md).
+
+As ISOs ficam nos **Releases** do GitHub (nunca no Git). Como publicar e baixar:
+[`docs/releases.md`](docs/releases.md).
 
 ## Status
 

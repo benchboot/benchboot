@@ -1,0 +1,23 @@
+# Ventoy (motor de boot)
+
+Usamos o [Ventoy](https://www.ventoy.net) (GPLv3) sem modificações: boot em BIOS e UEFI,
+com Secure Boot. Baixe sempre do [GitHub oficial](https://github.com/ventoy/Ventoy/releases).
+
+## Montar o pendrive (manual, até o app montador da etapa 3 ficar pronto)
+
+1. Rode o `Ventoy2Disk.exe`, escolha o pendrive, em **Opção > Suporte Secure Boot** marque
+   a opção e clique em **Instalar** (apaga o pendrive).
+2. Baixe as ISOs dos Releases do GitHub para a raiz do pendrive (hash conferido):
+   `.\tools\baixar-isos.ps1 -Destino E:\` e, para o Windows,
+   `.\tools\baixar-windows.ps1 -Destino E:\ -Windows 11`.
+   Detalhes em [`docs/releases.md`](../docs/releases.md).
+3. Copie a pasta `ventoy/ventoy/` deste repositório para `/ventoy/` do pendrive.
+4. Crie a pasta `Laudos` na raiz do pendrive.
+
+Na primeira inicialização com Secure Boot, o Ventoy pede para registrar a chave
+(*Enroll key*): é uma vez por máquina.
+
+## `ventoy.json`
+
+Define nomes amigáveis no menu e a ordem dos itens. O tema visual da BenchBoot
+(`/ventoy/theme/`) entra quando tivermos a arte.

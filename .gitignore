@@ -15,3 +15,5 @@ linux/.build/
 linux/cache/
 linux/chroot/
 linux/binary/
+
+__pycache__/

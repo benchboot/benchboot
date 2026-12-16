@@ -1,0 +1,47 @@
+{
+  "control": [
+    {
+      "VTOY_DEFAULT_MENU_MODE": "0"
+    },
+    {
+      "VTOY_TREE_VIEW_MENU_STYLE": "0"
+    },
+    {
+      "VTOY_MENU_TIMEOUT": "15"
+    },
+    {
+      "VTOY_DEFAULT_IMAGE": "/BB-Live.iso"
+    },
+    {
+      "VTOY_FILT_DOT_UNDERSCORE_FILE": "1"
+    }
+  ],
+  "menu_alias": [
+    {
+      "image": "/BB-Live.iso",
+      "alias": "1. BB Live: Windows Live (WinPE)"
+    },
+    {
+      "image": "/BB-Diag-Linux.iso",
+      "alias": "2. BB Diag (Linux): GPU, bateria e fonte"
+    },
+    {
+      "image": "/Windows11-x64-PTBR.iso",
+      "alias": "3. Instalar Windows 11 (ISO oficial Microsoft)"
+    },
+    {
+      "image": "/Windows10-x64-PTBR.iso",
+      "alias": "4. Instalar Windows 10 (ISO oficial Microsoft)"
+    }
+  ],
+  "menu_class": [
+    {
+      "key": "BB-Live",
+      "class": "windows"
+    },
+    {
+      "key": "BB-Diag-Linux",
+      "class": "debian"
+    }
+  ]
+}

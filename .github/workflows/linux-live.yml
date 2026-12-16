@@ -1,0 +1,51 @@
+name: Linux Live de diagnóstico
+
+# Gera BB-Diag-Linux.iso num container Debian 13.
+# - Manual (Run workflow): a ISO fica como artifact por 7 dias, para teste.
+# - Tag v*: a ISO é anexada ao Release da versão (criado se não existir).
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espaço em disco
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Gerar ISO (live-build em Debian trixie)
+        run: |
+          docker run --rm --privileged -v "$PWD:/src" -w /src debian:trixie bash -c '
+            apt-get update &&
+            apt-get install -y --no-install-recommends live-build ca-certificates &&
+            ./linux/build.sh'
+          sudo chown -R "$USER" out
+          ls -lh out
+          test "$(stat -c %s out/BB-Diag-Linux.iso)" -lt 2147483648 || { echo "ISO passou de 2 GiB"; exit 1; }
+          (cd out && sha256sum BB-Diag-Linux.iso > BB-Diag-Linux.iso.sha256)
+
+      - name: Guardar como artifact
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: BB-Diag-Linux
+          path: out/BB-Diag-Linux.iso*
+          retention-days: 7
+
+      - name: Anexar ao Release da versão
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          gh release view "$tag" >/dev/null 2>&1 || \
+            gh release create "$tag" --title "BenchBoot $tag" --notes "Versão $tag do pendrive BenchBoot."
+          gh release upload "$tag" out/BB-Diag-Linux.iso out/BB-Diag-Linux.iso.sha256 --clobber

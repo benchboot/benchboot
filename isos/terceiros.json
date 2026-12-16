@@ -1,0 +1,41 @@
+{
+  "$comment": "ISOs de terceiros (só open source / redistribuição permitida) espelhadas nos Releases do GitHub pelo workflow 'Espelhar ISOs'. Para atualizar uma versão, edite aqui e rode o workflow. ISOs do Windows NÃO entram aqui (termos da Microsoft): use tools/baixar-windows.ps1.",
+  "isos": [
+    {
+      "id": "rescuezilla",
+      "nome": "Rescuezilla",
+      "licenca": "GPL-3.0",
+      "tipo": "github",
+      "repo": "rescuezilla/rescuezilla",
+      "padrao": "64bit.*\\.iso$"
+    },
+    {
+      "id": "memtest86plus",
+      "nome": "Memtest86+",
+      "licenca": "GPL-2.0",
+      "tipo": "github",
+      "repo": "memtest86plus/memtest86plus",
+      "padrao": "x86_64.*\\.iso(\\.zip)?$"
+    },
+    {
+      "id": "clonezilla",
+      "nome": "Clonezilla Live",
+      "licenca": "GPL-2.0",
+      "tipo": "url",
+      "versao": "3.3.3-37",
+      "arquivo": "clonezilla-live-3.3.3-37-amd64.iso",
+      "url": "https://sourceforge.net/projects/clonezilla/files/clonezilla_live_stable/3.3.3-37/clonezilla-live-3.3.3-37-amd64.iso/download",
+      "sha256": ""
+    },
+    {
+      "id": "gparted",
+      "nome": "GParted Live",
+      "licenca": "GPL-2.0",
+      "tipo": "url",
+      "versao": "1.8.0-2",
+      "arquivo": "gparted-live-1.8.0-2-amd64.iso",
+      "url": "https://sourceforge.net/projects/gparted/files/gparted-live-stable/1.8.0-2/gparted-live-1.8.0-2-amd64.iso/download",
+      "sha256": ""
+    }
+  ]
+}

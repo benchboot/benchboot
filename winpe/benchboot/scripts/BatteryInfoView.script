@@ -1,0 +1,47 @@
+[Main]
+Title=BatteryInfoView (BenchBoot)
+Description=BatteryInfoView (NirSoft) mostra capacidade de fabrica, capacidade atual, desgaste, ciclos e tensao da bateria. Freeware com redistribuicao gratuita permitida.
+Author=Fabrintek
+Level=5
+Selected=True
+Mandatory=False
+Version=1.0.0.0
+Date=2026-12-16
+
+[Variables]
+%ProgramFolder%="BatteryInfoView"
+%ProgramExe%="BatteryInfoView.exe"
+%DownloadURLx86%=https://www.nirsoft.net/utils/batteryinfoview.zip
+%DownloadURLx64%=https://www.nirsoft.net/utils/batteryinfoview.zip
+%SetupFile%="BatteryInfoView.zip"
+
+[Process]
+Echo,"Processing %ScriptTitle%..."
+
+If,%cb_AlwaysDownload%,Equal,True,DirDeleteEx,"%ProgramsCache%\%ProgramFolder%"
+If,Not,ExistFile,"%ProgramsCache%\%ProgramFolder%\%SetupFile%",Run,%ScriptFile%,DownloadProgram
+Echo,"Extracting files..."
+Decompress,"%ProgramsCache%\%ProgramFolder%\%SetupFile%","%TargetPrograms%\%ProgramFolder%"
+
+// Traducao pt-BR (NirSoft)
+If,Not,ExistFile,"%ProgramsCache%\%ProgramFolder%\BatteryInfoView-ptBR.zip",Begin
+  WebGet,"https://www.nirsoft.net/utils/trans/batteryinfoview_brazilian_portuguese.zip","%ProgramsCache%\%ProgramFolder%\BatteryInfoView-ptBR.zip",NOERR
+End
+If,ExistFile,"%ProgramsCache%\%ProgramFolder%\BatteryInfoView-ptBR.zip",Decompress,"%ProgramsCache%\%ProgramFolder%\BatteryInfoView-ptBR.zip","%TargetPrograms%\%ProgramFolder%"
+
+If,%cb_DesktopShc%,Equal,True,AddShortcut,Desktop,"","Bateria - BatteryInfoView","%PEPrograms%\%ProgramFolder%\%ProgramExe%","","%PEPrograms%\%ProgramFolder%"
+If,%cb_StartMenuShc%,Equal,True,AddShortcut,StartMenu,"BenchBoot\Bateria","BatteryInfoView","%PEPrograms%\%ProgramFolder%\%ProgramExe%","","%PEPrograms%\%ProgramFolder%"
+
+[DownloadProgram]
+Echo,"Downloading %ScriptTitle%..."
+WebGet,%DownloadURLx64%,"%ProgramsCache%\%ProgramFolder%\%SetupFile%",NOERR
+If,Not,#r,Equal,200,Halt,"Download failed: The code returned was [#r]."
+
+[ClearDownloadCache]
+DirDeleteEx,"%ProgramsCache%\%ProgramFolder%"
+
+[Interface]
+btn_PurgeCache="Limpar cache",1,8,5,5,110,25,ClearDownloadCache,False
+cb_AlwaysDownload="Sempre baixar a versao mais nova",1,3,12,54,220,18,False
+cb_DesktopShc="Atalho na Area de Trabalho",1,3,12,80,200,18,True
+cb_StartMenuShc="Atalho no Menu Iniciar",1,3,12,102,200,18,True

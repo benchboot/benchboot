@@ -1,0 +1,426 @@
+{
+  "$comment": "Catálogo de ferramentas do pendrive BenchBoot. Espelho da planilha tools/manifest.json (fonte da verdade para decisões). Binários nunca são versionados.",
+  "decisoes_validas": [
+    "Incluir",
+    "Avaliar licença",
+    "Comprar licença",
+    "Não incluir"
+  ],
+  "atualizado_em": "2026-12-16",
+  "ferramentas": [
+    {
+      "nome": "GPU-Z",
+      "categoria": "Análise de GPU",
+      "licenca": "Freeware (TechPowerUp)",
+      "uso_comercial": "Verificar",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://www.techpowerup.com/gpuz/",
+      "onde_entra": "winpe:PhoenixPE/Applications/System Information/GPU-Z.script"
+    },
+    {
+      "nome": "Kaspersky Rescue Disk",
+      "categoria": "Antivírus",
+      "licenca": "Gratuito",
+      "uso_comercial": "Verificar",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://www.kaspersky.com.br",
+      "onde_entra": "iso"
+    },
+    {
+      "nome": "ESET SysRescue Live",
+      "categoria": "Antivírus",
+      "licenca": "Gratuito",
+      "uso_comercial": "Verificar",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://www.eset.com",
+      "onde_entra": "iso"
+    },
+    {
+      "nome": "Emsisoft Emergency Kit",
+      "categoria": "Antivírus",
+      "licenca": "Gratuito só para uso privado",
+      "uso_comercial": "Não (exige licença)",
+      "decisao": "Comprar licença",
+      "fonte_oficial": "https://www.emsisoft.com",
+      "onde_entra": "winpe:PhoenixPE/Applications/Malware Removal/EmsisoftEmergencyKit.script"
+    },
+    {
+      "nome": "7-Zip",
+      "categoria": "Arquivos e sistema",
+      "licenca": "LGPL (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://www.7-zip.org",
+      "onde_entra": "winpe:PhoenixPE/Applications/File Management/7Zip.script"
+    },
+    {
+      "nome": "Explorer++",
+      "categoria": "Arquivos e sistema",
+      "licenca": "GPLv3 (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://explorerplusplus.com",
+      "onde_entra": "winpe:PhoenixPE/Applications/File Management/Explorer++.script"
+    },
+    {
+      "nome": "Notepad++",
+      "categoria": "Arquivos e sistema",
+      "licenca": "GPL (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://notepad-plus-plus.org",
+      "onde_entra": "a definir"
+    },
+    {
+      "nome": "Sysinternals (Autoruns, Process Explorer)",
+      "categoria": "Arquivos e sistema",
+      "licenca": "Microsoft (gratuito)",
+      "uso_comercial": "Sim",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://learn.microsoft.com/sysinternals/",
+      "onde_entra": "winpe:PhoenixPE/Applications/Malware Removal/Autoruns.script"
+    },
+    {
+      "nome": "Clonezilla Live",
+      "categoria": "Backup e imagem",
+      "licenca": "GPL (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://clonezilla.org",
+      "onde_entra": "iso"
+    },
+    {
+      "nome": "Rescuezilla",
+      "categoria": "Backup e imagem",
+      "licenca": "GPLv3 (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://rescuezilla.com",
+      "onde_entra": "iso"
+    },
+    {
+      "nome": "DISM (nativo do WinPE)",
+      "categoria": "Backup e imagem",
+      "licenca": "Microsoft (parte do Windows)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://learn.microsoft.com/windows-hardware/manufacture/desktop/what-is-dism",
+      "onde_entra": "winpe-base"
+    },
+    {
+      "nome": "Macrium Reflect Free",
+      "categoria": "Backup e imagem",
+      "licenca": "Descontinuado em 2024",
+      "uso_comercial": "Não",
+      "decisao": "Não incluir",
+      "fonte_oficial": "https://www.macrium.com",
+      "onde_entra": "winpe:PhoenixPE/Applications/Backup & Imaging/MacriumReflect8.script"
+    },
+    {
+      "nome": "Windows ADK + WinPE add-on",
+      "categoria": "Base do WinPE",
+      "licenca": "Microsoft (gratuito, termos do ADK)",
+      "uso_comercial": "Sim, para instalação e recuperação",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://learn.microsoft.com/windows-hardware/get-started/adk-install",
+      "onde_entra": "winpe-base"
+    },
+    {
+      "nome": "BatteryInfoView (NirSoft)",
+      "categoria": "Bateria",
+      "licenca": "Freeware (redistribuição gratuita permitida)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://www.nirsoft.net/utils/battery_information_view.html",
+      "onde_entra": "winpe:MyApps/BenchBoot/BatteryInfoView.script"
+    },
+    {
+      "nome": "Ventoy",
+      "categoria": "Boot / pendrive",
+      "licenca": "GPLv3 (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://www.ventoy.net",
+      "onde_entra": "ventoy"
+    },
+    {
+      "nome": "Rufus",
+      "categoria": "Boot / pendrive",
+      "licenca": "GPLv3 (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://rufus.ie",
+      "onde_entra": "ferramenta-de-bancada"
+    },
+    {
+      "nome": "CrystalDiskInfo",
+      "categoria": "Diagnóstico de hardware",
+      "licenca": "MIT (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://crystalmark.info",
+      "onde_entra": "winpe:PhoenixPE/Applications/Diagnostics & Repair/CrystalDiskInfo.script"
+    },
+    {
+      "nome": "CrystalDiskMark",
+      "categoria": "Diagnóstico de hardware",
+      "licenca": "MIT (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://crystalmark.info",
+      "onde_entra": "winpe:PhoenixPE/Applications/Benchmarking/CrystalDiskMark.script"
+    },
+    {
+      "nome": "smartmontools",
+      "categoria": "Diagnóstico de hardware",
+      "licenca": "GPL (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://www.smartmontools.org",
+      "onde_entra": "linux-live"
+    },
+    {
+      "nome": "Memtest86+",
+      "categoria": "Diagnóstico de hardware",
+      "licenca": "GPLv2 (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://www.memtest.org",
+      "onde_entra": "iso"
+    },
+    {
+      "nome": "HWiNFO",
+      "categoria": "Diagnóstico de hardware",
+      "licenca": "Freeware só para uso não comercial",
+      "uso_comercial": "Não (exige Pro)",
+      "decisao": "Comprar licença",
+      "fonte_oficial": "https://www.hwinfo.com",
+      "onde_entra": "winpe:PhoenixPE/Applications/System Information/HWinfo.script"
+    },
+    {
+      "nome": "CPU-Z",
+      "categoria": "Diagnóstico de hardware",
+      "licenca": "Freeware",
+      "uso_comercial": "Verificar",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://www.cpuid.com",
+      "onde_entra": "winpe:PhoenixPE/Applications/System Information/CPU-Z.script"
+    },
+    {
+      "nome": "OCCT",
+      "categoria": "Diagnóstico de hardware",
+      "licenca": "Gratuito só para uso pessoal",
+      "uso_comercial": "Não (exige licença)",
+      "decisao": "Comprar licença",
+      "fonte_oficial": "https://www.ocbase.com",
+      "onde_entra": "winpe:PhoenixPE/Applications/Benchmarking/OCCT.script"
+    },
+    {
+      "nome": "Victoria HDD/SSD",
+      "categoria": "Diagnóstico de hardware",
+      "licenca": "Freeware",
+      "uso_comercial": "Verificar",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://hdd.by/victoria/",
+      "onde_entra": "winpe:PhoenixPE/Applications/Diagnostics & Repair/Victoria.script"
+    },
+    {
+      "nome": "HD Tune (2.55 grátis / Pro)",
+      "categoria": "Diagnóstico de hardware",
+      "licenca": "Versão 2.55 gratuita só para uso pessoal; Pro é paga",
+      "uso_comercial": "Não (exige Pro)",
+      "decisao": "Comprar licença",
+      "fonte_oficial": "https://www.hdtune.com",
+      "onde_entra": "winpe:PhoenixPE/Applications/Diagnostics & Repair/HDTune.script"
+    },
+    {
+      "nome": "AIDA64 Engineer",
+      "categoria": "Diagnóstico de hardware",
+      "licenca": "Comercial (paga)",
+      "uso_comercial": "Sim, na edição Engineer",
+      "decisao": "Comprar licença",
+      "fonte_oficial": "https://www.aida64.com",
+      "onde_entra": "winpe:PhoenixPE/Applications/System Information/Aida64.script"
+    },
+    {
+      "nome": "GParted Live",
+      "categoria": "Disco e partições",
+      "licenca": "GPL (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://gparted.org/livecd.php",
+      "onde_entra": "iso"
+    },
+    {
+      "nome": "diskpart (nativo do WinPE)",
+      "categoria": "Disco e partições",
+      "licenca": "Microsoft (parte do Windows)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://learn.microsoft.com/windows-server/administration/windows-commands/diskpart",
+      "onde_entra": "winpe-base"
+    },
+    {
+      "nome": "MiniTool Partition Wizard Free",
+      "categoria": "Disco e partições",
+      "licenca": "Gratuito só para uso doméstico",
+      "uso_comercial": "Não (exige edição paga)",
+      "decisao": "Comprar licença",
+      "fonte_oficial": "https://www.partitionwizard.com",
+      "onde_entra": "winpe:PhoenixPE/Applications/Disk Management/MiniTool-PartitionWiz12.script"
+    },
+    {
+      "nome": "AOMEI Partition Assistant",
+      "categoria": "Disco e partições",
+      "licenca": "Standard gratuito para uso doméstico",
+      "uso_comercial": "Não (exige Technician)",
+      "decisao": "Comprar licença",
+      "fonte_oficial": "https://www.diskpart.com",
+      "onde_entra": "winpe:PhoenixPE/Applications/Disk Management/AOMEI-PartitionAssistant.script"
+    },
+    {
+      "nome": "Snappy Driver Installer Origin",
+      "categoria": "Drivers",
+      "licenca": "Open source",
+      "uso_comercial": "Sim",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://www.snappy-driver-installer.org",
+      "onde_entra": "a definir"
+    },
+    {
+      "nome": "Prime95",
+      "categoria": "Estresse de CPU",
+      "licenca": "Freeware (Mersenne Research)",
+      "uso_comercial": "Verificar",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://www.mersenne.org/download/",
+      "onde_entra": "winpe:PhoenixPE/Applications/Benchmarking/Prime95.script"
+    },
+    {
+      "nome": "FurMark 2",
+      "categoria": "Estresse de GPU",
+      "licenca": "Freeware (Geeks3D)",
+      "uso_comercial": "Verificar",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://geeks3d.com/furmark/",
+      "onde_entra": "winpe:PhoenixPE/Applications/Benchmarking/FurMark2.script"
+    },
+    {
+      "nome": "Unigine Superposition",
+      "categoria": "Estresse de GPU",
+      "licenca": "Gratuito na edição Basic; uso comercial exige Pro",
+      "uso_comercial": "Não (exige Pro)",
+      "decisao": "Comprar licença",
+      "fonte_oficial": "https://benchmark.unigine.com/superposition",
+      "onde_entra": "a definir"
+    },
+    {
+      "nome": "OCCT (módulo GPU/3D)",
+      "categoria": "Estresse de GPU",
+      "licenca": "Gratuito só para uso pessoal",
+      "uso_comercial": "Não (exige licença)",
+      "decisao": "Comprar licença",
+      "fonte_oficial": "https://www.ocbase.com",
+      "onde_entra": "winpe:PhoenixPE/Applications/Benchmarking/OCCT.script"
+    },
+    {
+      "nome": "Testador de fonte ATX (hardware)",
+      "categoria": "Fonte",
+      "licenca": "Equipamento de bancada",
+      "uso_comercial": "Sim",
+      "decisao": "Comprar licença",
+      "fonte_oficial": null,
+      "onde_entra": "bancada"
+    },
+    {
+      "nome": "ISOs oficiais do Windows 10/11",
+      "categoria": "Instalação do Windows",
+      "licenca": "Microsoft (cliente precisa de licença)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://www.microsoft.com/software-download",
+      "onde_entra": "iso"
+    },
+    {
+      "nome": "WinNTSetup",
+      "categoria": "Instalação do Windows",
+      "licenca": "Freeware",
+      "uso_comercial": "Verificar",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://msfn.org/board/topic/149612-winntsetup/",
+      "onde_entra": "winpe:PhoenixPE/Applications/System Tools/WinNTSetup.script"
+    },
+    {
+      "nome": "Mozilla Firefox",
+      "categoria": "Navegador",
+      "licenca": "MPL 2.0 (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://www.mozilla.org/firefox/",
+      "onde_entra": "winpe:PhoenixPE/Applications/Networking/Firefox.script"
+    },
+    {
+      "nome": "Chromium / Google Chrome",
+      "categoria": "Navegador",
+      "licenca": "Chromium BSD; Chrome gratuito (termos Google)",
+      "uso_comercial": "Verificar",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://www.chromium.org",
+      "onde_entra": "winpe:PhoenixPE/Applications/Networking/Chrome.script"
+    },
+    {
+      "nome": "Live Linux de diagnóstico (glmark2, stress-ng, upower, lm-sensors)",
+      "categoria": "Plano B: GPU, bateria e fonte",
+      "licenca": "GPL e outras licenças open source",
+      "uso_comercial": "Sim",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": null,
+      "onde_entra": "linux-live"
+    },
+    {
+      "nome": "TestDisk / PhotoRec",
+      "categoria": "Recuperação de dados",
+      "licenca": "GPL (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://www.cgsecurity.org",
+      "onde_entra": "winpe:PhoenixPE/Applications/File Recovery/TestDiskPhotoRec.script"
+    },
+    {
+      "nome": "chntpw",
+      "categoria": "Senhas e contas",
+      "licenca": "GPL (open source)",
+      "uso_comercial": "Sim",
+      "decisao": "Incluir",
+      "fonte_oficial": "https://pogostick.net/~pnh/ntpasswd/",
+      "onde_entra": "linux-live"
+    },
+    {
+      "nome": "NTPWEdit",
+      "categoria": "Senhas e contas",
+      "licenca": "Freeware",
+      "uso_comercial": "Verificar",
+      "decisao": "Avaliar licença",
+      "fonte_oficial": "https://www.cdslow.org.ru/en/ntpwedit/",
+      "onde_entra": "winpe:PhoenixPE/Applications/Password Recovery/NTPWEdit.script"
+    },
+    {
+      "nome": "Lazesoft Recover My Password",
+      "categoria": "Senhas e contas",
+      "licenca": "Home grátis só para uso doméstico",
+      "uso_comercial": "Não (exige edição paga)",
+      "decisao": "Comprar licença",
+      "fonte_oficial": "https://www.lazesoft.com",
+      "onde_entra": "a definir"
+    },
+    {
+      "nome": "Ferramentas pagas do Strelec (Acronis, Paragon, R-Studio etc.)",
+      "categoria": "Várias",
+      "licenca": "Comercial (no Strelec vêm crackeadas)",
+      "uso_comercial": "Só com licença comprada",
+      "decisao": "Não incluir",
+      "fonte_oficial": null,
+      "onde_entra": "a definir"
+    }
+  ]
+}

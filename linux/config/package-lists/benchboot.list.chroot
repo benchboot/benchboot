@@ -1,0 +1,61 @@
+# Interface gráfica leve
+xfce4
+xfce4-terminal
+xfce4-taskmanager
+lightdm
+network-manager-gnome
+pulseaudio
+pavucontrol
+locales
+console-setup
+keyboard-configuration
+
+# Navegador
+firefox-esr
+firefox-esr-l10n-pt-br
+
+# Firmware e drivers de vídeo (abertos: AMD, Intel e nouveau para NVIDIA)
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-amd-graphics
+firmware-realtek
+firmware-iwlwifi
+mesa-utils
+mesa-vulkan-drivers
+vulkan-tools
+xserver-xorg-video-all
+
+# GPU
+glmark2-x11
+
+# CPU, RAM e carga (teste de fonte)
+stress-ng
+s-tui
+memtester
+
+# Bateria e sensores
+upower
+acpi
+lm-sensors
+powertop
+
+# Discos
+smartmontools
+nvme-cli
+gsmartcontrol
+gparted
+testdisk
+
+# Inventário
+inxi
+dmidecode
+pciutils
+usbutils
+hwinfo
+
+# Utilitários
+zenity
+bc
+ntfs-3g
+exfatprogs

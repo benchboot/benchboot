@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=BB Diag
+Comment=Testes de GPU, bateria, fonte e laudo do equipamento
+Exec=xfce4-terminal --maximize --title "BB Diag" -x sudo -E /usr/local/bin/bb-diag
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;

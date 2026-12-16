@@ -1,0 +1,36 @@
+name: Espelhar ISOs de terceiros
+
+# Baixa as ISOs open source de isos/terceiros.json das fontes oficiais, confere tamanho
+# e hash, e publica num Release "isos-terceiros-AAAA.MM.DD" deste repositório.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 1 * *"   # dia 1 de cada mês, 05:00 em Porto Velho
+
+permissions:
+  contents: write
+
+jobs:
+  espelhar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espaço em disco
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Baixar ISOs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/espelhar_isos.py isos/terceiros.json "$RUNNER_TEMP/isos"
+
+      - name: Publicar Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="isos-terceiros-$(date -u +%Y.%m.%d)"
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" \
+            --title "ISOs de terceiros $(date -u +%d/%m/%Y)" \
+            --notes-file "$RUNNER_TEMP/isos/NOTAS.md" \
+            "$RUNNER_TEMP"/isos/*.iso "$RUNNER_TEMP/isos/SHA256SUMS"

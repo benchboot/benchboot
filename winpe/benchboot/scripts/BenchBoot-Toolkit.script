@@ -1,0 +1,26 @@
+[Main]
+Title=BenchBoot Toolkit
+Description=Scripts da BenchBoot: laudo de bateria (WMI), teste de descarga e informacoes de sistema. Copia para Program Files\BenchBoot e cria atalhos.
+Author=Fabrintek
+Level=5
+Selected=True
+Mandatory=False
+Version=1.0.0.0
+Date=2026-12-16
+
+[Variables]
+%ProgramFolder%="BenchBoot"
+%PS%="#$pSystemRoot#$p\System32\WindowsPowerShell\v1.0\powershell.exe"
+
+[Process]
+Echo,"Processing %ScriptTitle%..."
+If,Not,ExistDir,"%ScriptDir%\BenchBoot",Halt,"Pasta BenchBoot nao encontrada ao lado do script. Rode winpe\build.ps1 de novo."
+DirCopy,"%ScriptDir%\BenchBoot","%TargetPrograms%"
+
+AddShortcut,StartMenu,"BenchBoot\Bateria","Laudo de bateria","%PS%","-NoProfile -ExecutionPolicy Bypass -NoExit -File #$q%PEPrograms%\%ProgramFolder%\Laudo-Bateria.ps1#$q","%PEPrograms%\%ProgramFolder%"
+AddShortcut,StartMenu,"BenchBoot\Bateria","Teste de descarga (30 min)","%PS%","-NoProfile -ExecutionPolicy Bypass -NoExit -File #$q%PEPrograms%\%ProgramFolder%\Laudo-Bateria.ps1#$q -TesteDescargaMinutos 30","%PEPrograms%\%ProgramFolder%"
+AddShortcut,StartMenu,"BenchBoot","Informacoes do sistema","%PS%","-NoProfile -ExecutionPolicy Bypass -NoExit -File #$q%PEPrograms%\%ProgramFolder%\Info-Sistema.ps1#$q","%PEPrograms%\%ProgramFolder%"
+If,%cb_DesktopShc%,Equal,True,AddShortcut,Desktop,"","Laudo de bateria","%PS%","-NoProfile -ExecutionPolicy Bypass -NoExit -File #$q%PEPrograms%\%ProgramFolder%\Laudo-Bateria.ps1#$q","%PEPrograms%\%ProgramFolder%"
+
+[Interface]
+cb_DesktopShc="Atalho do laudo de bateria na Area de Trabalho",1,3,12,20,300,18,True
