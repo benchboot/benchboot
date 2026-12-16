@@ -1,0 +1,17 @@
+# Saídas de build
+*.iso
+*.wim
+*.img
+out/
+winpe/work/
+
+# Drivers de fabricantes (baixados por quem faz o build, nunca versionados)
+winpe/drivers/*
+!winpe/drivers/README.md
+
+# live-build
+linux/build/
+linux/.build/
+linux/cache/
+linux/chroot/
+linux/binary/
