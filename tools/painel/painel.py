@@ -489,8 +489,15 @@ def _secao(ident, titulo, intro, corpo, alternada=False):
             f'<h2>{titulo}</h2>{intro_html}{corpo}</div></section>')
 
 
+def url_do_site(repo):
+    """URL pública do GitHub Pages para um repositório `dono/nome`."""
+    dono, _, nome = repo.partition("/")
+    return f"https://{dono}.github.io/{nome}" if nome else f"https://{dono}.github.io"
+
+
 def renderizar(dados, repo):
     url_repo = f"https://github.com/{repo}"
+    url_site = url_do_site(repo)
     secoes = "".join([
         _secao("roteiro", "Roteiro", "Frentes de trabalho e o estado de cada entrega. Um item "
                "fica concluído quando todos os PRs dele entram na <code>main</code>.",
@@ -508,7 +515,7 @@ def renderizar(dados, repo):
     ])
     return MODELO.format(
         resumo=_resumo(dados), secoes=secoes, gerado_em=formatar_data(dados["gerado_em"]),
-        url_repo=escapar(url_repo))
+        url_repo=escapar(url_repo), url_site=escapar(url_site))
 
 
 MODELO = """<!DOCTYPE html>
@@ -520,6 +527,23 @@ MODELO = """<!DOCTYPE html>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Painel de desenvolvimento · BenchBoot</title>
   <meta name="description" content="Andamento do BenchBoot: roteiro, integração contínua, pull requests, releases e cobertura de testes.">
+  <link rel="canonical" href="{url_site}/painel.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="BenchBoot">
+  <meta property="og:url" content="{url_site}/painel.html">
+  <meta property="og:title" content="Painel de desenvolvimento · BenchBoot">
+  <meta property="og:description" content="Andamento do BenchBoot: roteiro, integração contínua, pull requests, releases SemVer e cobertura de testes.">
+  <meta property="og:image" content="{url_site}/imagens/compartilhar-painel.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cartão do Painel de desenvolvimento do BenchBoot: roteiro, integração contínua, releases SemVer e cobertura por camada.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Painel de desenvolvimento · BenchBoot">
+  <meta name="twitter:description" content="Andamento do BenchBoot: roteiro, integração contínua, pull requests, releases SemVer e cobertura de testes.">
+  <meta name="twitter:image" content="{url_site}/imagens/compartilhar-painel.png">
+  <meta name="twitter:image:alt" content="Cartão do Painel de desenvolvimento do BenchBoot: roteiro, integração contínua, releases SemVer e cobertura por camada.">
   <meta name="theme-color" content="#16171b">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="stylesheet" href="estilo.css">
