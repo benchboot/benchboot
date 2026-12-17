@@ -34,3 +34,9 @@ jobs:
             --title "ISOs de terceiros $(date -u +%d/%m/%Y)" \
             --notes-file "$RUNNER_TEMP/isos/NOTAS.md" \
             "$RUNNER_TEMP"/isos/*.iso "$RUNNER_TEMP/isos/SHA256SUMS"
+
+      - name: Falhar se alguma ISO não foi espelhada
+        run: |
+          if [ -f "$RUNNER_TEMP/isos/FALHAS" ]; then
+            echo "::error::ISOs não espelhadas:"; cat "$RUNNER_TEMP/isos/FALHAS"; exit 1
+          fi

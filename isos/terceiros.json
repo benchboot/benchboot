@@ -13,9 +13,11 @@
       "id": "memtest86plus",
       "nome": "Memtest86+",
       "licenca": "GPL-2.0",
-      "tipo": "github",
-      "repo": "memtest86plus/memtest86plus",
-      "padrao": "x86_64.*\\.iso(\\.zip)?$"
+      "tipo": "url",
+      "versao": "9.10",
+      "arquivo": "mt86plus_9.10_x86_64.iso.zip",
+      "url": "https://memtest.org/download/v9.10/mt86plus_9.10_x86_64.iso.zip",
+      "sha256": ""
     },
     {
       "id": "clonezilla",

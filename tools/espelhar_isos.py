@@ -30,6 +30,8 @@ def baixar(url: str, destino: Path) -> None:
     print(f"  baixando {url}")
     req = urllib.request.Request(url, headers={"User-Agent": "benchboot-mirror"})
     with urllib.request.urlopen(req, timeout=600) as r, destino.open("wb") as f:
+        if "text/html" in r.headers.get("Content-Type", ""):
+            raise SystemExit(f"{url} devolveu uma página HTML em vez do arquivo")
         while bloco := r.read(1024 * 1024):
             f.write(bloco)
 
@@ -48,28 +50,54 @@ def main() -> None:
     cfg = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     saida = Path(sys.argv[2])
     saida.mkdir(parents=True, exist_ok=True)
-    linhas, notas = [], []
+    linhas, notas, falhas = [], [], []
 
     for iso in cfg["isos"]:
         print(f"[{iso['id']}]")
-        if iso["tipo"] == "github":
-            versao, nome, _ = asset_github(iso["repo"], iso["padrao"])
-            subprocess.check_call(["gh", "release", "download", versao, "--repo", iso["repo"],
-                                   "--pattern", nome, "--dir", str(saida), "--clobber"])
-            arquivo = saida / nome
-        else:
-            versao, arquivo = iso["versao"], saida / iso["arquivo"]
-            baixar(iso["url"], arquivo)
+        try:
+            linha, nota = processar(iso, saida)
+            linhas.append(linha)
+            notas.append(nota)
+        except (Exception, SystemExit) as erro:  # uma ISO com problema não derruba as outras
+            print(f"::error::{iso['id']}: {erro}")
+            falhas.append(f"- **{iso['nome']}**: {erro}")
 
+    (saida / "SHA256SUMS").write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    texto = ("ISOs de terceiros espelhadas das fontes oficiais. Confira com `SHA256SUMS`.\n\n"
+             + "\n".join(notas) + "\n")
+    if falhas:
+        texto += "\n**Não espelhadas nesta execução:**\n\n" + "\n".join(falhas) + "\n"
+        (saida / "FALHAS").write_text("\n".join(falhas) + "\n", encoding="utf-8")
+    (saida / "NOTAS.md").write_text(texto, encoding="utf-8")
+    if not linhas:
+        raise SystemExit("Nenhuma ISO foi baixada.")
+
+
+def processar(iso: dict, saida: Path) -> tuple[str, str]:
+    if iso["tipo"] == "github":
+        versao, nome, _ = asset_github(iso["repo"], iso["padrao"])
+        arquivo = saida / nome
+        subprocess.check_call(["gh", "release", "download", versao, "--repo", iso["repo"],
+                               "--pattern", nome, "--dir", str(saida), "--clobber"])
+    else:
+        versao, arquivo = iso["versao"], saida / iso["arquivo"]
+        baixar(iso["url"], arquivo)
+
+    try:
         if arquivo.suffix == ".zip":
+            final = saida / arquivo.stem  # mt86plus_9.20_64.iso.zip -> mt86plus_9.20_64.iso
             with zipfile.ZipFile(arquivo) as z:
                 isos = [n for n in z.namelist() if n.lower().endswith(".iso")]
-                z.extract(isos[0], saida)
+                if not isos:
+                    raise SystemExit(f"{arquivo.name} não contém .iso")
+                with z.open(isos[0]) as origem, final.open("wb") as destino:
+                    while bloco := origem.read(1024 * 1024):
+                        destino.write(bloco)
             arquivo.unlink()
-            arquivo = saida / isos[0]
+            arquivo = final
 
         tamanho = arquivo.stat().st_size
-        if tamanho < 10 * 1024**2:
+        if tamanho < 1024**2:
             raise SystemExit(f"{arquivo.name} tem só {tamanho} bytes: download provavelmente falhou")
         if tamanho > LIMITE:
             raise SystemExit(f"{arquivo.name} passa de 2 GiB e não cabe num Release")
@@ -77,14 +105,13 @@ def main() -> None:
         soma = sha256(arquivo)
         if iso.get("sha256") and iso["sha256"].lower() != soma:
             raise SystemExit(f"SHA256 de {arquivo.name} não confere: {soma}")
-        linhas.append(f"{soma}  {arquivo.name}")
-        notas.append(f"- **{iso['nome']}** {versao} ({iso['licenca']}): `{arquivo.name}`")
-        print(f"  ok {arquivo.name} {tamanho / 1024**2:.0f} MB {soma}")
+    except (Exception, SystemExit):
+        arquivo.unlink(missing_ok=True)  # não publicar arquivo quebrado
+        raise
 
-    (saida / "SHA256SUMS").write_text("\n".join(linhas) + "\n", encoding="utf-8")
-    (saida / "NOTAS.md").write_text(
-        "ISOs de terceiros espelhadas das fontes oficiais. Confira com `SHA256SUMS`.\n\n"
-        + "\n".join(notas) + "\n", encoding="utf-8")
+    print(f"  ok {arquivo.name} {tamanho / 1024**2:.0f} MB {soma}")
+    return (f"{soma}  {arquivo.name}",
+            f"- **{iso['nome']}** {versao} ({iso['licenca']}): `{arquivo.name}`")
 
 
 if __name__ == "__main__":
