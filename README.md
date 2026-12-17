@@ -7,6 +7,13 @@ de recuperação que um técnico usa no dia a dia. Só com software livre, gratu
 comercial permitido ou licenciado.
 
 [![App: build e testes](https://github.com/benchboot/benchboot/actions/workflows/app.yml/badge.svg)](https://github.com/benchboot/benchboot/actions/workflows/app.yml)
+[![Página do projeto](https://github.com/benchboot/benchboot/actions/workflows/pages.yml/badge.svg)](https://github.com/benchboot/benchboot/actions/workflows/pages.yml)
+[![Espelhar ISOs](https://github.com/benchboot/benchboot/actions/workflows/espelhar-isos.yml/badge.svg)](https://github.com/benchboot/benchboot/actions/workflows/espelhar-isos.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/benchboot/benchboot/badge)](https://scorecard.dev/viewer/?uri=github.com/benchboot/benchboot)
+
+[![Licença: MIT](https://img.shields.io/github/license/benchboot/benchboot)](LICENSE)
+[![Último Release](https://img.shields.io/github/v/release/benchboot/benchboot)](https://github.com/benchboot/benchboot/releases)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](app/README.md)
 
 Site do projeto: <https://benchboot.com/>
 
