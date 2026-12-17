@@ -37,8 +37,8 @@ jobs:
       - name: Testes (só biblioteca padrão do Python)
         run: python3 -m unittest discover -s tools/painel -v
 
-  publicar:
-    name: Publicar no GitHub Pages
+  construir:
+    name: Construir site e painel
     needs: testes
     # Nunca em PR. Em workflow_run, só quando a esteira veio de um push na main (um PR de
     # fork com branch chamada main também casaria com o filtro de branches).
@@ -49,14 +49,11 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pages: write
-      id-token: write
       actions: read        # workflows, execuções e o artefato de cobertura
       pull-requests: read
       issues: read
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      publico: ${{ steps.visibilidade.outputs.publico }}
     steps:
       - name: Conferir se o repositório é público
         id: visibilidade
@@ -86,6 +83,21 @@ jobs:
         if: steps.visibilidade.outputs.publico == 'true'
         with:
           path: _site
+
+  # Job separado de deploy (padrão oficial do GitHub Pages): evita corrida entre o upload
+  # do artefato e a leitura de metadados no deploy-pages, e isola pages: write / id-token: write.
+  publicar:
+    name: Publicar no GitHub Pages
+    needs: construir
+    if: needs.construir.outputs.publico == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
-        if: steps.visibilidade.outputs.publico == 'true'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
