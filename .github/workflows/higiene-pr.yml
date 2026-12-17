@@ -1,0 +1,55 @@
+# Barra PRs cujo título, descrição, branch, autores ou mensagens de commit tragam nomes de
+# ferramentas de IA (regra do projeto). Roda em todo PR, sem filtro de caminho, para poder
+# ser check obrigatório no ruleset de main. Não usa ações de terceiros nem faz checkout.
+name: Higiene do PR
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  higiene:
+    name: Higiene do PR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Conferir título, descrição, branch, autores e mensagens
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          TITULO: ${{ github.event.pull_request.title }}
+          CORPO: ${{ github.event.pull_request.body }}
+          BRANCH: ${{ github.head_ref }}
+          # Termos proibidos (regex, sem diferenciar maiúsculas), em base64 para o nome
+          # não aparecer no código.
+          TERMOS_B64: Y2xhdWRlfGFudGhyb3BpYw==
+        run: |
+          set -euo pipefail
+          termos=$(printf '%s' "$TERMOS_B64" | base64 -d)
+          falhas=0
+          conferir() {
+            if printf '%s' "$2" | grep -qiE "$termos"; then
+              echo "::error::$1 tem termo proibido. Edite e remova."
+              falhas=1
+            fi
+          }
+          conferir "O título do PR" "$TITULO"
+          conferir "A descrição do PR" "$CORPO"
+          conferir "O nome da branch" "$BRANCH"
+
+          gh api "repos/$REPO/pulls/$PR/commits?per_page=100" --paginate --jq '.[] |
+            [.sha[0:7], .commit.author.name, .commit.author.email,
+             .commit.committer.name, .commit.committer.email,
+             (.commit.message | gsub("\n"; " "))] | @tsv' > commits.tsv
+          while IFS= read -r sha; do
+            echo "::error::O commit $sha tem termo proibido no autor, no committer ou na mensagem (rodapé Co-Authored-By?). Reescreva o commit."
+            falhas=1
+          done < <(grep -iE "$termos" commits.tsv | cut -f1)
+
+          if [ "$falhas" -eq 0 ]; then echo "PR limpo: $(wc -l < commits.tsv) commit(s) conferido(s)."; fi
+          exit "$falhas"

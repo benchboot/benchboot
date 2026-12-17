@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>BenchBoot: o pendrive de serviço da assistência técnica</title>
+  <meta name="description" content="Pendrive multiboot de código aberto para assistência técnica: Windows Live com interface gráfica, Linux de diagnóstico de GPU, bateria e fonte, e ferramentas de recuperação. Só software livre ou licenciado.">
+  <meta property="og:title" content="BenchBoot">
+  <meta property="og:description" content="O pendrive de serviço da assistência técnica, em código aberto.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b3a5b">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="largura topo__barra">
+      <a class="marca" href="./" aria-label="BenchBoot, início">
+        <img src="icone.svg" alt="" width="28" height="28">
+        <span>Bench<strong>Boot</strong></span>
+      </a>
+      <nav aria-label="Seções">
+        <ul class="menu">
+          <li><a href="#conteudo-do-pendrive">O que vem</a></li>
+          <li><a href="#como-montar">Como montar</a></li>
+          <li><a href="#principios">Princípios</a></li>
+          <li><a href="https://github.com/benchboot/benchboot">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="abertura">
+      <div class="largura">
+        <p class="selo">Código aberto · Protótipo em testes</p>
+        <h1>Um pendrive.<br>Todo o atendimento.</h1>
+        <p class="abertura__texto">
+          O BenchBoot dá boot em qualquer PC, com BIOS ou UEFI e Secure Boot ligado,
+          e reúne um Windows Live com interface gráfica, um Linux de diagnóstico de hardware
+          e as ferramentas de recuperação do dia a dia da bancada.
+          Só com software livre, gratuito para uso comercial ou licenciado.
+        </p>
+        <div class="acoes">
+          <a class="botao botao--principal" href="https://github.com/benchboot/benchboot/releases">Ver os Releases</a>
+          <a class="botao" href="https://github.com/benchboot/benchboot">Código no GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="conteudo-do-pendrive" class="secao">
+      <div class="largura">
+        <h2>O que vem no pendrive</h2>
+        <ul class="cartoes">
+          <li class="cartao">
+            <h3>BB Live</h3>
+            <p>Windows Live com Explorer, menu Iniciar e barra de tarefas, gerado com o PhoenixPE.
+              Diagnóstico, backup e recuperação com as ferramentas que o técnico já conhece.</p>
+          </li>
+          <li class="cartao">
+            <h3>Linux de diagnóstico</h3>
+            <p>Debian 13 Live com o utilitário <code>bb-diag</code>: testes de GPU,
+              bateria, fonte, CPU e RAM, com laudo gravado no próprio pendrive.</p>
+          </li>
+          <li class="cartao">
+            <h3>Recuperação e disco</h3>
+            <p>Clonezilla, Rescuezilla, GParted e Memtest86+, sem alteração e com o hash
+              conferido contra a fonte oficial.</p>
+          </li>
+          <li class="cartao">
+            <h3>Instalação do Windows</h3>
+            <p>ISOs oficiais do Windows 10 e 11, baixadas direto da Microsoft na hora de montar
+              o pendrive.</p>
+          </li>
+          <li class="cartao">
+            <h3>Ventoy</h3>
+            <p>Um menu único para todas as imagens, com Secure Boot. Basta copiar uma ISO para
+              o pendrive para ela aparecer no menu.</p>
+          </li>
+          <li class="cartao cartao--destaque">
+            <h3>App montador <span class="etiqueta">em breve</span></h3>
+            <p>App de Windows que prepara o pendrive: instala o Ventoy, baixa as imagens e
+              confere cada uma antes de gravar.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="como-montar" class="secao secao--alternada">
+      <div class="largura">
+        <h2>Como montar o pendrive</h2>
+        <p class="secao__intro">Hoje a montagem é feita num PC com Windows, em quatro passos.
+          Quando o app montador ficar pronto, ela vira um clique.</p>
+        <ol class="passos">
+          <li>
+            <h3>Instale o Ventoy</h3>
+            <p>Baixe do <a href="https://github.com/ventoy/Ventoy/releases">GitHub oficial do Ventoy</a>
+              e instale no pendrive com <strong>Suporte Secure Boot</strong> ligado.
+              Isso apaga o pendrive.</p>
+          </li>
+          <li>
+            <h3>Baixe as imagens</h3>
+            <p>O script baixa as ISOs dos Releases e recusa qualquer arquivo com hash diferente.</p>
+            <pre><code>.\tools\baixar-isos.ps1 -Destino E:\
+.\tools\baixar-windows.ps1 -Destino E:\ -Windows 11</code></pre>
+          </li>
+          <li>
+            <h3>Copie o menu</h3>
+            <p>Copie a pasta <code>ventoy/ventoy/</code> do repositório para <code>E:\ventoy\</code>.</p>
+          </li>
+          <li>
+            <h3>Crie a pasta de laudos</h3>
+            <p>Crie <code>Laudos</code> na raiz do pendrive. Os testes gravam os resultados lá.</p>
+          </li>
+        </ol>
+        <p class="nota">O WinPE pronto não é distribuído publicamente, porque contém arquivos do
+          Windows e drivers que não podem ser redistribuídos. Para usá-lo, gere o seu com o
+          <a href="https://github.com/benchboot/benchboot/blob/main/winpe/README.md">guia do WinPE</a>.</p>
+      </div>
+    </section>
+
+    <section id="principios" class="secao">
+      <div class="largura">
+        <h2>Princípios</h2>
+        <ul class="principios">
+          <li>
+            <h3>Nada pirata</h3>
+            <p>Nenhuma ferramenta "ativada" ou crackeada. O
+              <a href="https://github.com/benchboot/benchboot/blob/main/tools/manifest.json">catálogo</a>
+              mostra a licença e a decisão sobre cada uma.</p>
+          </li>
+          <li>
+            <h3>Fonte oficial</h3>
+            <p>Nenhum binário de terceiros fica no repositório. Tudo é baixado do site de quem
+              fez, na hora do build.</p>
+          </li>
+          <li>
+            <h3>Tudo conferido</h3>
+            <p>Cada imagem publicada tem SHA-256, e os builds automáticos são feitos no
+              GitHub Actions, a partir deste código.</p>
+          </li>
+          <li>
+            <h3>Aberto</h3>
+            <p>Código sob a licença MIT. Ferramentas de terceiros mantêm as próprias licenças,
+              listadas nos
+              <a href="https://github.com/benchboot/benchboot/blob/main/THIRD-PARTY-NOTICES.md">avisos de terceiros</a>.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="secao secao--alternada">
+      <div class="largura chamada">
+        <div>
+          <h2>Quer contribuir?</h2>
+          <p>Indique uma ferramenta, relate um problema ou envie uma melhoria.
+            As regras de branches, commits e versões estão no guia de contribuição.</p>
+        </div>
+        <div class="acoes">
+          <a class="botao botao--principal" href="https://github.com/benchboot/benchboot/issues">Abrir uma issue</a>
+          <a class="botao" href="https://github.com/benchboot/benchboot/blob/main/CONTRIBUTING.md">Como contribuir</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="largura rodape__grade">
+      <p>© 2026 Fabrintek · Código sob a <a href="https://github.com/benchboot/benchboot/blob/main/LICENSE">licença MIT</a></p>
+      <ul class="rodape__links">
+        <li><a href="https://github.com/benchboot/benchboot/blob/main/SECURITY.md">Segurança</a></li>
+        <li><a href="https://github.com/benchboot/benchboot/blob/main/THIRD-PARTY-NOTICES.md">Avisos de terceiros</a></li>
+        <li><a href="https://github.com/benchboot/benchboot">GitHub</a></li>
+      </ul>
+      <p class="rodape__marcas">Windows é marca da Microsoft. As demais marcas pertencem aos respectivos donos;
+        a Fabrintek não é afiliada a eles. Esta página não usa cookies nem rastreadores.</p>
+    </div>
+  </footer>
+</body>
+</html>

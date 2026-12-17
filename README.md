@@ -1,49 +1,115 @@
 # BenchBoot
 
-Pendrive de serviço da assistência técnica BenchBoot: um único pendrive que dá boot em
-BIOS e UEFI (com Secure Boot) e traz:
+**O pendrive de serviço da assistência técnica, em código aberto.**
+Um único pendrive que dá boot em qualquer PC (BIOS ou UEFI, com Secure Boot) e reúne um
+Windows Live com interface gráfica, um Linux de diagnóstico de hardware e as ferramentas
+de recuperação que um técnico usa no dia a dia. Só com software livre, gratuito com uso
+comercial permitido ou licenciado.
 
-- **BB Live**: ambiente Windows Live com interface gráfica completa, baseado no
-  [PhoenixPE](https://github.com/PhoenixPE/PhoenixPE) (MIT) e no Windows ADK, com as
-  ferramentas de diagnóstico, backup, recuperação, senhas e navegador.
-- **Linux Live de diagnóstico (BB Diag)**: Debian Live com drivers de vídeo abertos, para
-  testes de GPU, bateria e fonte quando o WinPE não der conta.
-- **ISOs avulsas** (instalação do Windows, Clonezilla, GParted, Memtest86+ etc.).
-- **Ventoy** como motor de boot, com menu e tema da BenchBoot.
+[![App: build e testes](https://github.com/benchboot/benchboot/actions/workflows/app.yml/badge.svg)](https://github.com/benchboot/benchboot/actions/workflows/app.yml)
 
-> Regra do projeto: nenhum software pirata ou "ativado". Entram apenas ferramentas livres,
-> gratuitas com uso comercial permitido, ou pagas com licença comprada pela BenchBoot.
-> Binários de terceiros **nunca** são versionados aqui: os scripts baixam da fonte oficial
-> durante o build.
+Site do projeto: <https://benchboot.com/>
 
-## Estrutura
+> **Status: protótipo.** Os builds ainda estão sendo validados em máquinas reais
+> ([roteiro de testes](docs/roteiro-de-testes.md)). Não use em produção antes da `v1.0.0`.
+
+## O que vem no pendrive
+
+| Item | O que é | Para que serve |
+| --- | --- | --- |
+| **BB Live** | Windows Live com Explorer, menu Iniciar e barra de tarefas, gerado com o [PhoenixPE](https://github.com/PhoenixPE/PhoenixPE) | Diagnóstico, backup, recuperação de arquivos e de contas, com as ferramentas de Windows que o técnico já conhece |
+| **Linux Live de diagnóstico** | Debian 13 Live com o utilitário `bb-diag` | Testes de GPU, bateria, fonte, CPU e RAM, com laudos gravados no pendrive |
+| **ISOs de terceiros** | Clonezilla, Rescuezilla, GParted e Memtest86+ | Clonagem, imagem de disco, partições e teste de memória |
+| **Instalação do Windows** | ISOs oficiais do Windows 10 e 11, baixadas direto da Microsoft | Formatação e reinstalação |
+| **Ventoy** | Motor de boot, sem modificações | Menu único para todas as ISOs, com Secure Boot |
+| **App montador** *(em desenvolvimento)* | App de Windows | Prepara o pendrive com um clique: instala o Ventoy, baixa as ISOs e confere os hashes |
+
+## Princípios
+
+- **Nada pirata ou "ativado".** Entram só ferramentas livres, gratuitas com uso comercial
+  permitido ou pagas com licença comprada pela BenchBoot. O catálogo, com a licença e a
+  decisão de cada ferramenta, está em [`tools/manifest.json`](tools/manifest.json).
+- **Nenhum binário de terceiros no Git.** Os scripts baixam cada ferramenta da fonte
+  oficial na hora do build.
+- **Tudo conferido.** Cada ISO publicada tem SHA-256, e o script de download recusa
+  arquivos sem hash ou com hash diferente.
+- **Builds rastreáveis.** O que é gerado no GitHub Actions sai daqui, deste código, e pode
+  ser conferido pelo hash e pelo histórico dos workflows.
+
+## Como montar um pendrive (hoje)
+
+Enquanto o app montador não fica pronto, a montagem é manual, num PC com Windows:
+
+1. Instale o [Ventoy](https://github.com/ventoy/Ventoy/releases) no pendrive, com
+   **Suporte Secure Boot** ligado. Isso apaga o pendrive.
+2. Baixe as ISOs dos [Releases](https://github.com/benchboot/benchboot/releases)
+   para a raiz do pendrive, com o hash conferido:
+
+   ```powershell
+   .\tools\baixar-isos.ps1 -Destino E:\
+   .\tools\baixar-windows.ps1 -Destino E:\ -Windows 11
+   ```
+
+3. Copie a pasta [`ventoy/ventoy/`](ventoy/) deste repositório para `E:\ventoy\`.
+4. Crie a pasta `Laudos` na raiz do pendrive.
+
+Passo a passo completo em [`ventoy/README.md`](ventoy/README.md) e
+[`docs/releases.md`](docs/releases.md).
+
+## Como gerar as imagens
+
+| Imagem | Onde gerar | Guia |
+| --- | --- | --- |
+| BB Live | Windows 10/11 x64, com a ISO oficial do Windows 11 | [`winpe/README.md`](winpe/README.md) |
+| Linux Live de diagnóstico | Debian 13 ou Ubuntu 24.04+, ou pelo workflow do GitHub Actions | [`linux/README.md`](linux/README.md) |
+| App montador | Windows com .NET 10 SDK | [`app/README.md`](app/README.md) |
+
+A ISO do WinPE pronta **não é distribuída publicamente**: ela contém arquivos da mídia do
+Windows, drivers de fabricantes e programas com termos próprios que não permitem
+redistribuição. Quem quiser usá-la gera a própria com `winpe/build.ps1`.
+
+## Estrutura do repositório
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `winpe/` | Build do WinPE: script de preparação (PowerShell), scripts PEBakery da BenchBoot, perfil de build |
-| `linux/` | Build do Linux Live de diagnóstico (Debian `live-build`) e o utilitário `bb-diag` |
-| `ventoy/` | `ventoy.json` com menu, nomes amigáveis e tema |
-| `tools/` | `manifest.json` (catálogo), scripts para publicar e baixar ISOs dos Releases |
-| `isos/` | Lista das ISOs de terceiros espelhadas nos Releases |
-| `.github/workflows/` | Build do Linux Live e espelhamento das ISOs de terceiros |
-| `docs/` | Arquitetura e roteiro de testes do protótipo |
+| [`winpe/`](winpe/) | Build do WinPE: script de preparação, scripts PEBakery da BenchBoot e perfil de build |
+| [`linux/`](linux/) | Build do Linux Live (`live-build`) e o utilitário `bb-diag` |
+| [`ventoy/`](ventoy/) | `ventoy.json` com o menu do pendrive |
+| [`app/`](app/) | App montador do pendrive (.NET 10, WPF, Clean Architecture) |
+| [`tools/`](tools/) | Catálogo de ferramentas e scripts para publicar e baixar ISOs |
+| [`isos/`](isos/) | Lista das ISOs de terceiros espelhadas nos Releases |
+| [`site/`](site/) | Página do projeto no GitHub Pages |
+| [`docs/`](docs/) | [Arquitetura](docs/arquitetura.md), Releases, roteiro de testes e assinatura de código |
 
-## Como gerar
+## Versões
 
-1. **WinPE** (numa máquina Windows 10/11 x64): veja [`winpe/README.md`](winpe/README.md).
-2. **Linux Live** (numa máquina ou VM Debian/Ubuntu): veja [`linux/README.md`](linux/README.md).
-3. **Pendrive**: instale o Ventoy, rode `tools/baixar-isos.ps1` para baixar as ISOs dos
-   Releases e copie `ventoy/ventoy/` para `/ventoy/`. Veja [`ventoy/README.md`](ventoy/README.md).
+Seguimos [SemVer 2.0.0](https://semver.org/lang/pt-BR/). Cada produto tem a sua tag:
 
-As ISOs ficam nos **Releases** do GitHub (nunca no Git). Como publicar e baixar:
-[`docs/releases.md`](docs/releases.md).
+| Produto | Tag |
+| --- | --- |
+| Sistema Live (WinPE, Linux Live e configuração do Ventoy) | `vX.Y.Z` |
+| App montador | `app-vX.Y.Z` |
+| Espelho de ISOs de terceiros | `isos-vX.Y.Z` |
 
-## Status
+## Contribuir
 
-Protótipo (etapa 2). O objetivo agora é provar, em máquinas reais, que os testes de GPU,
-bateria e fonte funcionam no sistema Live. Roteiro em [`docs/roteiro-de-testes.md`](docs/roteiro-de-testes.md).
+Sugestões e correções são bem-vindas. Antes de abrir um PR, leia o
+[`CONTRIBUTING.md`](CONTRIBUTING.md): branches `tipo/escopo-descricao`,
+[Conventional Commits](https://www.conventionalcommits.org/pt-br/) em português e merge
+por *squash*.
 
-Documentos de planejamento:
-- [Arquitetura e decisões](docs/arquitetura.md)
-- [Catálogo de ferramentas](tools/manifest.json)
-- [Como contribuir: versões, branches e commits](CONTRIBUTING.md)
+Para indicar uma ferramenta nova, abra uma issue com o nome, o site oficial e a licença.
+Ferramentas que exigem licença paga para uso comercial só entram se a BenchBoot tiver a
+licença.
+
+## Segurança
+
+Encontrou uma vulnerabilidade? **Não abra uma issue pública.** Veja como relatar em
+[`SECURITY.md`](SECURITY.md).
+
+## Licença
+
+O código deste repositório é da Fabrintek e está sob a [licença MIT](LICENSE).
+As ferramentas e ISOs de terceiros têm as próprias licenças, listadas em
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Windows é marca da Microsoft; as demais
+marcas citadas pertencem aos respectivos donos.
