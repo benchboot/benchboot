@@ -33,6 +33,6 @@ dotnet run --project src/BenchBoot.App              # abre o app (pede administr
 - **Pacotes:** versões centralizadas em `Directory.Packages.props`, travadas por
   `packages.lock.json`; o CI restaura em modo travado. Atualizações chegam pelo Dependabot.
 - **Esteira** (`.github/workflows/app.yml`): build e testes no Windows, cobertura,
-  pacotes vulneráveis, CodeQL e varredura de segredos. A meta de cobertura passa a barrar
-  o merge na entrega 2, quando entra o primeiro código de Domínio.
+  pacotes vulneráveis, CodeQL e varredura de segredos. A cobertura de linhas barra o merge
+  abaixo de 95% no Domínio e 90% na Aplicação (`build/verificar_cobertura.py`).
 - Versões, branches e commits seguem o [CONTRIBUTING.md](../CONTRIBUTING.md) (tags `app-vX.Y.Z`).

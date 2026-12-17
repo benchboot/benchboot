@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Testes do Domínio: puros, sem disco nem rede. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BenchBoot.Dominio\BenchBoot.Dominio.csproj" />
+  </ItemGroup>
+</Project>

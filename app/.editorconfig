@@ -55,3 +55,10 @@ dotnet_naming_style.pascal.capitalization = pascal_case
 
 # Segurança: regras de análise de segurança tratadas como erro
 dotnet_analyzer_diagnostic.category-Security.severity = error
+
+# Constantes seguem PascalCase, mesmo privadas
+dotnet_naming_rule.const_pascal.symbols = constantes_const
+dotnet_naming_rule.const_pascal.style = pascal
+dotnet_naming_rule.const_pascal.severity = warning
+dotnet_naming_symbols.constantes_const.applicable_kinds = field
+dotnet_naming_symbols.constantes_const.required_modifiers = const
