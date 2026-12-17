@@ -1,5 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Testes de integração: disco real numa pasta temporária e HTTP falso. -->
+  <PropertyGroup>
+    <!-- Configurar retorno no NSubstitute não recebe CancellationToken. -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\BenchBoot.Infraestrutura\BenchBoot.Infraestrutura.csproj" />
   </ItemGroup>
