@@ -3,7 +3,10 @@
     Publica a ISO do BB Live (gerada no PEBakery) no Release de uma versão no GitHub.
 
 .DESCRIPTION
-    Requer o GitHub CLI (https://cli.github.com) autenticado com acesso ao repositório.
+    Requer o GitHub CLI (https://cli.github.com) autenticado com acesso de escrita ao
+    repositório privado benchboot/bb-live. A ISO do WinPE nunca vai para o
+    repositório público: ela contém arquivos da mídia do Windows, drivers e freewares que
+    não podem ser redistribuídos publicamente.
     O GitHub aceita até 2 GiB por arquivo em Release: se a ISO passar disso, ela é
     dividida em partes de 1,9 GB com 7-Zip (sem compressão) e o tools\baixar-isos.ps1
     remonta na hora de baixar.
@@ -15,7 +18,7 @@
 param(
     [Parameter(Mandatory)][ValidateScript({ Test-Path $_ -PathType Leaf })][string]$Iso,
     [Parameter(Mandatory)][ValidatePattern('^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$')][string]$Versao,
-    [string]$Repo = 'benchboot/benchboot'
+    [string]$Repo = 'benchboot/bb-live'
 )
 $ErrorActionPreference = 'Stop'
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'Instale o GitHub CLI: winget install GitHub.cli' }

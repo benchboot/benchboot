@@ -6,8 +6,13 @@ a cota de LFS).
 
 | Release | Conteúdo | Quem publica |
 | --- | --- | --- |
-| `vX.Y.Z` (SemVer) | `BB-Live.iso` (ou partes `.7z.001`, `.002`… se passar de 2 GB) e `BB-Diag-Linux.iso`, com `.sha256` | WinPE: `tools/publicar-winpe.ps1` na máquina de build. Linux: workflow **Linux Live de diagnóstico**, automático ao criar a tag |
+| `vX.Y.Z` (SemVer) | `BB-Diag-Linux.iso` + `.sha256` | Workflow **Linux Live de diagnóstico**, automático ao criar a tag |
+| `vX.Y.Z` no repositório **privado** [`bb-live`](https://github.com/benchboot/bb-live) | `BB-Live.iso` (ou partes `.7z.001`, `.002`… se passar de 2 GB) + `.sha256` | `tools/publicar-winpe.ps1` na máquina de build |
 | `isos-vX.Y.Z` (SemVer) | Rescuezilla, Memtest86+, Clonezilla, GParted + `SHA256SUMS` | Workflow **Espelhar ISOs de terceiros** (todo dia 1º ou manual). Versão automática: MENOR se `isos/terceiros.json` mudou, senão CORREÇÃO. Lista em `isos/terceiros.json` |
+
+**WinPE:** a ISO do WinPE fica num repositório privado separado porque contém arquivos
+da mídia do Windows, drivers de fabricantes e freewares que não podem ser redistribuídos
+publicamente. Só a equipe técnica tem acesso.
 
 **Windows:** as ISOs do Windows não vão para os Releases, porque os termos da Microsoft
 não permitem redistribuir. `tools/baixar-windows.ps1` baixa direto da Microsoft
@@ -15,7 +20,7 @@ não permitem redistribuir. `tools/baixar-windows.ps1` baixa direto da Microsoft
 
 ## Lançar uma versão
 
-1. Gere o WinPE (`winpe/build.ps1` + PEBakery) e publique:
+1. Gere o WinPE (`winpe/build.ps1` + PEBakery) e publique no repositório privado:
    `.\tools\publicar-winpe.ps1 -Iso <caminho da ISO> -Versao v0.1.0`
 2. Crie a tag SemVer no mesmo commit: `git tag v0.1.0 && git push origin v0.1.0`
    (pré-lançamento: `v0.2.0-beta.1`, publicado como *pre-release*). Regras em `CONTRIBUTING.md`.

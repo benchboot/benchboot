@@ -3,10 +3,13 @@
     Baixa dos Releases do GitHub todas as ISOs do pendrive BenchBoot e confere os hashes.
 
 .DESCRIPTION
-    - ISOs da BenchBoot (WinPE e Linux Live) do Release vX.Y.Z (padrão: a maior versão estável).
-    - ISOs de terceiros do Release isos-vX.Y.Z de maior versão.
+    - Linux Live do Release vX.Y.Z do repositório público (padrão: a maior versão estável).
+    - WinPE do Release de mesma versão no repositório privado benchboot/bb-live
+      (a ISO do WinPE não pode ser redistribuída publicamente). Sem acesso a ele, o WinPE é pulado.
+    - ISOs de terceiros do Release isos-vX.Y.Z de maior versão do repositório público.
     Remonta o WinPE se ele vier dividido em partes .7z.
-    Requer GitHub CLI autenticado (o repositório é privado) e, para partes .7z, o 7-Zip.
+    Requer GitHub CLI autenticado (gh auth login) com acesso ao repositório privado e, para
+    partes .7z, o 7-Zip. Toda ISO precisa ter SHA-256 publicado; sem hash, não é copiada.
 
 .EXAMPLE
     .\tools\baixar-isos.ps1 -Destino E:\          # raiz do pendrive Ventoy
@@ -15,7 +18,8 @@
 param(
     [Parameter(Mandatory)][string]$Destino,
     [string]$Versao,
-    [string]$Repo = 'benchboot/benchboot'
+    [string]$Repo = 'benchboot/benchboot',
+    [string]$RepoWinPE = 'benchboot/bb-live'
 )
 $ErrorActionPreference = 'Stop'
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'Instale o GitHub CLI: winget install GitHub.cli' }
@@ -39,6 +43,11 @@ New-Item -ItemType Directory -Path $temp | Out-Null
 if ($Versao) {
     Write-Host "Baixando ISOs BenchBoot da versão $Versao..."
     gh release download $Versao --repo $Repo --dir $temp
+    Write-Host "Baixando WinPE da versão $Versao (repositório privado $RepoWinPE)..."
+    gh release download $Versao --repo $RepoWinPE --dir $temp --pattern 'BB-Live.*'
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "WinPE $Versao não baixado: confira se o Release existe em $RepoWinPE e se 'gh auth login' tem acesso a ele."
+    }
 } else { Write-Warning 'Nenhum Release de versão vX.Y.Z encontrado.' }
 if ($terceiros) {
     Write-Host "Baixando ISOs de terceiros ($terceiros)..."
@@ -63,12 +72,15 @@ Get-ChildItem $temp -Include '*.sha256', 'SHA256SUMS' -Recurse | ForEach-Object 
 $erros = 0
 foreach ($iso in Get-ChildItem $temp -Filter *.iso) {
     $h = (Get-FileHash $iso.FullName -Algorithm SHA256).Hash.ToLower()
-    if ($esperado.ContainsKey($iso.Name) -and $esperado[$iso.Name] -ne $h) {
+    if (-not $esperado.ContainsKey($iso.Name)) {
+        Write-Warning "SEM HASH PUBLICADO: $($iso.Name)"; $erros++; continue
+    }
+    if ($esperado[$iso.Name] -ne $h) {
         Write-Warning "HASH NÃO CONFERE: $($iso.Name)"; $erros++; continue
     }
     Move-Item $iso.FullName (Join-Path $Destino $iso.Name) -Force
     Write-Host "OK  $($iso.Name)" -ForegroundColor Green
 }
 Remove-Item $temp -Recurse -Force
-if ($erros) { throw "$erros ISO(s) com hash diferente: não foram copiadas." }
+if ($erros) { throw "$erros ISO(s) sem hash ou com hash diferente: não foram copiadas." }
 Write-Host "`nISOs prontas em $Destino. Lembre de copiar ventoy\ventoy\ para \ventoy\ no pendrive."
