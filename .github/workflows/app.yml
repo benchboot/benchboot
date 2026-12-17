@@ -4,7 +4,6 @@ name: App montador do pendrive
 
 on:
   pull_request:
-    paths: ['app/**', '.github/workflows/app.yml']
   push:
     branches: [main]
     paths: ['app/**', '.github/workflows/app.yml']
@@ -25,8 +24,41 @@ env:
   TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
 
 jobs:
+  escopo:
+    name: Verificar alterações em app/
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    timeout-minutes: 5
+    outputs:
+      rodar: ${{ steps.detectar.outputs.rodar }}
+    steps:
+      - name: Detectar se o PR alterou app/ ou este workflow
+        id: detectar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENTO" != "pull_request" ]; then
+            echo "rodar=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename' \
+            | grep -qE '^(app/|\.github/workflows/app\.yml)$'; then
+            echo "Alteração em app/ detectada: executando a esteira completa."
+            echo "rodar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteração em app/: pulando jobs pesados."
+            echo "rodar=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build-e-testes:
     name: Build, formatação e testes (Windows)
+    needs: escopo
+    if: needs.escopo.outputs.rodar == 'true'
     runs-on: windows-latest
     timeout-minutes: 20
     defaults:
@@ -58,6 +90,8 @@ jobs:
 
   dependencias:
     name: Pacotes com vulnerabilidade
+    needs: escopo
+    if: needs.escopo.outputs.rodar == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -82,6 +116,8 @@ jobs:
 
   codeql:
     name: Análise estática de segurança (CodeQL)
+    needs: escopo
+    if: needs.escopo.outputs.rodar == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -127,6 +163,8 @@ jobs:
 
   segredos:
     name: Varredura de segredos (gitleaks)
+    needs: escopo
+    if: needs.escopo.outputs.rodar == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -145,3 +183,41 @@ jobs:
           tar xzf "${arquivo}" gitleaks
       - name: Procurar segredos em todo o histórico
         run: ./gitleaks git . --redact --no-banner --verbose
+
+  # Job agregador que roda em todo PR para poder ser check obrigatório no ruleset de main
+  # sem travar PRs que não alteram app/.
+  verificacao-app:
+    name: Verificação do app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: always()
+    needs: [escopo, build-e-testes, dependencias, codeql, segredos]
+    steps:
+      - name: Conferir resultado dos checks do app
+        env:
+          ESCOPO: ${{ needs.escopo.result }}
+          RODAR: ${{ needs.escopo.outputs.rodar }}
+          BUILD: ${{ needs.build-e-testes.result }}
+          DEPS: ${{ needs.dependencias.result }}
+          CODEQL: ${{ needs.codeql.result }}
+          SEGREDOS: ${{ needs.segredos.result }}
+        run: |
+          set -euo pipefail
+          if [ "$ESCOPO" != "success" ]; then
+            echo "::error::Falha ao detectar alterações em app/ (status: $ESCOPO)."
+            exit 1
+          fi
+          if [ "$RODAR" != "true" ]; then
+            echo "Nenhuma alteração em app/: verificação do app dispensada."
+            exit 0
+          fi
+          falha=0
+          for par in "build-e-testes:$BUILD" "dependencias:$DEPS" "codeql:$CODEQL" "segredos:$SEGREDOS"; do
+            nome="${par%%:*}"
+            res="${par#*:}"
+            if [ "$res" != "success" ]; then
+              echo "::error::Job '$nome' não passou (status: $res)."
+              falha=1
+            fi
+          done
+          exit "$falha"

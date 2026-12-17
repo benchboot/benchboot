@@ -46,6 +46,10 @@
           {
             "context": "Higiene do PR",
             "integration_id": 15368
+          },
+          {
+            "context": "Verificação do app",
+            "integration_id": 15368
           }
         ]
       }
