@@ -50,18 +50,48 @@ Describe 'Join-PartesIso' {
 
     It 'recusa parte com hash diferente antes de juntar' {
         $hashes['w.iso.002'] = '0' * 64
-        { Join-PartesIso -Pasta $pasta -NomeIso 'w.iso' -Hashes $hashes } | Should -Throw '*w.iso.002*'
+        { Join-PartesIso -Pasta $pasta -NomeIso 'w.iso' -Hashes $hashes } | Should -Throw '*w.iso.002*' -ExceptionType ([IO.InvalidDataException])
         Test-Path (Join-Path $pasta 'w.iso') | Should -BeFalse
     }
 
     It 'recusa quando falta o hash da ISO inteira' {
         $hashes.Remove('w.iso')
-        { Join-PartesIso -Pasta $pasta -NomeIso 'w.iso' -Hashes $hashes } | Should -Throw '*w.iso*'
+        { Join-PartesIso -Pasta $pasta -NomeIso 'w.iso' -Hashes $hashes } | Should -Throw '*w.iso*' -ExceptionType ([IO.InvalidDataException])
     }
 
     It 'apaga a ISO remontada se o hash final não conferir' {
         $hashes['w.iso'] = '0' * 64
-        { Join-PartesIso -Pasta $pasta -NomeIso 'w.iso' -Hashes $hashes } | Should -Throw '*não confere*'
+        { Join-PartesIso -Pasta $pasta -NomeIso 'w.iso' -Hashes $hashes } | Should -Throw '*não confere*' -ExceptionType ([IO.InvalidDataException])
         Test-Path (Join-Path $pasta 'w.iso') | Should -BeFalse
+    }
+
+    It 'mantém o erro de integridade mesmo se não conseguir apagar a ISO' {
+        $hashes['w.iso'] = '0' * 64
+        Mock Remove-Item { throw [IO.IOException]::new('arquivo em uso') } -ParameterFilter { "$Path" -like '*w.iso' }
+        { Join-PartesIso -Pasta $pasta -NomeIso 'w.iso' -Hashes $hashes } | Should -Throw '*não confere*' -ExceptionType ([IO.InvalidDataException])
+    }
+}
+
+Describe 'Get-WindowsAtualizado' {
+    It 'falha de acesso não vira erro de integridade, mesmo com "hash" no nome do repositório' {
+        Mock Get-Command { $true }
+        function gh { $global:LASTEXITCODE = 1 }
+        $erro = $null
+        try { Get-WindowsAtualizado -Destino $TestDrive -Windows '11' -RepoWindows 'benchboot/windows-hash' } catch { $erro = $_ }
+        $erro | Should -Not -BeNullOrEmpty
+        $erro.Exception | Should -Not -BeOfType ([IO.InvalidDataException])
+    }
+
+    It 'usa uma pasta temporária própria em cada execução' {
+        Mock Get-Command { $true }
+        function gh {
+            if ($args[0] -eq 'api') { $global:LASTEXITCODE = 0; 'win11-v26200.10251.0'; return }
+            $global:LASTEXITCODE = 1
+        }
+        $script:pastas = @()
+        Mock New-Item { $script:pastas += $Path } -ParameterFilter { $ItemType -eq 'Directory' }
+        1..2 | ForEach-Object { try { Get-WindowsAtualizado -Destino $TestDrive -Windows '11' -RepoWindows 'x/y' } catch { } }
+        $script:pastas.Count | Should -Be 2
+        $script:pastas[0] | Should -Not -Be $script:pastas[1]
     }
 }

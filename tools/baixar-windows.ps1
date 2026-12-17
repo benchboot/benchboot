@@ -49,13 +49,13 @@ function ConvertFrom-Sha256Sums {
 function Join-PartesIso {
     # Confere cada parte, junta em ordem numérica e confere a ISO inteira. Devolve o caminho da ISO.
     param([string]$Pasta, [string]$NomeIso, [hashtable]$Hashes)
-    if (-not $Hashes.ContainsKey($NomeIso)) { throw "Sem SHA-256 publicado para $NomeIso." }
+    if (-not $Hashes.ContainsKey($NomeIso)) { throw [IO.InvalidDataException]::new("Sem SHA-256 publicado para $NomeIso.") }
     $partes = Get-ChildItem $Pasta -File | Where-Object { $_.Name -match ('^' + [regex]::Escape($NomeIso) + '\.\d{3}$') } |
         Sort-Object { [int]$_.Extension.TrimStart('.') }
     if (-not $partes) { throw "Nenhuma parte de $NomeIso encontrada." }
     foreach ($p in $partes) {
         $h = (Get-FileHash $p.FullName -Algorithm SHA256).Hash.ToLower()
-        if (-not $Hashes.ContainsKey($p.Name) -or $Hashes[$p.Name] -ne $h) { throw "Parte $($p.Name) com hash diferente do publicado. Baixe de novo." }
+        if (-not $Hashes.ContainsKey($p.Name) -or $Hashes[$p.Name] -ne $h) { throw [IO.InvalidDataException]::new("Parte $($p.Name) com hash diferente do publicado. Baixe de novo.") }
     }
     $iso = Join-Path $Pasta $NomeIso
     $saida = [IO.File]::Create($iso)
@@ -66,8 +66,9 @@ function Join-PartesIso {
         }
     } finally { $saida.Dispose() }
     if ((Get-FileHash $iso -Algorithm SHA256).Hash.ToLower() -ne $Hashes[$NomeIso]) {
-        Remove-Item $iso -Force
-        throw "O hash de $NomeIso remontada não confere. Baixe de novo."
+        # Apagar é só limpeza: se falhar, o erro de integridade ainda precisa subir.
+        try { Remove-Item $iso -Force -ErrorAction Stop } catch { Write-Warning "Não deu para apagar ${iso}: $_" }
+        throw [IO.InvalidDataException]::new("O hash de $NomeIso remontada não confere. Baixe de novo.")
     }
     $iso
 }
@@ -80,8 +81,8 @@ function Get-WindowsAtualizado {
     $tag = Select-ReleaseWindows -Tags $tags -Windows $Windows
     if (-not $tag) { throw "Nenhum Release do Windows $Windows em $RepoWindows ainda." }
 
-    $temp = Join-Path ([IO.Path]::GetTempPath()) "benchboot-windows$Windows"
-    Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
+    # Pasta própria de cada execução: dois downloads ao mesmo tempo não apagam os arquivos um do outro.
+    $temp = Join-Path ([IO.Path]::GetTempPath()) "benchboot-windows$Windows-$([guid]::NewGuid().ToString('N'))"
     New-Item -ItemType Directory -Path $temp | Out-Null
     try {
         Write-Host "Baixando Windows $Windows atualizado ($tag)..."
@@ -123,8 +124,8 @@ if ($Fonte -eq 'Microsoft') {
 try {
     Get-WindowsAtualizado -Destino $Destino -Windows $Windows -RepoWindows $RepoWindows
 } catch {
-    # Hash diferente é sinal de arquivo corrompido ou adulterado: para tudo, sem plano B.
-    if ("$_" -match 'hash') { throw }
+    # Falha de integridade é sinal de arquivo corrompido ou adulterado: para tudo, sem plano B.
+    if ($_.Exception -is [IO.InvalidDataException]) { throw }
     Write-Warning "ISO atualizada indisponível: $_"
     Write-Warning 'Usando a ISO oficial da Microsoft, que vem sem as atualizações do mês.'
     Get-WindowsMicrosoft -Destino $Destino -Windows $Windows -Idioma $Idioma
