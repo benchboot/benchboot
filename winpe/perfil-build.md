@@ -1,7 +1,7 @@
 # Perfil de build do BB Live
 
-Seleção de scripts no PEBakery para o protótipo. Regra: só marcar ferramenta paga se a
-BenchBoot tiver a licença (ver o catálogo em `tools/manifest.json`).
+Seleção de scripts no PEBakery para o protótipo. Regra: só marcar ferramenta paga se
+houver licença válida financiada pela comunidade técnica (ver o catálogo em `tools/manifest.json`).
 
 ## Base
 
@@ -29,7 +29,7 @@ MyApps > BenchBoot: BenchBoot Toolkit, BatteryInfoView (BenchBoot)
 > CPU-Z, GPU-Z, Victoria, WinNTSetup, NTPWEdit e FurMark2 estão como "Avaliar licença" no
 > catálogo. Liberados para o protótipo interno; confirmar os termos antes de distribuir.
 
-## Só com licença comprada (deixar desmarcado até a BenchBoot licenciar)
+## Só com licença paga (deixar desmarcado até haver licença financiada pela comunidade técnica)
 
 AIDA64 (Engineer), HWiNFO (Pro), OCCT, HD Tune Pro, MiniTool Partition Wizard,
 AOMEI Partition Assistant (Technician), Emsisoft Emergency Kit, Acronis True Image,

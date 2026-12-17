@@ -52,7 +52,7 @@ grava o menu BenchBoot.
 ## Princípios
 
 - **Nada pirata ou "ativado".** Entram só ferramentas livres, gratuitas com uso comercial
-  permitido ou pagas com licença comprada pela BenchBoot. O catálogo, com a licença e a
+  permitido ou pagas com licença financiada pela comunidade técnica. O catálogo, com a licença e a
   decisão de cada ferramenta, está em [`tools/manifest.json`](tools/manifest.json).
 - **Nenhum binário de terceiros no Git.** Os scripts baixam cada ferramenta da fonte
   oficial na hora do build.
@@ -124,8 +124,8 @@ Sugestões e correções são bem-vindas. Antes de abrir um PR, leia o
 por *squash*.
 
 Para indicar uma ferramenta nova, abra uma issue com o nome, o site oficial e a licença.
-Ferramentas que exigem licença paga para uso comercial só entram se a BenchBoot tiver a
-licença.
+Ferramentas que exigem licença paga para uso comercial só entram quando houver licença
+financiada pela comunidade técnica.
 
 ## Segurança
 
