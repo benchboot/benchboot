@@ -96,7 +96,7 @@ pre code { background: none; padding: 0; }
 .passos li::before { content: counter(passo); position: absolute; top: 1rem; left: 1.25rem; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--marca); color: var(--fundo); font-weight: 700; display: grid; place-items: center; font-size: 0.95rem; }
 .passos p { color: var(--texto-suave); }
 
-.nota { margin-top: 1.5rem; padding: 0.9rem 1rem; border-left: 4px solid var(--acento); background: var(--fundo); border-radius: 0 8px 8px 0; color: var(--texto-suave); }
+.nota { margin-top: 1.5rem; padding: 0.9rem 1rem; border-left: 4px solid var(--acento); background: var(--fundo-alt); border-radius: 0 8px 8px 0; color: var(--texto-suave); }
 
 .chamada { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
 .chamada p { color: var(--texto-suave); max-width: 40rem; margin: 0; }
@@ -152,3 +152,12 @@ progress { flex: 1; max-width: 14rem; }
 .tabela td:last-child { white-space: nowrap; }
 .tabela small { color: var(--texto-suave); }
 .jobs { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.2rem; font-weight: 400; font-size: 0.875rem; }
+
+/* Telas do app (prévia do design) */
+.aviso-previa { display: inline-block; font-size: 0.9rem; font-weight: 600; color: var(--marca); background: color-mix(in srgb, var(--acento) 22%, transparent); padding: 0.4rem 0.8rem; border-radius: 8px; margin: 0 0 1.5rem; }
+.tela { margin: 0; }
+.tela img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--borda); box-shadow: 0 6px 24px rgb(15 39 71 / 0.12); background: #f4f6f9; }
+.tela figcaption { margin-top: 0.6rem; font-size: 0.95rem; color: var(--texto-suave); }
+.tela--principal { margin-bottom: 1.5rem; }
+.telas { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+section[id] { scroll-margin-top: 5rem; }

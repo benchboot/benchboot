@@ -24,6 +24,24 @@ Site do projeto: <https://benchboot.com/>
 | **Ventoy** | Motor de boot, sem modificações | Menu único para todas as ISOs, com Secure Boot |
 | **App montador** *(em desenvolvimento)* | App de Windows | Prepara o pendrive com um clique: instala o Ventoy, baixa as ISOs e confere os hashes |
 
+## O app montador (prévia do design)
+
+> As telas abaixo são do **protótipo de design aprovado**, com dados de exemplo. O app está
+> em desenvolvimento em [`app/`](app/) e a versão final pode mudar.
+
+O técnico escolhe o pendrive, marca o que vai nele e o app faz o resto: instala o Ventoy,
+baixa as imagens (ou usa o cache local), confere o SHA-256 de cada uma antes de copiar e
+grava o menu BenchBoot.
+
+![Tela inicial: pendrives conectados, versão publicada e cache local](site/imagens/app/1-inicio.webp)
+
+| | |
+| --- | --- |
+| ![Passo 1: escolher o pendrive, com confirmação antes de apagar](site/imagens/app/2-pendrive.webp) | ![Passo 2: escolher o que vai no pendrive](site/imagens/app/3-conteudo.webp) |
+| **1. Pendrive**: só pendrives USB aparecem, e apagar exige confirmação | **2. Conteúdo**: BenchBoot, Windows oficial e ferramentas de terceiros, com o espaço calculado |
+| ![Passo 3: montagem com progresso e conferência de hash](site/imagens/app/4-montagem.webp) | ![Passo 4: pendrive pronto, com o resumo da verificação](site/imagens/app/5-pronto.webp) |
+| **3. Montagem**: nenhum arquivo vai para o pendrive antes de ter o hash conferido | **4. Pronto**: resumo do menu de boot e da verificação |
+
 ## Princípios
 
 - **Nada pirata ou "ativado".** Entram só ferramentas livres, gratuitas com uso comercial

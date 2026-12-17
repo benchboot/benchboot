@@ -26,6 +26,7 @@
       <nav aria-label="Seções">
         <ul class="menu">
           <li><a href="#conteudo-do-pendrive">O que vem</a></li>
+          <li><a href="#app">O app</a></li>
           <li><a href="#como-montar">Como montar</a></li>
           <li><a href="#principios">Princípios</a></li>
           <li><a href="painel.html">Desenvolvimento</a></li>
@@ -91,7 +92,53 @@
       </div>
     </section>
 
-    <section id="como-montar" class="secao secao--alternada">
+    <section id="app" class="secao secao--alternada">
+      <div class="largura">
+        <h2>O app montador</h2>
+        <p class="secao__intro">O técnico escolhe o pendrive, marca o que vai nele e o app faz o resto:
+          instala o Ventoy, baixa as imagens ou usa o cache local, confere o SHA-256 de cada uma
+          antes de copiar e grava o menu BenchBoot.</p>
+        <p class="aviso-previa">Prévia do design aprovado, com dados de exemplo. O app está em
+          desenvolvimento e a versão final pode mudar.</p>
+        <figure class="tela tela--principal">
+          <a href="imagens/app/1-inicio.webp"><img src="imagens/app/1-inicio.webp" width="1680" height="1080" loading="lazy" decoding="async"
+            alt="Tela inicial do app: pendrives conectados, versão publicada e cache local"></a>
+          <figcaption><strong>Início.</strong> Pendrives conectados, versão publicada e o que já está no cache.</figcaption>
+        </figure>
+        <ul class="telas">
+          <li>
+            <figure class="tela">
+              <a href="imagens/app/2-pendrive.webp"><img src="imagens/app/2-pendrive.webp" width="1680" height="1080" loading="lazy" decoding="async"
+                alt="Passo 1: escolher o pendrive, com aviso e confirmação antes de apagar"></a>
+              <figcaption><strong>1. Pendrive.</strong> Só pendrives USB aparecem, e apagar exige confirmação.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="tela">
+              <a href="imagens/app/3-conteudo.webp"><img src="imagens/app/3-conteudo.webp" width="1680" height="1080" loading="lazy" decoding="async"
+                alt="Passo 2: escolher as imagens do pendrive, com o espaço calculado"></a>
+              <figcaption><strong>2. Conteúdo.</strong> BenchBoot, Windows oficial e ferramentas de terceiros, com o espaço calculado.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="tela">
+              <a href="imagens/app/4-montagem.webp"><img src="imagens/app/4-montagem.webp" width="1680" height="1080" loading="lazy" decoding="async"
+                alt="Passo 3: montagem com o progresso de cada arquivo e a conferência de hash"></a>
+              <figcaption><strong>3. Montagem.</strong> Nenhum arquivo vai para o pendrive antes de ter o hash conferido.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="tela">
+              <a href="imagens/app/5-pronto.webp"><img src="imagens/app/5-pronto.webp" width="1680" height="1080" loading="lazy" decoding="async"
+                alt="Passo 4: pendrive pronto, com o menu de boot e o resumo da verificação"></a>
+              <figcaption><strong>4. Pronto.</strong> Resumo do menu de boot e da verificação.</figcaption>
+            </figure>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="como-montar" class="secao">
       <div class="largura">
         <h2>Como montar o pendrive</h2>
         <p class="secao__intro">Hoje a montagem é feita num PC com Windows, em quatro passos.
@@ -124,7 +171,7 @@
       </div>
     </section>
 
-    <section id="principios" class="secao">
+    <section id="principios" class="secao secao--alternada">
       <div class="largura">
         <h2>Princípios</h2>
         <ul class="principios">
@@ -154,7 +201,7 @@
       </div>
     </section>
 
-    <section class="secao secao--alternada">
+    <section class="secao">
       <div class="largura chamada">
         <div>
           <h2>Quer contribuir?</h2>
