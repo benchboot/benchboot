@@ -20,8 +20,15 @@
       "benchboot.infraestrutura": {
         "type": "Project",
         "dependencies": {
-          "BenchBoot.Aplicacao": "[0.1.0, )"
+          "BenchBoot.Aplicacao": "[0.1.0, )",
+          "System.Security.Cryptography.ProtectedData": "[10.0.16, )"
         }
+      },
+      "System.Security.Cryptography.ProtectedData": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "OQ//5KAkMYVd4qboo5sUKfYZW+BDprAgx7wzLNBkNXB1+hmh8u0GIglDwakZ2rEDUHpczbIipqlIfNscAPV2tw=="
       }
     }
   }

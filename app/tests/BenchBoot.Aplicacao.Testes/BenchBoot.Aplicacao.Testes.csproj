@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Testes dos casos de uso, com as portas substituídas por dublês. -->
+  <PropertyGroup>
+    <!-- xUnit1051 confunde a configuração de dublês (Arg.Any<CancellationToken>()) com chamadas reais. -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BenchBoot.Aplicacao\BenchBoot.Aplicacao.csproj" />
+  </ItemGroup>
+</Project>

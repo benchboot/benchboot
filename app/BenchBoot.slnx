@@ -6,7 +6,9 @@
     <Project Path="src/BenchBoot.Infraestrutura/BenchBoot.Infraestrutura.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/BenchBoot.Aplicacao.Testes/BenchBoot.Aplicacao.Testes.csproj" />
     <Project Path="tests/BenchBoot.Arquitetura.Testes/BenchBoot.Arquitetura.Testes.csproj" />
     <Project Path="tests/BenchBoot.Dominio.Testes/BenchBoot.Dominio.Testes.csproj" />
+    <Project Path="tests/BenchBoot.Infraestrutura.Testes/BenchBoot.Infraestrutura.Testes.csproj" />
   </Folder>
 </Solution>

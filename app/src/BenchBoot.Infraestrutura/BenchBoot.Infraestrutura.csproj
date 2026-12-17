@@ -4,6 +4,12 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BenchBoot.Infraestrutura.Testes" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\BenchBoot.Aplicacao\BenchBoot.Aplicacao.csproj" />
   </ItemGroup>
 </Project>
