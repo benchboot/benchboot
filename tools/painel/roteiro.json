@@ -5,10 +5,10 @@
       "titulo": "App montador do pendrive",
       "descricao": "App de Windows (.NET 10, WPF) que instala o Ventoy, baixa as ISOs dos Releases e confere o SHA-256.",
       "itens": [
-        {"titulo": "Esqueleto e esteira de CI", "prs": [5]},
-        {"titulo": "Domínio: catálogo, plano de montagem e ventoy.json", "prs": [9]},
-        {"titulo": "Releases e hash: download com retomada e conferência de SHA-256"},
-        {"titulo": "Discos e Ventoy: só pendrives USB, testado em disco virtual"},
+        {"titulo": "Esqueleto e esteira de CI", "estado": "concluida"},
+        {"titulo": "Domínio: catálogo, plano de montagem e ventoy.json", "estado": "concluida"},
+        {"titulo": "Releases e hash: download com retomada e conferência de SHA-256", "estado": "concluida"},
+        {"titulo": "Discos e Ventoy: só pendrives USB, testado em disco virtual", "estado": "concluida"},
         {"titulo": "Telas do assistente"},
         {"titulo": "Download do Windows oficial"},
         {"titulo": "Versão 1.0: assinatura, atestação, SBOM e teste na bancada"}
@@ -18,7 +18,7 @@
       "titulo": "Sistema Live",
       "descricao": "WinPE com interface gráfica e Linux de diagnóstico de GPU, bateria e fonte.",
       "itens": [
-        {"titulo": "Protótipo do WinPE (PhoenixPE) e do Linux de diagnóstico", "prs": [1]},
+        {"titulo": "Protótipo do WinPE (PhoenixPE) e do Linux de diagnóstico", "estado": "concluida"},
         {"titulo": "Teste na bancada em BIOS e UEFI (docs/roteiro-de-testes.md)"},
         {"titulo": "Primeiro Release do sistema Live (vX.Y.Z)"}
       ]
@@ -27,19 +27,19 @@
       "titulo": "ISOs de terceiros",
       "descricao": "Clonezilla, Rescuezilla, GParted e Memtest86+ espelhadas sem alteração, com hash conferido.",
       "itens": [
-        {"titulo": "Espelhamento automático nos Releases", "prs": [1]},
-        {"titulo": "Memtest86+ do site oficial e falha parcial no espelhamento", "prs": [2]}
+        {"titulo": "Espelhamento automático nos Releases", "estado": "concluida"},
+        {"titulo": "Memtest86+ do site oficial e falha parcial no espelhamento", "estado": "concluida"}
       ]
     },
     {
       "titulo": "Projeto aberto",
       "descricao": "Licença, convenções, segurança e esta página.",
       "itens": [
-        {"titulo": "SemVer nas releases e padrão de branches e commits", "prs": [3]},
-        {"titulo": "Licença, avisos de terceiros, política de segurança e página", "prs": [4]},
-        {"titulo": "WinPE fora dos Releases públicos", "prs": [6]},
-        {"titulo": "Painel de desenvolvimento", "prs": [13]},
-        {"titulo": "Proteção da main e das tags de versão"},
+        {"titulo": "SemVer nas releases e padrão de branches e commits", "estado": "concluida"},
+        {"titulo": "Licença, avisos de terceiros, política de segurança e página", "estado": "concluida"},
+        {"titulo": "WinPE fora dos Releases públicos", "estado": "concluida"},
+        {"titulo": "Painel de desenvolvimento", "estado": "concluida"},
+        {"titulo": "Proteção da main e das tags de versão", "prs": [6]},
         {"titulo": "Assinatura de código do app"}
       ]
     }
