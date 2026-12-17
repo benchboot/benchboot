@@ -109,3 +109,46 @@ pre code { background: none; padding: 0; }
 .rodape__links { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; }
 .rodape__marcas { font-size: 0.85rem; }
 .principios { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+
+/* Painel de desenvolvimento (painel.html, gerado por tools/painel/painel.py) */
+.abertura--compacta { padding: clamp(2rem, 5vw, 3.5rem) 0; }
+.numeros { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.numero { border: 1px solid var(--borda); border-radius: var(--raio); padding: 1rem 1.25rem; background: var(--fundo); display: grid; gap: 0.15rem; }
+.numero strong { font-size: 1.75rem; line-height: 1.1; color: var(--marca); font-variant-numeric: tabular-nums; }
+.numero span { color: var(--texto-suave); font-size: 0.95rem; }
+
+.cartoes--largos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+.frente__progresso { display: flex; align-items: center; gap: 0.75rem; font-variant-numeric: tabular-nums; }
+.itens { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
+.itens li { display: grid; grid-template-columns: 6.75rem 1fr; align-items: baseline; gap: 0.5rem; }
+.itens .estado { justify-self: start; }
+
+progress, meter { width: 8rem; height: 0.6rem; accent-color: var(--marca-clara); vertical-align: middle; }
+progress { flex: 1; max-width: 14rem; }
+
+.estado { font-size: 0.75rem; font-weight: 600; border-radius: 999px; padding: 0.05rem 0.55rem; white-space: nowrap; border: 1px solid currentColor; }
+.estado--concluida { color: #1a7f37; }
+.estado--andamento { color: #9a6700; }
+.estado--planejada { color: var(--texto-suave); border-style: dashed; }
+
+.ci { white-space: nowrap; font-weight: 600; }
+.ci--sucesso { color: #1a7f37; }
+.ci--falha { color: #cf222e; }
+.ci--andamento { color: #9a6700; }
+.ci--outro, .ci--sem-dados { color: var(--texto-suave); font-weight: 500; }
+@media (prefers-color-scheme: dark) {
+  .estado--concluida, .ci--sucesso { color: #4ac26b; }
+  .estado--andamento, .ci--andamento { color: #d4a72c; }
+  .ci--falha { color: #ff7b72; }
+}
+
+.tabela { overflow-x: auto; margin-top: 1.25rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--fundo); }
+.tabela table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.tabela caption { text-align: left; padding: 0.75rem 1rem 0; color: var(--texto-suave); font-size: 0.9rem; }
+.tabela th, .tabela td { text-align: left; vertical-align: top; padding: 0.6rem 1rem; border-bottom: 1px solid var(--borda); }
+.tabela thead th { font-size: 0.85rem; color: var(--texto-suave); font-weight: 600; }
+.tabela tbody tr:last-child > * { border-bottom: 0; }
+.tabela tbody th { font-weight: 600; }
+.tabela td:last-child { white-space: nowrap; }
+.tabela small { color: var(--texto-suave); }
+.jobs { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.2rem; font-weight: 400; font-size: 0.875rem; }

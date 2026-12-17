@@ -1,4 +1,5 @@
-# Publica a pasta site/ no GitHub Pages (https://benchboot.com/).
+# Publica a pasta site/ no GitHub Pages (https://benchboot.com/),
+# com o painel de desenvolvimento (painel.html) gerado na hora por tools/painel/painel.py.
 # Pré-requisito: Settings > Pages > Build and deployment > Source = GitHub Actions.
 # Toda ação de terceiros é fixada por SHA do commit; o comentário mostra a versão.
 name: Página do projeto
@@ -6,35 +7,86 @@ name: Página do projeto
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'tools/painel/**', '.github/workflows/pages.yml']
+  pull_request:
+    paths: ['site/**', 'tools/painel/**', '.github/workflows/pages.yml']
+  # Atualiza o painel depois de cada esteira na main e a cada 3 horas.
+  workflow_run:
+    workflows: ['App montador do pendrive', 'Linux Live de diagnóstico', 'Espelhar ISOs de terceiros']
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '23 */3 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'publicar' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  testes:
+    name: Testes do painel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Testes (só biblioteca padrão do Python)
+        run: python3 -m unittest discover -s tools/painel -v
+
   publicar:
     name: Publicar no GitHub Pages
+    needs: testes
+    # Nunca em PR. Em workflow_run, só quando a esteira veio de um push na main (um PR de
+    # fork com branch chamada main também casaria com o filtro de branches).
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
       pages: write
       id-token: write
+      actions: read        # workflows, execuções e o artefato de cobertura
+      pull-requests: read
+      issues: read
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: Conferir se o repositório é público
+        id: visibilidade
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          privado=$(gh api "repos/$REPO" --jq .private)
+          echo "publico=$([ "$privado" = false ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if [ "$privado" != false ]; then
+            echo "::notice::Repositório privado: no plano Free o Pages só funciona em repositório público. Nada publicado."
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.visibilidade.outputs.publico == 'true'
         with:
           persist-credentials: false
+      - name: Gerar o painel de desenvolvimento
+        if: steps.visibilidade.outputs.publico == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cp -r site _site
+          python3 -I tools/painel/painel.py _site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        if: steps.visibilidade.outputs.publico == 'true'
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.visibilidade.outputs.publico == 'true'
         with:
-          path: site
+          path: _site
       - id: deploy
+        if: steps.visibilidade.outputs.publico == 'true'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

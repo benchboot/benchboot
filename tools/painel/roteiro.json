@@ -1,0 +1,47 @@
+{
+  "_leia": "Roteiro técnico público do painel (site/painel.html). Só trabalho de engenharia: nada de valores, estratégia ou infraestrutura interna (lista em TERMOS_PROIBIDOS, no painel.py; o teste barra). O estado de cada item vem dos PRs listados (todos com merge = concluída; algum aberto = em andamento; sem PR = planejada). Use \"estado\" só para item sem PR que já terminou.",
+  "frentes": [
+    {
+      "titulo": "App montador do pendrive",
+      "descricao": "App de Windows (.NET 10, WPF) que instala o Ventoy, baixa as ISOs dos Releases e confere o SHA-256.",
+      "itens": [
+        {"titulo": "Esqueleto e esteira de CI", "prs": [5]},
+        {"titulo": "Domínio: catálogo, plano de montagem e ventoy.json", "prs": [9]},
+        {"titulo": "Releases e hash: download com retomada e conferência de SHA-256"},
+        {"titulo": "Discos e Ventoy: só pendrives USB, testado em disco virtual"},
+        {"titulo": "Telas do assistente"},
+        {"titulo": "Download do Windows oficial"},
+        {"titulo": "Versão 1.0: assinatura, atestação, SBOM e teste na bancada"}
+      ]
+    },
+    {
+      "titulo": "Sistema Live",
+      "descricao": "WinPE com interface gráfica e Linux de diagnóstico de GPU, bateria e fonte.",
+      "itens": [
+        {"titulo": "Protótipo do WinPE (PhoenixPE) e do Linux de diagnóstico", "prs": [1]},
+        {"titulo": "Teste na bancada em BIOS e UEFI (docs/roteiro-de-testes.md)"},
+        {"titulo": "Primeiro Release do sistema Live (vX.Y.Z)"}
+      ]
+    },
+    {
+      "titulo": "ISOs de terceiros",
+      "descricao": "Clonezilla, Rescuezilla, GParted e Memtest86+ espelhadas sem alteração, com hash conferido.",
+      "itens": [
+        {"titulo": "Espelhamento automático nos Releases", "prs": [1]},
+        {"titulo": "Memtest86+ do site oficial e falha parcial no espelhamento", "prs": [2]}
+      ]
+    },
+    {
+      "titulo": "Projeto aberto",
+      "descricao": "Licença, convenções, segurança e esta página.",
+      "itens": [
+        {"titulo": "SemVer nas releases e padrão de branches e commits", "prs": [3]},
+        {"titulo": "Licença, avisos de terceiros, política de segurança e página", "prs": [4]},
+        {"titulo": "WinPE fora dos Releases públicos", "prs": [6]},
+        {"titulo": "Painel de desenvolvimento", "prs": [13]},
+        {"titulo": "Proteção da main e das tags de versão"},
+        {"titulo": "Assinatura de código do app"}
+      ]
+    }
+  ]
+}
