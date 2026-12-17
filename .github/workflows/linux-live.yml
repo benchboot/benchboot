@@ -9,14 +9,16 @@ on:
     tags: ["v[0-9]+.[0-9]+.[0-9]+*"]   # SemVer do sistema Live; app-v* e isos-v* não disparam
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

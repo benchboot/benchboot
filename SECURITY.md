@@ -10,8 +10,8 @@
 
 ## Como relatar uma vulnerabilidade
 
-**Não abra uma issue pública.** Use o relato privado do GitHub:
-aba **Security** do repositório > **Report a vulnerability**.
+**Não abra uma issue pública.** Use o [relato privado de vulnerabilidades do GitHub](https://github.com/benchboot/benchboot/security/advisories/new)
+(aba **Security** > **Report a vulnerability**).
 
 Inclua, se puder:
 
