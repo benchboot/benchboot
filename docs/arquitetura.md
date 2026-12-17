@@ -1,6 +1,6 @@
 # Arquitetura (resumo)
 
-Documento completo e decisões: [Decisão de arquitetura](docs/arquitetura.md).
+Resumo das decisões de arquitetura do pendrive BenchBoot.
 
 ```
 Pendrive (Ventoy, BIOS + UEFI + Secure Boot)
@@ -19,3 +19,4 @@ Decisões tomadas (16/12/2026):
    mostrar qual funciona melhor em cada caso.
 4. Nada de software pirata: só livre, gratuito com uso comercial permitido, ou licenciado.
 5. Binários de terceiros nunca vão para o Git; os scripts baixam da fonte oficial.
+6. ISOs ficam nos Releases do GitHub, com versões SemVer (ver `CONTRIBUTING.md`).

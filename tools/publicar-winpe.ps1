@@ -14,7 +14,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateScript({ Test-Path $_ -PathType Leaf })][string]$Iso,
-    [Parameter(Mandatory)][ValidatePattern('^v\d+\.\d+\.\d+$')][string]$Versao,
+    [Parameter(Mandatory)][ValidatePattern('^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$')][string]$Versao,
     [string]$Repo = 'benchboot/benchboot'
 )
 $ErrorActionPreference = 'Stop'
@@ -44,7 +44,8 @@ $arquivos += Join-Path $temp 'BB-Live.iso.sha256'
 
 gh release view $Versao --repo $Repo *> $null
 if ($LASTEXITCODE -ne 0) {
-    gh release create $Versao --repo $Repo --title "BenchBoot $Versao" --notes "Versão $Versao do pendrive BenchBoot."
+    $pre = if ($Versao -match '-') { '--prerelease' } else { $null }
+    gh release create $Versao --repo $Repo $pre --title "BenchBoot $Versao" --notes "Versão $Versao do pendrive BenchBoot."
 }
 gh release upload $Versao --repo $Repo --clobber @arquivos
 if ($LASTEXITCODE -ne 0) { throw 'Falha no upload para o GitHub.' }

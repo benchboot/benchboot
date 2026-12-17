@@ -3,8 +3,8 @@
     Baixa dos Releases do GitHub todas as ISOs do pendrive BenchBoot e confere os hashes.
 
 .DESCRIPTION
-    - ISOs da BenchBoot (WinPE e Linux Live) do Release da versão (padrão: a mais recente v*).
-    - ISOs de terceiros do Release "isos-terceiros-*" mais recente.
+    - ISOs da BenchBoot (WinPE e Linux Live) do Release vX.Y.Z (padrão: a maior versão estável).
+    - ISOs de terceiros do Release isos-vX.Y.Z de maior versão.
     Remonta o WinPE se ele vier dividido em partes .7z.
     Requer GitHub CLI autenticado (o repositório é privado) e, para partes .7z, o 7-Zip.
 
@@ -21,11 +21,16 @@ $ErrorActionPreference = 'Stop'
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'Instale o GitHub CLI: winget install GitHub.cli' }
 New-Item -ItemType Directory -Force -Path $Destino | Out-Null
 
-$releases = gh release list --repo $Repo --limit 100 --json tagName,createdAt | ConvertFrom-Json
-if (-not $Versao) {
-    $Versao = ($releases | Where-Object tagName -match '^v\d' | Sort-Object createdAt -Descending | Select-Object -First 1).tagName
+$releases = gh release list --repo $Repo --limit 200 --json tagName | ConvertFrom-Json
+
+function Get-MaiorVersao([string]$Prefixo) {
+    # Só versões estáveis (sem -beta etc.), ordenadas por SemVer
+    $releases | Where-Object { $_.tagName -match "^$([regex]::Escape($Prefixo))(\d+\.\d+\.\d+)$" } |
+        Sort-Object { [version]($_.tagName.Substring($Prefixo.Length)) } -Descending |
+        Select-Object -First 1 -ExpandProperty tagName
 }
-$terceiros = ($releases | Where-Object tagName -like 'isos-terceiros-*' | Sort-Object createdAt -Descending | Select-Object -First 1).tagName
+if (-not $Versao) { $Versao = Get-MaiorVersao 'v' }
+$terceiros = Get-MaiorVersao 'isos-v'
 
 $temp = Join-Path $env:TEMP 'benchboot-isos'
 Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
@@ -34,11 +39,11 @@ New-Item -ItemType Directory -Path $temp | Out-Null
 if ($Versao) {
     Write-Host "Baixando ISOs BenchBoot da versão $Versao..."
     gh release download $Versao --repo $Repo --dir $temp
-} else { Write-Warning 'Nenhum Release de versão (v*) encontrado.' }
+} else { Write-Warning 'Nenhum Release de versão vX.Y.Z encontrado.' }
 if ($terceiros) {
     Write-Host "Baixando ISOs de terceiros ($terceiros)..."
     gh release download $terceiros --repo $Repo --dir $temp
-} else { Write-Warning 'Nenhum Release isos-terceiros-* encontrado. Rode o workflow "Espelhar ISOs de terceiros".' }
+} else { Write-Warning 'Nenhum Release isos-vX.Y.Z encontrado. Rode o workflow "Espelhar ISOs de terceiros".' }
 
 # Remonta o WinPE dividido
 $parte1 = Join-Path $temp 'BB-Live.iso.7z.001'

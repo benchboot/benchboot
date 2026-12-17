@@ -2,11 +2,11 @@ name: Linux Live de diagnóstico
 
 # Gera BB-Diag-Linux.iso num container Debian 13.
 # - Manual (Run workflow): a ISO fica como artifact por 7 dias, para teste.
-# - Tag v*: a ISO é anexada ao Release da versão (criado se não existir).
+# - Tag vX.Y.Z (SemVer): a ISO é anexada ao Release da versão (criado se não existir).
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]   # SemVer do sistema Live; app-v* e isos-v* não disparam
 
 permissions:
   contents: write
@@ -46,6 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${GITHUB_REF_NAME}"
+          pre=""; case "$tag" in *-*) pre="--prerelease";; esac   # v1.0.0-beta.1 = pré-lançamento
           gh release view "$tag" >/dev/null 2>&1 || \
-            gh release create "$tag" --title "BenchBoot $tag" --notes "Versão $tag do pendrive BenchBoot."
+            gh release create "$tag" $pre --title "BenchBoot $tag" --notes "Versão $tag do pendrive BenchBoot."
           gh release upload "$tag" out/BB-Diag-Linux.iso out/BB-Diag-Linux.iso.sha256 --clobber

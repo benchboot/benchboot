@@ -1,5 +1,5 @@
 {
-  "$comment": "Catálogo de ferramentas do pendrive BenchBoot. Espelho da planilha tools/manifest.json (fonte da verdade para decisões). Binários nunca são versionados.",
+  "$comment": "Catálogo de ferramentas do pendrive BenchBoot. Mantido junto com a planilha de catálogo da BenchBoot. Binários nunca são versionados.",
   "decisoes_validas": [
     "Incluir",
     "Avaliar licença",

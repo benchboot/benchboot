@@ -6,8 +6,8 @@ a cota de LFS).
 
 | Release | Conteúdo | Quem publica |
 | --- | --- | --- |
-| `vX.Y.Z` | `BB-Live.iso` (ou partes `.7z.001`, `.002`… se passar de 2 GB) e `BB-Diag-Linux.iso`, com `.sha256` | WinPE: `tools/publicar-winpe.ps1` na máquina de build. Linux: workflow **Linux Live de diagnóstico**, automático ao criar a tag |
-| `isos-terceiros-AAAA.MM.DD` | Rescuezilla, Memtest86+, Clonezilla, GParted + `SHA256SUMS` | Workflow **Espelhar ISOs de terceiros** (todo dia 1º ou manual). Lista em `isos/terceiros.json` |
+| `vX.Y.Z` (SemVer) | `BB-Live.iso` (ou partes `.7z.001`, `.002`… se passar de 2 GB) e `BB-Diag-Linux.iso`, com `.sha256` | WinPE: `tools/publicar-winpe.ps1` na máquina de build. Linux: workflow **Linux Live de diagnóstico**, automático ao criar a tag |
+| `isos-vX.Y.Z` (SemVer) | Rescuezilla, Memtest86+, Clonezilla, GParted + `SHA256SUMS` | Workflow **Espelhar ISOs de terceiros** (todo dia 1º ou manual). Versão automática: MENOR se `isos/terceiros.json` mudou, senão CORREÇÃO. Lista em `isos/terceiros.json` |
 
 **Windows:** as ISOs do Windows não vão para os Releases, porque os termos da Microsoft
 não permitem redistribuir. `tools/baixar-windows.ps1` baixa direto da Microsoft
@@ -17,7 +17,8 @@ não permitem redistribuir. `tools/baixar-windows.ps1` baixa direto da Microsoft
 
 1. Gere o WinPE (`winpe/build.ps1` + PEBakery) e publique:
    `.\tools\publicar-winpe.ps1 -Iso <caminho da ISO> -Versao v0.1.0`
-2. Crie a tag no mesmo commit: `git tag v0.1.0 && git push origin v0.1.0`.
+2. Crie a tag SemVer no mesmo commit: `git tag v0.1.0 && git push origin v0.1.0`
+   (pré-lançamento: `v0.2.0-beta.1`, publicado como *pre-release*). Regras em `CONTRIBUTING.md`.
    O workflow gera o Linux Live e anexa ao mesmo Release (~30 a 60 min).
 
 ## Montar um pendrive a partir dos Releases

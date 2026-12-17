@@ -44,5 +44,6 @@ Protótipo (etapa 2). O objetivo agora é provar, em máquinas reais, que os tes
 bateria e fonte funcionam no sistema Live. Roteiro em [`docs/roteiro-de-testes.md`](docs/roteiro-de-testes.md).
 
 Documentos de planejamento:
-- [Decisão de arquitetura](docs/arquitetura.md)
+- [Arquitetura e decisões](docs/arquitetura.md)
 - [Catálogo de ferramentas](tools/manifest.json)
+- [Como contribuir: versões, branches e commits](CONTRIBUTING.md)
