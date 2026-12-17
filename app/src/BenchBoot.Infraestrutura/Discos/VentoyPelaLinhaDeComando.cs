@@ -48,9 +48,16 @@ public sealed class VentoyPelaLinhaDeComando(
         try
         {
             var execucao = executor.ExecutarAsync(ventoy.Executavel, argumentos, ventoy.Pasta);
-            while (await Task.WhenAny(execucao, Task.Delay(intervaloDoProgresso)) != execucao)
+            while (!execucao.IsCompleted)
             {
-                InformarProgresso(progresso);
+                try
+                {
+                    await execucao.WaitAsync(intervaloDoProgresso);
+                }
+                catch (TimeoutException)
+                {
+                    InformarProgresso(progresso);
+                }
             }
 
             await execucao;

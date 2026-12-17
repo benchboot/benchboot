@@ -3,7 +3,7 @@
   "frentes": [
     {
       "titulo": "App montador do pendrive",
-      "descricao": "App de Windows (.NET 10, WPF) que instala o Ventoy, baixa as ISOs dos Releases e confere o SHA-256.",
+      "descricao": "App de Windows (.NET 11, WPF) que instala o Ventoy, baixa as ISOs dos Releases e confere o SHA-256.",
       "itens": [
         {"titulo": "Esqueleto e esteira de CI", "estado": "concluida"},
         {"titulo": "Domínio: catálogo, plano de montagem e ventoy.json", "estado": "concluida"},

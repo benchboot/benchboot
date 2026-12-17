@@ -13,7 +13,7 @@ comercial permitido ou licenciado.
 
 [![Licença: MIT](https://img.shields.io/github/license/benchboot/benchboot)](LICENSE)
 [![Último Release](https://img.shields.io/github/v/release/benchboot/benchboot)](https://github.com/benchboot/benchboot/releases)
-[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](app/README.md)
+[![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](app/README.md)
 
 Site do projeto: <https://benchboot.com/>
 
@@ -87,7 +87,7 @@ Passo a passo completo em [`ventoy/README.md`](ventoy/README.md) e
 | --- | --- | --- |
 | BB Live | Windows 10/11 x64, com a ISO oficial do Windows 11 | [`winpe/README.md`](winpe/README.md) |
 | Linux Live de diagnóstico | Debian 13 ou Ubuntu 24.04+, ou pelo workflow do GitHub Actions | [`linux/README.md`](linux/README.md) |
-| App montador | Windows com .NET 10 SDK | [`app/README.md`](app/README.md) |
+| App montador | Windows com .NET 11 SDK | [`app/README.md`](app/README.md) |
 
 A ISO do WinPE pronta **não é distribuída publicamente**: ela contém arquivos da mídia do
 Windows, drivers de fabricantes e programas com termos próprios que não permitem
@@ -100,7 +100,7 @@ redistribuição. Quem quiser usá-la gera a própria com `winpe/build.ps1`.
 | [`winpe/`](winpe/) | Build do WinPE: script de preparação, scripts PEBakery da BenchBoot e perfil de build |
 | [`linux/`](linux/) | Build do Linux Live (`live-build`) e o utilitário `bb-diag` |
 | [`ventoy/`](ventoy/) | `ventoy.json` com o menu do pendrive |
-| [`app/`](app/) | App montador do pendrive (.NET 10, WPF, Clean Architecture) |
+| [`app/`](app/) | App montador do pendrive (.NET 11, WPF, Clean Architecture) |
 | [`tools/`](tools/) | Catálogo de ferramentas e scripts para publicar e baixar ISOs |
 | [`isos/`](isos/) | Lista das ISOs de terceiros espelhadas nos Releases |
 | [`site/`](site/) | Página do projeto no GitHub Pages |

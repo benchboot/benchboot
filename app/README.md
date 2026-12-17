@@ -17,7 +17,7 @@ se alguém fizer o Domínio usar disco, rede ou WPF, o build quebra.
 
 ## Rodar localmente
 
-Requer o SDK do .NET 10 (`winget install Microsoft.DotNet.SDK.10`).
+Requer o SDK do .NET 11 (`winget install Microsoft.DotNet.SDK.11`).
 
 ```powershell
 cd app
