@@ -56,5 +56,4 @@ com o nome do Release e do programa.
 | ISOs do Windows 10/11 | Termos da Microsoft | Baixadas direto da Microsoft por `tools/baixar-windows.ps1` |
 
 Por causa da mídia do Windows, dos drivers e dos freewares acima, **a ISO do WinPE
-BenchBoot não pode ser publicada em Release público**. Ver
-[`docs/repositorio-publico.md`](docs/repositorio-publico.md).
+BenchBoot não pode ser publicada em Release público**.
