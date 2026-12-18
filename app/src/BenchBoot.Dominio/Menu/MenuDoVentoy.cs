@@ -49,6 +49,10 @@ public static class MenuDoVentoy
         return Resultado.Sucedeu(json.ToJsonString(Formato));
     }
 
+    /// <summary>As ISOs na ordem em que aparecem no menu de boot.</summary>
+    public static IReadOnlyList<IsoDoCatalogo> Ordenar(IEnumerable<IsoDoCatalogo> isos) =>
+        [.. isos.OrderBy(i => OrdemDoGrupo(i.Grupo))];
+
     // BenchBoot (WinPE, Linux) primeiro, depois instalar Windows, depois ferramentas de terceiros.
     private static int OrdemDoGrupo(GrupoDeIso grupo) => grupo switch
     {

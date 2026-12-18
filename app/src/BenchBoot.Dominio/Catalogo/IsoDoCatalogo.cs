@@ -57,8 +57,11 @@ public sealed record IsoDoCatalogo
             new IsoDoCatalogo(id, nome, arquivo, tamanho, sha256.ToLowerInvariant(), grupo));
     }
 
-    // O nome vem de fora (Release): sem pastas, sem unidade, sem caracteres de controle, só .iso.
-    private static bool NomeDeArquivoSeguro(string arquivo) =>
+    /// <summary>
+    /// O nome vem de fora (Release ou benchboot.json): sem pastas, sem unidade, sem caracteres
+    /// de controle, só .iso. Vale também para o que o app apaga do pendrive.
+    /// </summary>
+    public static bool NomeDeArquivoSeguro(string arquivo) =>
         arquivo.Length > ".iso".Length
         && arquivo.EndsWith(".iso", StringComparison.OrdinalIgnoreCase)
         && arquivo.All(c => !char.IsControl(c) && c is not ('/' or '\\' or ':' or '*' or '?' or '"' or '<' or '>' or '|'))

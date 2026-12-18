@@ -15,6 +15,10 @@ public sealed class CacheEmPasta : ICacheDeIsos
         Directory.CreateDirectory(_raiz);
     }
 
+    public string Pasta => _raiz;
+
+    public Tamanho Ocupado() => Tamanho.DeBytes(new DirectoryInfo(_raiz).EnumerateFiles("*.iso").Sum(f => f.Length));
+
     public string CaminhoFinal(IsoDoCatalogo iso) => DentroDoCache(Path.Join(_raiz, iso.Arquivo));
 
     public string CaminhoParcial(IsoDoCatalogo iso) => CaminhoFinal(iso) + SufixoParcial;
