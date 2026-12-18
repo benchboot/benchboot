@@ -176,6 +176,14 @@ pre code { background: none; padding: 0; color: inherit; }
 .cartao__icone svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: var(--ambar); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cartao--live .cartao__icone { background: var(--ambar); }
 .cartao--live .cartao__icone svg { stroke: var(--grafite); }
+.cartao--live .cartao__icone svg, .cartao--diag .cartao__icone svg, .cartao--maker .cartao__icone svg { width: 2.25rem; height: 2.25rem; }
+.cartao__icone .cartao__detalhe { stroke-width: 5; stroke-linejoin: round; }
+.cartao--diag .cartao__icone { background: var(--link); }
+.cartao--diag .cartao__icone svg { stroke: var(--papel); }
+.cartao--diag .cartao__icone .cartao__detalhe { stroke: var(--ambar); }
+.cartao--maker .cartao__icone { background: var(--papel); box-shadow: inset 0 0 0 1px var(--borda); }
+.cartao--maker .cartao__icone svg { stroke: var(--grafite); }
+.cartao--maker .cartao__icone .cartao__detalhe { stroke: var(--link); }
 .cartao--destaque { border-style: dashed; background: transparent; }
 @media (prefers-reduced-motion: reduce) { .cartao { transition: none; } }
 .etiqueta { font-size: 0.72rem; font-weight: 800; vertical-align: middle; color: var(--texto); background: var(--superficie-forte); border-radius: 999px; padding: 0.15rem 0.6rem; margin-left: 0.35rem; letter-spacing: 0.02em; }
