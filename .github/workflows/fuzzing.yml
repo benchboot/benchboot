@@ -1,0 +1,54 @@
+# Fuzzing (Atheris) das funções do painel que leem dados vindos da API do GitHub.
+# Toda ação de terceiros é fixada por SHA do commit; o comentário mostra a versão.
+name: Fuzzing
+
+on:
+  pull_request:
+    paths: ['tools/painel/**', '.github/workflows/fuzzing.yml']
+  push:
+    branches: [main]
+    paths: ['tools/painel/**', '.github/workflows/fuzzing.yml']
+  schedule:
+    - cron: '0 8 * * 3' # quarta, 04:00 em Porto Velho: rodada longa
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzzing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  painel:
+    name: Fuzzing do painel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar o Atheris (versão e hash fixados)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fuzz"
+          "$RUNNER_TEMP/fuzz/bin/pip" install --no-deps --only-binary :all: --require-hashes \
+            -r tools/painel/requirements-fuzz.txt
+
+      - name: Rodar o fuzzer
+        env:
+          # PR e push: 2 minutos. Agendado ou manual: 20 minutos.
+          SEGUNDOS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '1200' || '120' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/corpus" "$RUNNER_TEMP/falhas"
+          "$RUNNER_TEMP/fuzz/bin/python" tools/painel/fuzz_painel.py \
+            -max_total_time="$SEGUNDOS" -rss_limit_mb=2048 -timeout=10 \
+            -artifact_prefix="$RUNNER_TEMP/falhas/" "$RUNNER_TEMP/corpus"
+
+      - name: Guardar entradas que derrubaram o fuzzer
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzzing-falhas
+          path: ${{ runner.temp }}/falhas/
+          retention-days: 14
