@@ -128,9 +128,12 @@ public class MenuDoVentoyTestes
     [Fact]
     public void Gerar_AcentosSaemComoTextoLegivel()
     {
-        var json = MenuDoVentoy.Gerar([new ItemDoMenu(Linux)], new OpcoesDoMenu()).Valor!;
+        var comAcento = IsoDoCatalogo.Criar("linux", "BB Diag (Linux): diagnóstico de hardware", "BB-Diag-Linux.iso",
+            Tamanho.DeMiB(1400), Exemplos.HashA, GrupoDeIso.BenchBoot).Valor!;
 
-        json.ShouldContain("Diagnóstico");
+        var json = MenuDoVentoy.Gerar([new ItemDoMenu(comAcento)], new OpcoesDoMenu()).Valor!;
+
+        json.ShouldContain("diagnóstico de hardware");
     }
 
     private static string? ValorDeControle(JsonNode json, string chave) =>

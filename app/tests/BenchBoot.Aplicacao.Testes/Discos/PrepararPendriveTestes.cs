@@ -1,7 +1,7 @@
-using NSubstitute;
 using BenchBoot.Aplicacao.Discos;
 using BenchBoot.Dominio.Comum;
 using BenchBoot.Dominio.Discos;
+using NSubstitute;
 using static BenchBoot.Aplicacao.Testes.Discos.DiscosDeExemplo;
 
 namespace BenchBoot.Aplicacao.Testes.Discos;

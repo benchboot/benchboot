@@ -1,11 +1,11 @@
 using System.ComponentModel;
-using NSubstitute;
-using NSubstitute.ExceptionExtensions;
 using BenchBoot.Aplicacao.Discos;
 using BenchBoot.Aplicacao.Downloads;
 using BenchBoot.Dominio.Catalogo;
 using BenchBoot.Dominio.Discos;
 using BenchBoot.Infraestrutura.Discos;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 
 namespace BenchBoot.Infraestrutura.Testes.Discos;
 

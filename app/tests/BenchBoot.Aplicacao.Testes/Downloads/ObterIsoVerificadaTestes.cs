@@ -1,7 +1,7 @@
-using NSubstitute;
 using BenchBoot.Aplicacao.Downloads;
 using BenchBoot.Dominio.Catalogo;
 using BenchBoot.Dominio.Comum;
+using NSubstitute;
 
 namespace BenchBoot.Aplicacao.Testes.Downloads;
 

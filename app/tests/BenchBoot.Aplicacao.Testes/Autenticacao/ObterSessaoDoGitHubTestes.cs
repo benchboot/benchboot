@@ -1,6 +1,6 @@
-using NSubstitute;
 using BenchBoot.Aplicacao.Autenticacao;
 using BenchBoot.Dominio.Comum;
+using NSubstitute;
 
 namespace BenchBoot.Aplicacao.Testes.Autenticacao;
 
