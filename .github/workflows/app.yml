@@ -88,7 +88,8 @@ jobs:
         run: |
           $senha = ConvertTo-SecureString ("Bb1!" + [guid]::NewGuid().ToString('N')) -AsPlainText -Force
           New-LocalUser -Name bbcomum -Password $senha -AccountNeverExpires | Out-Null
-          if ((Get-LocalGroupMember -Group 'S-1-5-32-544').Name -match '\\bbcomum$') { throw 'bbcomum não pode ser administrador.' }
+          # Conta nova entra só no grupo Users; confere que não está no Administrators.
+          if ((net user bbcomum) -match '\*Administra') { throw 'bbcomum não pode ser administrador.' }
           $pasta = (Resolve-Path tests/BenchBoot.Infraestrutura.Testes/bin/Release/net11.0).Path
           $resultados = Join-Path $env:RUNNER_TEMP 'comum'
           New-Item -ItemType Directory $resultados | Out-Null
