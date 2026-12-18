@@ -34,9 +34,9 @@ dia. Nada pirata: só software livre, gratuito para uso comercial ou licenciado.
 
 | Componente | O que é | Para que serve |
 | --- | --- | --- |
-| **[BB Live](winpe/)** | Windows Live com Explorer, menu Iniciar e barra de tarefas, gerado com o [PhoenixPE](https://github.com/PhoenixPE/PhoenixPE) | Diagnóstico, backup, recuperação de arquivos e de contas, com as ferramentas de Windows que o técnico já conhece |
-| **[BB Diag](linux/)** | Debian 13 Live com o utilitário `bb-diag` | Testes de GPU, bateria, fonte, CPU e RAM, com laudos gravados no pendrive |
-| **[BB Maker](app/)** *(em desenvolvimento)* | App de Windows | Monta o pendrive com um clique: instala o Ventoy, baixa as imagens e confere os hashes |
+| <img src="docs/marca/bb-live-simbolo.svg" alt="" width="20" height="20" align="top"> **[BB Live](winpe/)** | Windows Live com Explorer, menu Iniciar e barra de tarefas, gerado com o [PhoenixPE](https://github.com/PhoenixPE/PhoenixPE) | Diagnóstico, backup, recuperação de arquivos e de contas, com as ferramentas de Windows que o técnico já conhece |
+| <img src="docs/marca/bb-diag-simbolo.svg" alt="" width="20" height="20" align="top"> **[BB Diag](linux/)** | Debian 13 Live com o utilitário `bb-diag` | Testes de GPU, bateria, fonte, CPU e RAM, com laudos gravados no pendrive |
+| <img src="docs/marca/bb-maker-simbolo.svg" alt="" width="20" height="20" align="top"> **[BB Maker](app/)** *(em desenvolvimento)* | App de Windows | Monta o pendrive com um clique: instala o Ventoy, baixa as imagens e confere os hashes |
 
 Junto com eles, o pendrive leva:
 
