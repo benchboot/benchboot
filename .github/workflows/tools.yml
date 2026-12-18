@@ -1,0 +1,29 @@
+name: Testes dos scripts
+
+on:
+  pull_request:
+    paths: ['tools/**.ps1', '.github/workflows/tools.yml']
+  push:
+    branches: [main]
+    paths: ['tools/**.ps1', '.github/workflows/tools.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  pester:
+    name: Testes dos scripts (Pester)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pester
+        shell: pwsh
+        run: |
+          $config = New-PesterConfiguration
+          $config.Run.Path = 'tools/tests'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $config
