@@ -560,6 +560,7 @@ MODELO = """<!DOCTYPE html>
     <div class="largura rodape__grade">
       <p class="rodape__marca"><img src="icone.svg" alt="" width="28" height="28"><span>bench<strong>boot</strong></span></p>
       <p>© 2026 Fabrintek · Código sob a <a href="{url_repo}/blob/main/LICENSE">licença MIT</a></p>
+      <p class="rodape__marcas">FABRINTEK FABRICA DE INOVACAO E TECNOLOGIA F M SILVA LTDA · CNPJ 17.398.830/0001-11 · Porto Velho/RO</p>
       <ul class="rodape__links">
         <li><a href="./">Página do projeto</a></li>
         <li><a href="{url_repo}/blob/main/SECURITY.md">Segurança</a></li>
