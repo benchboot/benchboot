@@ -3,7 +3,7 @@ using NetArchTest.Rules;
 namespace BenchBoot.Arquitetura.Testes;
 
 /// <summary>
-/// As setas da arquitetura apontam para dentro: App → Aplicação → Domínio,
+/// As setas da arquitetura apontam para dentro: App → Apresentação → Aplicação → Domínio,
 /// e a Infraestrutura implementa as portas da Aplicação.
 /// </summary>
 public class RegraDeDependenciaTestes
@@ -23,7 +23,8 @@ public class RegraDeDependenciaTestes
         { Camadas.Dominio, [] },
         { Camadas.Aplicacao, [Camadas.Dominio] },
         { Camadas.Infraestrutura, [Camadas.Aplicacao] },
-        { Camadas.App, [Camadas.Aplicacao, Camadas.Infraestrutura] },
+        { Camadas.Apresentacao, [Camadas.Aplicacao] },
+        { Camadas.App, [Camadas.Aplicacao, Camadas.Apresentacao, Camadas.Infraestrutura] },
     };
 
     [Theory]
@@ -50,6 +51,17 @@ public class RegraDeDependenciaTestes
         var resultado = Types.InAssembly(Camadas.Carregar(Camadas.Aplicacao))
             .ShouldNot()
             .HaveDependencyOnAny("System.Net", "System.Management", "System.Windows")
+            .GetResult();
+
+        resultado.IsSuccessful.ShouldBeTrue(TiposQueFalharam(resultado));
+    }
+
+    [Fact]
+    public void Apresentacao_NaoUsaDiscoRedeWmiNemWpf()
+    {
+        var resultado = Types.InAssembly(Camadas.Carregar(Camadas.Apresentacao))
+            .ShouldNot()
+            .HaveDependencyOnAny("System.IO", "System.Net", "System.Management", "System.Windows")
             .GetResult();
 
         resultado.IsSuccessful.ShouldBeTrue(TiposQueFalharam(resultado));

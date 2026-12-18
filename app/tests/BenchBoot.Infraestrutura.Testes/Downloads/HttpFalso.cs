@@ -11,9 +11,12 @@ internal sealed class HttpFalso(byte[] conteudo, bool aceitaRange = true, HttpSt
 
     public List<RangeHeaderValue?> RangesRecebidos { get; } = [];
 
+    public List<string> AcceptsRecebidos { get; } = [];
+
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         RangesRecebidos.Add(request.Headers.Range);
+        AcceptsRecebidos.Add(request.Headers.Accept.ToString());
         if (statusFixo is { } status)
         {
             return Responder(new HttpResponseMessage(status));

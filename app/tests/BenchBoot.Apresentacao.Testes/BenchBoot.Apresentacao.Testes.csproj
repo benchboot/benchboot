@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Testes das telas pelos ViewModels: o fluxo do assistente sem abrir janela. -->
+  <PropertyGroup>
+    <!-- Configurar retorno no NSubstitute não recebe CancellationToken. -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BenchBoot.Apresentacao\BenchBoot.Apresentacao.csproj" />
+  </ItemGroup>
+</Project>

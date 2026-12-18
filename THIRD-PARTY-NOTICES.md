@@ -58,11 +58,15 @@ com o nome do Release e do programa.
 Por causa da mídia do Windows, dos drivers e dos freewares acima, **a ISO do WinPE
 BenchBoot não pode ser publicada em Release público**.
 
-## 5. Fontes do site
+## 5. Fontes do site e do BB Maker
 
-O site (`site/`) serve as próprias fontes, sem buscar nada em serviços externos.
+O site (`site/`) e o app BB Maker (`app/src/BenchBoot.App/Fontes`) levam as próprias fontes,
+sem buscar nada em serviços externos. No app, a Manrope vai em instâncias estáticas
+(Regular, SemiBold e Bold) geradas da fonte variável, sem outra alteração.
 
 | Fonte | Licença | Arquivo |
 | --- | --- | --- |
 | [Manrope](https://github.com/googlefonts/manrope) | SIL Open Font License 1.1 | [`site/fontes/OFL-Manrope.txt`](site/fontes/OFL-Manrope.txt) |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | SIL Open Font License 1.1 | [`site/fontes/OFL-JetBrains-Mono.txt`](site/fontes/OFL-JetBrains-Mono.txt) |
+
+O app também usa o [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) (licença MIT).

@@ -19,6 +19,13 @@
           "BenchBoot.Dominio": "[0.1.0, )"
         }
       },
+      "benchboot.apresentacao": {
+        "type": "Project",
+        "dependencies": {
+          "BenchBoot.Aplicacao": "[0.1.0, )",
+          "CommunityToolkit.Mvvm": "[8.4.2, )"
+        }
+      },
       "benchboot.dominio": {
         "type": "Project"
       },

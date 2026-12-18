@@ -1,18 +1,30 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Interface WPF (MVVM). Só conversa com a Aplicação; a Infraestrutura entra pela composição. -->
+  <!-- Interface WPF (MVVM). As telas são os ViewModels da Apresentação; aqui só XAML e a composição. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Imagens\BenchBoot.ico</ApplicationIcon>
     <AssemblyName>BenchBoot</AssemblyName>
     <RootNamespace>BenchBoot.App</RootNamespace>
+    <AssemblyTitle>BB Maker</AssemblyTitle>
   </PropertyGroup>
+  <!-- O workflow de release passa o SHA-256 do Ventoy2Disk.exe que vai junto do app (-p:Sha256DoVentoy=...). -->
+  <ItemGroup Condition="'$(Sha256DoVentoy)' != ''">
+    <AssemblyMetadata Include="Sha256DoVentoy" Value="$(Sha256DoVentoy)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Fontes\*.ttf" />
+    <Resource Include="Imagens\BenchBoot.ico" />
+    <None Include="Fontes\OFL-*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BenchBoot.Aplicacao\BenchBoot.Aplicacao.csproj" />
+    <ProjectReference Include="..\BenchBoot.Apresentacao\BenchBoot.Apresentacao.csproj" />
     <ProjectReference Include="..\BenchBoot.Infraestrutura\BenchBoot.Infraestrutura.csproj" />
   </ItemGroup>
 </Project>

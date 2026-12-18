@@ -200,6 +200,13 @@
           "BenchBoot.Dominio": "[0.1.0, )"
         }
       },
+      "benchboot.apresentacao": {
+        "type": "Project",
+        "dependencies": {
+          "BenchBoot.Aplicacao": "[0.1.0, )",
+          "CommunityToolkit.Mvvm": "[8.4.2, )"
+        }
+      },
       "benchboot.dominio": {
         "type": "Project"
       },
@@ -210,6 +217,12 @@
           "System.Management": "[11.0.1, )",
           "System.Security.Cryptography.ProtectedData": "[11.0.1, )"
         }
+      },
+      "CommunityToolkit.Mvvm": {
+        "type": "CentralTransitive",
+        "requested": "[8.4.2, )",
+        "resolved": "8.4.2",
+        "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
       },
       "System.Management": {
         "type": "CentralTransitive",

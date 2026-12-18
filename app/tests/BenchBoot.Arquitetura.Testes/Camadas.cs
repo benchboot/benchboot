@@ -9,6 +9,7 @@ internal static class Camadas
     public const string Dominio = "BenchBoot.Dominio";
     public const string Aplicacao = "BenchBoot.Aplicacao";
     public const string Infraestrutura = "BenchBoot.Infraestrutura";
+    public const string Apresentacao = "BenchBoot.Apresentacao";
     public const string App = "BenchBoot.App";
 
     public static Assembly Carregar(string camada) => Assembly.Load(camada);

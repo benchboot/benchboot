@@ -6,3 +6,10 @@ linux/** text eol=lf
 
 # App .NET: LF em todo lugar para o dotnet format dar o mesmo resultado no Windows e no CI
 app/** text eol=lf
+
+# Binários nunca passam por conversão de fim de linha
+*.ttf    binary
+*.woff2  binary
+*.ico    binary
+*.png    binary
+*.webp   binary

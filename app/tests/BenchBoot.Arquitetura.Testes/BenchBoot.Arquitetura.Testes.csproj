@@ -7,5 +7,6 @@
     <ProjectReference Include="..\..\src\BenchBoot.Dominio\BenchBoot.Dominio.csproj" />
     <ProjectReference Include="..\..\src\BenchBoot.Aplicacao\BenchBoot.Aplicacao.csproj" />
     <ProjectReference Include="..\..\src\BenchBoot.Infraestrutura\BenchBoot.Infraestrutura.csproj" />
+    <ProjectReference Include="..\..\src\BenchBoot.Apresentacao\BenchBoot.Apresentacao.csproj" />
   </ItemGroup>
 </Project>

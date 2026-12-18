@@ -22,6 +22,7 @@ public sealed class BaixadorHttpTestes : IDisposable
         resultado.Sucesso.ShouldBeTrue();
         File.ReadAllBytes(Destino).ShouldBe(Conteudo);
         http.RangesRecebidos.ShouldHaveSingleItem().ShouldBeNull();
+        http.AcceptsRecebidos.ShouldBe(["application/octet-stream"]);
     }
 
     [Fact]

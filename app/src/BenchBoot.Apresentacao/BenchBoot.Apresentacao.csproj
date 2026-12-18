@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ViewModels das telas (MVVM), sem WPF: testados em qualquer sistema. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BenchBoot.Aplicacao\BenchBoot.Aplicacao.csproj" />
+  </ItemGroup>
+</Project>

@@ -41,6 +41,9 @@ public sealed class BaixadorHttp(HttpClient cliente) : IBaixadorDeArquivos
         var jaBaixado = File.Exists(destino) ? new FileInfo(destino).Length : 0;
 
         using var pedido = new HttpRequestMessage(HttpMethod.Get, origem);
+
+        // A API do GitHub só entrega o arquivo (e não o JSON dele) com este Accept.
+        pedido.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/octet-stream"));
         if (jaBaixado > 0)
         {
             pedido.Headers.Range = new RangeHeaderValue(jaBaixado, null);
