@@ -10,7 +10,18 @@ Releases, confere o SHA-256 e grava o menu BenchBoot. Plano aprovado em 16/12/20
 | `src/BenchBoot.Dominio` | Regras do negócio, C# puro | nada |
 | `src/BenchBoot.Aplicacao` | Casos de uso e portas (interfaces) | Domínio |
 | `src/BenchBoot.Infraestrutura` | GitHub Releases, discos USB, Ventoy, cache, credenciais | Aplicação |
-| `src/BenchBoot.App` | Interface WPF (MVVM), roda como administrador | Aplicação, Infraestrutura |
+| `src/BenchBoot.Apresentacao` | ViewModels das 5 telas (MVVM), sem WPF: testados em qualquer sistema | Aplicação |
+| `src/BenchBoot.App` | XAML das telas e composição; roda como administrador | Aplicação, Apresentação, Infraestrutura |
+
+## As telas
+
+Início (pendrives, versão publicada, cache e histórico) → Pendrive (escolha e confirmação
+digitando a letra) → Conteúdo (ISOs, espaço e download) → Montagem (Ventoy, SHA-256, cópia,
+menu) → Pronto (menu de boot e conferência). O teste `BenchBoot.App.Testes` abre as cinco
+telas no Windows, falha com qualquer erro de binding do XAML e salva uma imagem de cada uma
+no artefato **telas** do CI.
+
+Fontes: Manrope e JetBrains Mono (SIL OFL 1.1, licenças em `src/BenchBoot.App/Fontes`).
 
 A regra de dependência é verificada em `tests/BenchBoot.Arquitetura.Testes`:
 se alguém fizer o Domínio usar disco, rede ou WPF, o build quebra.
@@ -24,6 +35,7 @@ cd app
 dotnet test                                                   # todos os testes
 dotnet format BenchBoot.slnx --verify-no-changes    # mesma checagem do CI
 dotnet run --project src/BenchBoot.App              # abre o app (pede administrador)
+# Sem a pasta ventoy\ e o hash embutido pelo workflow de release, o app não instala o Ventoy.
 ```
 
 ## Regras de trabalho
@@ -34,5 +46,5 @@ dotnet run --project src/BenchBoot.App              # abre o app (pede administr
   `packages.lock.json`; o CI restaura em modo travado. Atualizações chegam pelo Dependabot.
 - **Esteira** (`.github/workflows/app.yml`): build e testes no Windows, cobertura,
   pacotes vulneráveis, CodeQL e varredura de segredos. A cobertura de linhas barra o merge
-  abaixo de 95% no Domínio e 90% na Aplicação (`build/verificar_cobertura.py`).
+  abaixo de 95% no Domínio, 90% na Aplicação e 85% na Apresentação (`build/verificar_cobertura.py`).
 - Versões, branches e commits seguem o [CONTRIBUTING.md](../CONTRIBUTING.md) (tags `app-vX.Y.Z`).

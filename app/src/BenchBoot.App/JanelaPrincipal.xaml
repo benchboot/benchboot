@@ -1,14 +1,129 @@
 <Window x:Class="BenchBoot.App.JanelaPrincipal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="BenchBoot"
-        Width="1120" Height="720" MinWidth="960" MinHeight="640"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:telas="clr-namespace:BenchBoot.Apresentacao.Telas;assembly=BenchBoot.Apresentacao"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=telas:JanelaViewModel}"
+        Title="BB Maker · BenchBoot"
+        Icon="Imagens/BenchBoot.ico"
+        Width="1180" Height="780" MinWidth="980" MinHeight="660"
         WindowStartupLocation="CenterScreen"
-        Background="#F4F6F9">
-    <!-- Esqueleto: as telas do protótipo aprovado entram na entrega 5. -->
-    <Grid>
-        <TextBlock Text="BenchBoot"
-                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                   FontSize="26" FontWeight="SemiBold" Foreground="#15202B" />
+        Background="{StaticResource Papel}"
+        FontFamily="{StaticResource Texto}">
+  <Window.Resources>
+    <!-- Um passo do assistente: círculo com número (ou ✓) e nome. -->
+    <Style x:Key="Passo" TargetType="ContentControl">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContentControl">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Grid Width="34" Height="34">
+                <Ellipse x:Name="Circulo" Stroke="{StaticResource TextoSuave}" StrokeThickness="1.5" Fill="Transparent" />
+                <TextBlock x:Name="Numero" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="SemiBold" Foreground="{StaticResource TextoSuave}" />
+                <Path x:Name="Certo" Data="{StaticResource IconeCerto}" Stroke="White" StrokeThickness="2.5" Visibility="Collapsed"
+                      Margin="4,4,0,0" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+              </Grid>
+              <TextBlock x:Name="Nome" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Margin="12,0,0,0" FontSize="17" VerticalAlignment="Center"
+                         Foreground="{StaticResource TextoSuave}" />
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <DataTrigger Binding="{Binding Uid, RelativeSource={RelativeSource TemplatedParent}}" Value="atual">
+                <Setter TargetName="Circulo" Property="Fill" Value="{StaticResource Ambar}" />
+                <Setter TargetName="Circulo" Property="Stroke" Value="{StaticResource Ambar}" />
+                <Setter TargetName="Numero" Property="Foreground" Value="{StaticResource Grafite}" />
+                <Setter TargetName="Nome" Property="Foreground" Value="{StaticResource Grafite}" />
+                <Setter TargetName="Nome" Property="FontWeight" Value="SemiBold" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Uid, RelativeSource={RelativeSource TemplatedParent}}" Value="feito">
+                <Setter TargetName="Circulo" Property="Fill" Value="{StaticResource Ok}" />
+                <Setter TargetName="Circulo" Property="Stroke" Value="{StaticResource Ok}" />
+                <Setter TargetName="Numero" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Certo" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Nome" Property="Foreground" Value="{StaticResource Grafite}" />
+              </DataTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <Grid>
+    <DockPanel>
+      <!-- Cabeçalho -->
+      <Border DockPanel.Dock="Top" Background="{StaticResource Grafite}" Padding="24,0" Height="64">
+        <DockPanel LastChildFill="False">
+          <Image DockPanel.Dock="Left" Source="Imagens/BenchBoot.ico" Width="34" Height="34" VerticalAlignment="Center" />
+          <TextBlock DockPanel.Dock="Left" Text="BB Maker" Foreground="White" FontSize="20" FontWeight="Bold"
+                     VerticalAlignment="Center" Margin="14,0,10,0" />
+          <TextBlock DockPanel.Dock="Left" Text="{Binding VersaoDoApp, StringFormat=v{0}}" Foreground="{StaticResource TextoNoEscuro}"
+                     VerticalAlignment="Center" FontSize="15" />
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="{Binding TextoDoGitHub}" Foreground="{StaticResource TextoNoEscuro}" FontSize="15" Margin="0,0,14,0" />
+            <Button Content="Entrar" Style="{StaticResource LinkClaro}" Command="{Binding EntrarCommand}"
+                    Visibility="{Binding Conectado, Converter={StaticResource Escondido}}"
+                    AutomationProperties.Name="Entrar com o GitHub" />
+            <Button Content="Sair" Style="{StaticResource LinkClaro}" Command="{Binding SairCommand}"
+                    Visibility="{Binding Conectado, Converter={StaticResource Visivel}}"
+                    AutomationProperties.Name="Sair do GitHub" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- Passos do assistente -->
+      <Border DockPanel.Dock="Top" Background="{StaticResource Cartao}" BorderBrush="{StaticResource Borda}" BorderThickness="0,0,0,1"
+              Padding="48,18" Visibility="{Binding MostraPassos, Converter={StaticResource Visivel}}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ContentControl Grid.Column="0" Style="{StaticResource Passo}" Tag="1" Content="Pendrive"
+                          Uid="{Binding Passo, Converter={StaticResource EstadoDoPasso}, ConverterParameter=1}" />
+          <Rectangle Grid.Column="1" Height="1.5" Fill="{StaticResource Borda}" Margin="20,0" />
+          <ContentControl Grid.Column="2" Style="{StaticResource Passo}" Tag="2" Content="Conteúdo"
+                          Uid="{Binding Passo, Converter={StaticResource EstadoDoPasso}, ConverterParameter=2}" />
+          <Rectangle Grid.Column="3" Height="1.5" Fill="{StaticResource Borda}" Margin="20,0" />
+          <ContentControl Grid.Column="4" Style="{StaticResource Passo}" Tag="3" Content="Montagem"
+                          Uid="{Binding Passo, Converter={StaticResource EstadoDoPasso}, ConverterParameter=3}" />
+          <Rectangle Grid.Column="5" Height="1.5" Fill="{StaticResource Borda}" Margin="20,0" />
+          <ContentControl Grid.Column="6" Style="{StaticResource Passo}" Tag="4" Content="Pronto"
+                          Uid="{Binding Passo, Converter={StaticResource EstadoDoPasso}, ConverterParameter=4}" />
+        </Grid>
+      </Border>
+
+      <!-- Tela atual: cada ViewModel tem o seu DataTemplate em Vistas/Telas.xaml -->
+      <ContentControl Content="{Binding TelaAtual}" Focusable="False" />
+    </DockPanel>
+
+    <!-- Quadro do login do GitHub -->
+    <Grid Visibility="{Binding Login, Converter={StaticResource Visivel}}" Background="#B316171B">
+      <Border Style="{StaticResource CartaoBorda}" Width="520" VerticalAlignment="Center" HorizontalAlignment="Center"
+              Padding="32,28" DataContext="{Binding Login}">
+        <StackPanel>
+          <TextBlock Text="Entrar com o GitHub" Style="{StaticResource Titulo}" FontSize="24" />
+          <TextBlock Text="Abra o endereço abaixo e digite o código:" Style="{StaticResource Subtitulo}" Margin="0,8,0,16" />
+          <TextBox Text="{Binding Codigo, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource Mono}" FontSize="34"
+                   BorderThickness="0" Background="{StaticResource Papel}" Padding="16,10" HorizontalContentAlignment="Center"
+                   AutomationProperties.Name="Código para digitar no GitHub" />
+          <Button Content="{Binding Endereco}" Style="{StaticResource Link}" Command="{Binding AbrirNavegadorCommand}"
+                  HorizontalAlignment="Center" Margin="0,14,0,0" />
+          <TextBlock Text="{Binding Mensagem}" Style="{StaticResource Suave}" Margin="0,18,0,0" TextAlignment="Center" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button Content="Cancelar" Style="{StaticResource Secundario}"
+                    Command="{Binding DataContext.FecharLoginCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
     </Grid>
+  </Grid>
 </Window>

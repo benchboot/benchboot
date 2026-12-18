@@ -10,7 +10,7 @@ public static class NomesDasIsos
         ("BB-Diag", "BB Diag (Linux): GPU, bateria e fonte", "BenchBoot · diagnóstico no Linux"),
         ("rescuezilla", "Rescuezilla", "GPL-3.0 · backup e clone"),
         ("mt86plus", "Memtest86+", "GPL-2.0 · teste de memória"),
-        ("memtest86", "Memtest86+", "GPL-2.0 · teste de memória"),
+        ("memtest", "Memtest86+", "GPL-2.0 · teste de memória"),
         ("clonezilla", "Clonezilla Live", "GPL-2.0 · clonagem de disco"),
         ("gparted", "GParted Live", "GPL-2.0 · partições"),
     ];

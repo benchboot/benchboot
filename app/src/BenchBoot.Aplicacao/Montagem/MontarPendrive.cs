@@ -109,6 +109,7 @@ public sealed class MontarPendrive(
     {
         for (var tentativa = 0; tentativa < TentativasDeAcharAUnidade; tentativa++)
         {
+            cancelamento.ThrowIfCancellationRequested();
             var discos = await lista.ListarAsync(cancelamento);
             if (discos.Sucesso && discos.Valor!.FirstOrDefault(d => d.Numero == numero)?.Letra is { } letra)
             {
@@ -188,6 +189,7 @@ public sealed class MontarPendrive(
 
             foreach (var iso in plano.Copiar)
             {
+                cancelamento.ThrowIfCancellationRequested();
                 var copiada = await CopiarAsync(pedido, letra, iso, progresso, cancelamento);
                 if (!copiada.Sucesso)
                 {

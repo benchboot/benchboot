@@ -1,0 +1,466 @@
+<!-- As cinco telas do BB Maker, uma por ViewModel (protótipo aprovado em 16/12/2026, identidade de 18/12/2026). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:telas="clr-namespace:BenchBoot.Apresentacao.Telas;assembly=BenchBoot.Apresentacao">
+
+  <!-- Linha "texto ........ valor" -->
+  <DataTemplate x:Key="LinhaComValor" DataType="{x:Type telas:LinhaComValor}">
+    <DockPanel Margin="0,4">
+      <TextBlock x:Name="Valor" DockPanel.Dock="Right" Text="{Binding Valor}" Margin="16,0,0,0" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Texto}" />
+    </DockPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Destaque}" Value="True">
+        <Setter TargetName="Valor" Property="Foreground" Value="{StaticResource Cobre}" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- Cartão de um pendrive -->
+  <DataTemplate x:Key="CartaoDoPendrive" DataType="{x:Type telas:PendriveNaLista}">
+    <DockPanel>
+      <Path DockPanel.Dock="Left" Data="{StaticResource IconePendrive}" Stroke="{StaticResource Cobre}" StrokeThickness="2.2"
+            Width="28" Height="30" Stretch="Uniform" Margin="0,0,22,0" VerticalAlignment="Center" />
+      <Border DockPanel.Dock="Right" Background="{StaticResource Papel}" CornerRadius="18" Padding="16,7" VerticalAlignment="Center"
+              x:Name="Selo" Margin="16,0,0,0">
+        <TextBlock x:Name="TextoDoSelo" Text="{Binding Selo}" FontSize="14" FontWeight="SemiBold" />
+      </Border>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="{Binding Titulo}" FontSize="19" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding Detalhe}" Style="{StaticResource Suave}" FontSize="15" Margin="0,4,0,0" />
+      </StackPanel>
+    </DockPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding AtualizacaoDisponivel}" Value="True">
+        <Setter TargetName="Selo" Property="Background" Value="{StaticResource AmbarClaro}" />
+        <Setter TargetName="TextoDoSelo" Property="Foreground" Value="{StaticResource Cobre}" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- ISO com caixa de marcar -->
+  <DataTemplate x:Key="IsoParaMarcar" DataType="{x:Type telas:IsoParaMarcar}">
+    <Border BorderBrush="{StaticResource Trilho}" BorderThickness="0,1,0,0" Padding="0,10">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Tamanho}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        <CheckBox IsChecked="{Binding Marcada}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Nome}">
+          <StackPanel Margin="8,0,0,0">
+            <TextBlock Text="{Binding Nome}" FontSize="16" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Descricao}" Style="{StaticResource Suave}"
+                       Visibility="{Binding Descricao, Converter={StaticResource Visivel}}" />
+          </StackPanel>
+        </CheckBox>
+      </DockPanel>
+    </Border>
+  </DataTemplate>
+
+  <!-- Barra de ações no rodapé do assistente -->
+  <Style x:Key="Rodape" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource Cartao}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Borda}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="48,16" />
+  </Style>
+
+  <!-- 0. Início -->
+  <DataTemplate DataType="{x:Type telas:InicioViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <Grid Margin="48,36,48,32">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="36" />
+          <ColumnDefinition Width="400" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Text="Pendrives conectados" Style="{StaticResource Titulo}" />
+          <TextBlock Text="Só aparecem pendrives USB. Discos internos e o disco do Windows nunca são listados."
+                     Style="{StaticResource Subtitulo}" />
+          <Border Style="{StaticResource CartaoBorda}" Background="{StaticResource PerigoClaro}" BorderBrush="{StaticResource PerigoBorda}"
+                  Visibility="{Binding Erro, Converter={StaticResource Visivel}}">
+            <TextBlock Text="{Binding Erro}" Foreground="{StaticResource Perigo}" />
+          </Border>
+          <TextBlock Text="Carregando…" Style="{StaticResource Suave}" Margin="0,0,0,16"
+                     Visibility="{Binding Carregando, Converter={StaticResource Visivel}}" />
+          <ListBox ItemsSource="{Binding Pendrives}" SelectedItem="{Binding Selecionado}" Style="{StaticResource ListaDeCartoes}"
+                   ItemTemplate="{StaticResource CartaoDoPendrive}" AutomationProperties.Name="Pendrives conectados" />
+          <Border Style="{StaticResource CartaoBorda}" Visibility="{Binding SemPendrive, Converter={StaticResource Visivel}}">
+            <TextBlock Text="Nenhum pendrive USB encontrado. Conecte direto na porta USB do PC e clique em Procurar de novo." />
+          </Border>
+          <WrapPanel Margin="0,6,0,24">
+            <Button Content="Preparar pendrive novo" Style="{StaticResource Principal}" Command="{Binding PrepararNovoCommand}" Margin="0,0,16,8" />
+            <Button Content="{Binding TextoDeAtualizar}" Style="{StaticResource Secundario}" Command="{Binding AtualizarPendriveCommand}" Margin="0,0,16,8" />
+            <Button Content="Procurar de novo" Style="{StaticResource Link}" Command="{Binding CarregarCommand}" VerticalAlignment="Center" />
+          </WrapPanel>
+          <Border Style="{StaticResource CartaoBorda}" Visibility="{Binding Historico.Count, Converter={StaticResource Visivel}}">
+            <StackPanel>
+              <TextBlock Text="ÚLTIMOS PENDRIVES MONTADOS NESTE PC" Style="{StaticResource Rotulo}" />
+              <ItemsControl ItemsSource="{Binding Historico}" ItemTemplate="{StaticResource LinhaComValor}" Focusable="False" />
+            </StackPanel>
+          </Border>
+          <TextBlock Text="Não achou o pendrive? Conecte direto na porta USB do PC e aguarde alguns segundos." Style="{StaticResource Suave}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <Border Style="{StaticResource CartaoBorda}">
+            <StackPanel>
+              <TextBlock Text="VERSÃO PUBLICADA" Style="{StaticResource Rotulo}" />
+              <TextBlock Text="{Binding VersaoPublicada}" FontSize="36" FontWeight="Bold" Margin="0,0,0,12" />
+              <ItemsControl ItemsSource="{Binding ItensDaVersao}" ItemTemplate="{StaticResource LinhaComValor}" Focusable="False" />
+              <ItemsControl ItemsSource="{Binding Avisos}" Margin="0,10,0,0" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" Style="{StaticResource Suave}" Foreground="{StaticResource Cobre}" Margin="0,4,0,0" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource CartaoBorda}">
+            <StackPanel>
+              <TextBlock Text="CACHE LOCAL" Style="{StaticResource Rotulo}" />
+              <TextBlock Text="{Binding TextoDoCache}" />
+              <TextBlock Text="O próximo pendrive sai sem baixar de novo." Style="{StaticResource Suave}" Margin="0,8,0,0" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </DataTemplate>
+
+  <!-- 1. Pendrive -->
+  <DataTemplate DataType="{x:Type telas:PendriveViewModel}">
+    <DockPanel>
+      <Border DockPanel.Dock="Bottom" Style="{StaticResource Rodape}">
+        <DockPanel>
+          <Button Content="Voltar" Style="{StaticResource Secundario}" Command="{Binding VoltarCommand}" />
+          <Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{Binding TextoDoBotao}" Style="{StaticResource Principal}"
+                  Command="{Binding AvancarCommand}" />
+        </DockPanel>
+      </Border>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <Grid Margin="48,32">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="36" />
+            <ColumnDefinition Width="420" />
+          </Grid.ColumnDefinitions>
+          <StackPanel>
+            <TextBlock Text="Escolha o pendrive" Style="{StaticResource Titulo}" />
+            <TextBlock Text="Só pendrives USB aparecem aqui." Style="{StaticResource Subtitulo}" />
+            <ListBox ItemsSource="{Binding Pendrives}" SelectedItem="{Binding Selecionado}" Style="{StaticResource ListaDeCartoes}"
+                     ItemTemplate="{StaticResource CartaoDoPendrive}" AutomationProperties.Name="Pendrive que será apagado" />
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,14">
+              <TextBlock Text="Partição" FontWeight="SemiBold" Width="110" VerticalAlignment="Center" />
+              <RadioButton Content="GPT (recomendado, UEFI)" IsChecked="{Binding Gpt}" GroupName="Particao" />
+              <RadioButton Content="MBR (PCs antigos)" IsChecked="{Binding Mbr}" GroupName="Particao" />
+            </StackPanel>
+            <CheckBox Content="Compatível com Secure Boot" IsChecked="{Binding SecureBoot}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <Border Style="{StaticResource CartaoBorda}" Background="{StaticResource PerigoClaro}" BorderBrush="{StaticResource PerigoBorda}"
+                    Padding="26,22">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <Path Data="{StaticResource IconeAviso}" Stroke="{StaticResource Perigo}" StrokeThickness="2" Width="26" Height="24"
+                        Stretch="Uniform" Margin="0,0,12,0" StrokeLineJoin="Round" />
+                  <TextBlock Text="{Binding TituloDoAviso}" Foreground="{StaticResource Perigo}" FontSize="20" FontWeight="Bold" />
+                </StackPanel>
+                <TextBlock Text="{Binding TextoDoAviso}" Foreground="{StaticResource Perigo}" Margin="0,12,0,16" LineHeight="22" />
+                <TextBlock Foreground="{StaticResource Perigo}" FontWeight="SemiBold">
+                  <Run Text="Digite" /> <Run Text="{Binding Selecionado.Disco.Letra, Mode=OneWay}" /> <Run Text="para confirmar" />
+                </TextBlock>
+                <TextBox Text="{Binding Confirmacao, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left"
+                         FontSize="26" FontFamily="{StaticResource Mono}" Padding="10,6" Margin="0,10,0,0" MaxLength="2"
+                         BorderBrush="{StaticResource PerigoBorda}" BorderThickness="1.5" CharacterCasing="Upper"
+                         AutomationProperties.Name="Letra do pendrive para confirmar que ele será apagado" />
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CartaoBorda}">
+              <TextBlock Text="O Ventoy que acompanha o app tem o SHA-256 conferido antes de rodar. O app relê os discos antes de apagar."
+                         Style="{StaticResource Suave}" FontSize="14" />
+            </Border>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- 2. Conteúdo -->
+  <DataTemplate DataType="{x:Type telas:ConteudoViewModel}">
+    <DockPanel>
+      <Border DockPanel.Dock="Bottom" Style="{StaticResource Rodape}">
+        <DockPanel>
+          <Button Content="Voltar" Style="{StaticResource Secundario}" Command="{Binding VoltarCommand}" />
+          <Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{Binding TextoDoBotao}" Style="{StaticResource Principal}"
+                  Command="{Binding MontarCommand}" />
+        </DockPanel>
+      </Border>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <Grid Margin="48,32">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="24" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="36" />
+            <ColumnDefinition Width="380" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <StackPanel Grid.ColumnSpan="3">
+            <TextBlock Text="O que vai no pendrive" Style="{StaticResource Titulo}" />
+            <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource Subtitulo}" />
+          </StackPanel>
+          <StackPanel Grid.Row="1">
+            <Border Style="{StaticResource CartaoBorda}">
+              <StackPanel>
+                <TextBlock Text="BENCHBOOT" Style="{StaticResource Rotulo}" />
+                <ItemsControl ItemsSource="{Binding BenchBoot}" ItemTemplate="{StaticResource IsoParaMarcar}" Focusable="False" />
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CartaoBorda}">
+              <StackPanel>
+                <TextBlock Text="WINDOWS OFICIAL (MICROSOFT)" Style="{StaticResource Rotulo}" />
+                <TextBlock Text="Em breve: baixar o Windows 10 e 11 direto da Microsoft. Por enquanto, use tools\baixar-windows.ps1."
+                           Style="{StaticResource Suave}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CartaoBorda}" VerticalAlignment="Top">
+            <StackPanel>
+              <TextBlock Text="FERRAMENTAS DE TERCEIROS" Style="{StaticResource Rotulo}" />
+              <ItemsControl ItemsSource="{Binding Terceiros}" ItemTemplate="{StaticResource IsoParaMarcar}" Focusable="False" />
+              <TextBlock Text="Só entram ferramentas com licença que permite uso na assistência." Style="{StaticResource Suave}" Margin="0,10,0,0" />
+            </StackPanel>
+          </Border>
+          <StackPanel Grid.Row="1" Grid.Column="4">
+            <Border Style="{StaticResource CartaoBorda}">
+              <StackPanel>
+                <TextBlock Text="{Binding TituloDoEspaco, Converter={StaticResource Maiusculas}}" Style="{StaticResource Rotulo}" />
+                <TextBlock>
+                  <Run Text="{Binding EspacoUsado, Mode=OneWay}" FontSize="32" FontWeight="Bold" />
+                  <Run Text="{Binding EspacoTotal, Mode=OneWay}" Foreground="{StaticResource TextoSuave}" />
+                </TextBlock>
+                <ProgressBar Value="{Binding FracaoUsada, Mode=OneWay}" Style="{StaticResource Barra}" Foreground="{StaticResource Cobre}" Margin="0,12" />
+                <TextBlock x:Name="Sobra" Text="{Binding TextoDaSobra}" Foreground="{StaticResource Ok}" />
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CartaoBorda}">
+              <StackPanel>
+                <TextBlock Text="DOWNLOAD" Style="{StaticResource Rotulo}" />
+                <DockPanel Margin="0,4"><TextBlock DockPanel.Dock="Right" Text="{Binding JaNoCache}" FontWeight="SemiBold" /><TextBlock Text="Já no cache local" /></DockPanel>
+                <DockPanel Margin="0,4"><TextBlock DockPanel.Dock="Right" Text="{Binding BaixarAgora}" FontWeight="SemiBold" /><TextBlock Text="Baixar agora" /></DockPanel>
+                <TextBlock Text="{Binding Selecionadas}" Style="{StaticResource Suave}" Margin="0,6,0,0" />
+              </StackPanel>
+            </Border>
+            <ItemsControl ItemsSource="{Binding Avisos}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding}" Style="{StaticResource Suave}" Foreground="{StaticResource Cobre}" Margin="0,0,0,8" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+    </DockPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Cabe}" Value="False">
+        <Setter TargetName="Sobra" Property="Foreground" Value="{StaticResource Perigo}" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- 3. Montagem -->
+  <DataTemplate DataType="{x:Type telas:MontagemViewModel}">
+    <DockPanel>
+      <Border DockPanel.Dock="Bottom" Style="{StaticResource Rodape}">
+        <DockPanel>
+          <Button Content="Cancelar com segurança" Style="{StaticResource Perigoso}" Command="{Binding CancelarCommand}"
+                  Visibility="{Binding Rodando, Converter={StaticResource Visivel}}" />
+          <Button Content="Voltar ao início" Style="{StaticResource Principal}" Command="{Binding VoltarCommand}"
+                  Visibility="{Binding Terminou, Converter={StaticResource Visivel}}" />
+          <Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="Abrir registro completo" Style="{StaticResource Link}"
+                  Command="{Binding AbrirRegistroCommand}" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="48,32">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Width="440" Margin="36,8,0,0">
+              <DockPanel>
+                <TextBlock Text="{Binding TextoDoAndamento}" FontWeight="SemiBold" />
+              </DockPanel>
+              <ProgressBar Value="{Binding Fracao, Mode=OneWay}" Style="{StaticResource Barra}" Margin="0,10,0,0" />
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="{Binding Titulo}" Style="{StaticResource Titulo}" />
+              <TextBlock Text="Pode deixar rodando. Nenhum arquivo vai para o pendrive antes de ter o hash conferido."
+                         Style="{StaticResource Subtitulo}" />
+            </StackPanel>
+          </DockPanel>
+          <Border Style="{StaticResource CartaoBorda}" Background="{StaticResource PerigoClaro}" BorderBrush="{StaticResource PerigoBorda}"
+                  Visibility="{Binding Erro, Converter={StaticResource Visivel}}">
+            <TextBlock Text="{Binding Erro}" Foreground="{StaticResource Perigo}" FontWeight="SemiBold" />
+          </Border>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="5*" />
+              <ColumnDefinition Width="24" />
+              <ColumnDefinition Width="7*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CartaoBorda}" VerticalAlignment="Top">
+              <StackPanel>
+                <TextBlock Text="ETAPAS" Style="{StaticResource Rotulo}" />
+                <ItemsControl ItemsSource="{Binding Etapas}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type telas:EtapaNaTela}">
+                      <Border BorderBrush="{StaticResource Trilho}" BorderThickness="0,1,0,0" Padding="0,12">
+                        <DockPanel>
+                          <Grid Width="22" Height="22" Margin="0,0,14,0" VerticalAlignment="Center">
+                            <Ellipse x:Name="Bola" Stroke="{StaticResource TextoSuave}" StrokeThickness="1.5" />
+                            <Path x:Name="Certo" Data="{StaticResource IconeCerto}" Stroke="White" StrokeThickness="2.5" Visibility="Collapsed"
+                                  Stretch="Uniform" Margin="5" />
+                          </Grid>
+                          <TextBlock x:Name="Situacao" DockPanel.Dock="Right" Text="{Binding Situacao}" Foreground="{StaticResource TextoSuave}"
+                                     Margin="12,0,0,0" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </DockPanel>
+                      </Border>
+                      <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Estado}" Value="EmAndamento">
+                          <Setter TargetName="Bola" Property="Stroke" Value="{StaticResource Ambar}" />
+                          <Setter TargetName="Bola" Property="StrokeThickness" Value="3" />
+                          <Setter TargetName="Situacao" Property="Foreground" Value="{StaticResource Cobre}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Estado}" Value="Concluido">
+                          <Setter TargetName="Bola" Property="Fill" Value="{StaticResource Ok}" />
+                          <Setter TargetName="Bola" Property="Stroke" Value="{StaticResource Ok}" />
+                          <Setter TargetName="Certo" Property="Visibility" Value="Visible" />
+                          <Setter TargetName="Situacao" Property="Foreground" Value="{StaticResource Ok}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Estado}" Value="Falhou">
+                          <Setter TargetName="Bola" Property="Fill" Value="{StaticResource Perigo}" />
+                          <Setter TargetName="Bola" Property="Stroke" Value="{StaticResource Perigo}" />
+                          <Setter TargetName="Situacao" Property="Foreground" Value="{StaticResource Perigo}" />
+                        </DataTrigger>
+                      </DataTemplate.Triggers>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CartaoBorda}" VerticalAlignment="Top">
+              <StackPanel>
+                <TextBlock Text="ARQUIVOS" Style="{StaticResource Rotulo}" />
+                <ItemsControl ItemsSource="{Binding Arquivos}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type telas:ArquivoNaTela}">
+                      <Border BorderBrush="{StaticResource Trilho}" BorderThickness="0,1,0,0" Padding="0,10">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="70" />
+                            <ColumnDefinition Width="1.4*" />
+                            <ColumnDefinition Width="2*" />
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Text="{Binding Nome}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{Binding Nome}" />
+                          <TextBlock Grid.Column="1" Text="{Binding Tamanho}" Foreground="{StaticResource TextoSuave}" />
+                          <ProgressBar x:Name="Barra" Grid.Column="2" Value="{Binding Fracao, Mode=OneWay}" Style="{StaticResource Barra}"
+                                       Height="8" Margin="0,0,14,0" VerticalAlignment="Center" />
+                          <TextBlock x:Name="Situacao" Grid.Column="3" Text="{Binding Situacao}" Foreground="{StaticResource TextoSuave}" FontSize="14" />
+                        </Grid>
+                      </Border>
+                      <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Estado}" Value="Concluido">
+                          <Setter TargetName="Barra" Property="Foreground" Value="{StaticResource Ok}" />
+                          <Setter TargetName="Situacao" Property="Foreground" Value="{StaticResource Ok}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Estado}" Value="EmAndamento">
+                          <Setter TargetName="Situacao" Property="Foreground" Value="{StaticResource Cobre}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Estado}" Value="Falhou">
+                          <Setter TargetName="Barra" Property="Foreground" Value="{StaticResource Perigo}" />
+                          <Setter TargetName="Situacao" Property="Foreground" Value="{StaticResource Perigo}" />
+                        </DataTrigger>
+                      </DataTemplate.Triggers>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </Grid>
+          <Border Background="{StaticResource Grafite}" CornerRadius="12" Padding="24,18" MinHeight="110">
+            <ItemsControl ItemsSource="{Binding Registro}" Focusable="False" AutomationProperties.Name="Registro da montagem">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding}" FontFamily="{StaticResource Mono}" FontSize="14" Foreground="{StaticResource Ambar}" Margin="0,2" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- 4. Pronto -->
+  <DataTemplate DataType="{x:Type telas:ProntoViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <Grid Margin="48,40,48,32">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="36" />
+          <ColumnDefinition Width="440" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <DockPanel Margin="0,0,0,24">
+            <Grid Width="76" Height="76" Margin="0,0,24,0" VerticalAlignment="Top">
+              <Ellipse Fill="{StaticResource OkClaro}" />
+              <Path Data="{StaticResource IconeCerto}" Stroke="{StaticResource Ok}" StrokeThickness="4.5" Stretch="Uniform" Margin="20"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+            </Grid>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding Titulo}" Style="{StaticResource Titulo}" FontSize="34" />
+              <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource Subtitulo}" Margin="0,6,0,0" FontSize="17" />
+            </StackPanel>
+          </DockPanel>
+          <Border Style="{StaticResource CartaoBorda}">
+            <StackPanel>
+              <TextBlock Text="MENU DE BOOT" Style="{StaticResource Rotulo}" />
+              <ItemsControl ItemsSource="{Binding Menu}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" FontSize="17" Margin="6,4" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <WrapPanel>
+            <Button Content="Montar outro pendrive" Style="{StaticResource Principal}" Command="{Binding MontarOutroCommand}" Margin="0,0,16,8" />
+            <Button Content="Ejetar com segurança" Style="{StaticResource Secundario}" Command="{Binding EjetarCommand}" Margin="0,0,16,8" />
+          </WrapPanel>
+          <TextBlock Text="{Binding MensagemDeEjecao}" Foreground="{StaticResource Ok}" Margin="0,8,0,0"
+                     Visibility="{Binding MensagemDeEjecao, Converter={StaticResource Visivel}}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <Border Style="{StaticResource CartaoBorda}">
+            <StackPanel>
+              <TextBlock Text="VERIFICAÇÃO" Style="{StaticResource Rotulo}" />
+              <ItemsControl ItemsSource="{Binding Verificacao}" ItemTemplate="{StaticResource LinhaComValor}" Focusable="False" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource CartaoBorda}">
+            <StackPanel>
+              <TextBlock Text="PRÓXIMO PASSO" Style="{StaticResource Rotulo}" />
+              <TextBlock Text="Teste o boot numa máquina da bancada, em UEFI e em BIOS, seguindo o roteiro de testes." LineHeight="22" />
+              <Button Content="Abrir registro completo" Style="{StaticResource Link}" Command="{Binding AbrirRegistroCommand}"
+                      HorizontalAlignment="Left" Margin="0,12,0,0" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </DataTemplate>
+</ResourceDictionary>

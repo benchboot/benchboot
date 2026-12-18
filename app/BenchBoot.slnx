@@ -2,11 +2,14 @@
   <Folder Name="/src/">
     <Project Path="src/BenchBoot.Aplicacao/BenchBoot.Aplicacao.csproj" />
     <Project Path="src/BenchBoot.App/BenchBoot.App.csproj" />
+    <Project Path="src/BenchBoot.Apresentacao/BenchBoot.Apresentacao.csproj" />
     <Project Path="src/BenchBoot.Dominio/BenchBoot.Dominio.csproj" />
     <Project Path="src/BenchBoot.Infraestrutura/BenchBoot.Infraestrutura.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/BenchBoot.Aplicacao.Testes/BenchBoot.Aplicacao.Testes.csproj" />
+    <Project Path="tests/BenchBoot.App.Testes/BenchBoot.App.Testes.csproj" />
+    <Project Path="tests/BenchBoot.Apresentacao.Testes/BenchBoot.Apresentacao.Testes.csproj" />
     <Project Path="tests/BenchBoot.Arquitetura.Testes/BenchBoot.Arquitetura.Testes.csproj" />
     <Project Path="tests/BenchBoot.Dominio.Testes/BenchBoot.Dominio.Testes.csproj" />
     <Project Path="tests/BenchBoot.Infraestrutura.Testes/BenchBoot.Infraestrutura.Testes.csproj" />
