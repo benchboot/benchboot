@@ -489,8 +489,13 @@ def _secao(ident, titulo, intro, corpo, alternada=False):
             f'<h2>{titulo}</h2>{intro_html}{corpo}</div></section>')
 
 
+DOMINIOS_PROPRIOS = {"benchboot/benchboot": "https://benchboot.com"}
+
+
 def url_do_site(repo):
-    """URL pública do GitHub Pages para um repositório `dono/nome`."""
+    """URL pública do site: o domínio próprio, se houver, ou o GitHub Pages de `dono/nome`."""
+    if repo in DOMINIOS_PROPRIOS:
+        return DOMINIOS_PROPRIOS[repo]
     dono, _, nome = repo.partition("/")
     return f"https://{dono}.github.io/{nome}" if nome else f"https://{dono}.github.io"
 
