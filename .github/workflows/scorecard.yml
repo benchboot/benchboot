@@ -14,8 +14,33 @@ permissions:
   contents: read
 
 jobs:
+  # Scorecard e Code Scanning só funcionam em repositório público no plano Free
+  # (em privado, o envio do SARIF exige Advanced Security e o job falha).
+  visibilidade:
+    name: Conferir se o repositório é público
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      publico: ${{ steps.conferir.outputs.publico }}
+    steps:
+      - name: Conferir visibilidade
+        id: conferir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          privado=$(gh api "repos/$REPO" --jq .private)
+          echo "publico=$([ "$privado" = false ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if [ "$privado" != false ]; then
+            echo "::notice::Repositório privado: Scorecard e Code Scanning só rodam quando o repositório for público."
+          fi
+
   analysis:
     name: OpenSSF Scorecard
+    needs: visibilidade
+    if: needs.visibilidade.outputs.publico == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
