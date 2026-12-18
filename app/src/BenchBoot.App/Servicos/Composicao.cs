@@ -44,7 +44,7 @@ internal sealed class Composicao : IDisposable
         var discos = new DiscosPeloWmi();
         var arquivos = ArquivosDoPendrive.DoWindows();
         var ventoy = new VentoyPelaLinhaDeComando(
-            new VentoyFixado(Path.Join(AppContext.BaseDirectory, "ventoy"), Sha256DoVentoy()), hash, new ExecutorDeProcessos());
+            new VentoyFixado(Path.Join(AppContext.BaseDirectory, "ventoy"), Sha256DoVentoy()), hash, new ExecutorDeProcessos(comoAdministrador: true));
         var login = new ServicoDeLoginDoGitHub(_login, ConfiguracaoDoGitHub.ClientId, TimeProvider.System);
 
         Servicos = new ServicosDoApp(

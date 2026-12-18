@@ -137,6 +137,48 @@ public sealed class VentoyPelaLinhaDeComandoTestes : IDisposable
 
         (await Ventoy.InstalarAsync(Pendrive, new OpcoesDoVentoy(true, true), null)).Erro!.Codigo.ShouldBe("ventoy.nao-abriu");
     }
+
+    [Fact]
+    public async Task ElevacaoRecusada_ExplicaQuePrecisaDoAdministrador()
+    {
+        _executor.ExecutarAsync(default!, default!, default!).ThrowsAsyncForAnyArgs(new Win32Exception(1223));
+
+        var resultado = await Ventoy.InstalarAsync(Pendrive, new OpcoesDoVentoy(true, true), null);
+
+        resultado.Erro!.Codigo.ShouldBe("ventoy.cancelado");
+        resultado.Erro.Mensagem.ShouldContain("administrador");
+    }
+
+    [Fact]
+    public async Task EnquantoOVentoyRoda_OExecutavelNaoPodeSerTrocado()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "O bloqueio de compartilhamento de arquivo é do Windows.");
+        var trocou = true;
+        _executor.ExecutarAsync(_ventoy.Executavel, Arg.Any<IReadOnlyList<string>>(), _pasta.Caminho).Returns(_ =>
+        {
+            trocou = TentarEscrever(_ventoy.Executavel);
+            File.WriteAllText(_pasta.Arquivo("cli_done.txt"), "0");
+            return Task.FromResult(0);
+        });
+
+        (await Ventoy.InstalarAsync(Pendrive, new OpcoesDoVentoy(true, true), null)).Sucesso.ShouldBeTrue();
+
+        trocou.ShouldBeFalse();
+        TentarEscrever(_ventoy.Executavel).ShouldBeTrue();
+    }
+
+    private static bool TentarEscrever(string caminho)
+    {
+        try
+        {
+            using var escrita = new FileStream(caminho, FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
+            return true;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+    }
 }
 
 /// <summary>Progress síncrono: o <see cref="Progress{T}"/> do .NET entrega depois, fora de ordem.</summary>

@@ -4,8 +4,11 @@
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
-        <!-- Instalar o Ventoy exige escrita direta no disco: o app pede elevação ao abrir. -->
-        <requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
+        <!--
+          Privilégio mínimo: o app roda como usuário comum. Só o Ventoy2Disk.exe, que grava
+          direto no disco, pede elevação na hora de instalar o Ventoy no pendrive.
+        -->
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
       </requestedPrivileges>
     </security>
   </trustInfo>

@@ -12,33 +12,59 @@ public class MapeadorDeDiscosTestes
     public void PendriveUsb_ComLetra()
     {
         var discos = MapeadorDeDiscos.Montar(
-            [new DiscoDoWindows(2, " SanDisk Ultra ", Gib64, 7, false, false, "Removable Media")],
-            [new ParticaoDoWindows(2, 'e')]);
+            [new DiscoDoWindows(2, " SanDisk Ultra ", Gib64, "USB", "Removable Media")],
+            [new ParticaoDoWindows(2, 'e')],
+            'C');
 
         discos.ShouldBe([new Disco(2, 'E', "SanDisk Ultra", Tamanho.DeGiB(64), Barramento.Usb, true, false)]);
     }
 
-    [Theory]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    public void SistemaOuBoot_EhDiscoDoSistema(bool sistema, bool boot)
+    [Fact]
+    public void DiscoComALetraDoWindows_EhDiscoDoSistema()
     {
-        var disco = MapeadorDeDiscos.Montar([new DiscoDoWindows(0, "SSD", Gib64, 17, sistema, boot, "Fixed hard disk media")], [])
+        var disco = MapeadorDeDiscos.Montar(
+                [new DiscoDoWindows(0, "SSD", Gib64, "SCSI", "Fixed hard disk media")],
+                [new ParticaoDoWindows(0, 'c')],
+                'C')
             .ShouldHaveSingleItem();
 
         disco.EhDiscoDoSistema.ShouldBeTrue();
-        disco.Barramento.ShouldBe(Barramento.Nvme);
+        disco.Letra.ShouldBe('C');
+    }
+
+    [Fact]
+    public void DiscoComParticaoDeBootSemLetra_EhDiscoDoSistema()
+    {
+        var disco = MapeadorDeDiscos.Montar(
+                [new DiscoDoWindows(1, "HD", Gib64, "IDE", "Fixed hard disk media")],
+                [new ParticaoDoWindows(1, '\0', EhBoot: true)],
+                'C')
+            .ShouldHaveSingleItem();
+
+        disco.EhDiscoDoSistema.ShouldBeTrue();
         disco.Letra.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(11, Barramento.Sata)]
-    [InlineData(17, Barramento.Nvme)]
-    [InlineData(8, Barramento.Outro)]
-    [InlineData(0, Barramento.Outro)]
-    public void Barramentos(int tipo, Barramento esperado)
+    [Fact]
+    public void SemLetraDoWindowsConhecida_SoOBootMarcaOSistema()
     {
-        MapeadorDeDiscos.Montar([new DiscoDoWindows(1, "x", Gib64, tipo, false, false, null)], [])
+        var discos = MapeadorDeDiscos.Montar(
+            [new DiscoDoWindows(0, "SSD", Gib64, "SCSI", null), new DiscoDoWindows(2, "USB", Gib64, "USB", null)],
+            [new ParticaoDoWindows(0, 'C', EhBoot: true), new ParticaoDoWindows(2, 'E')],
+            null);
+
+        discos.Select(d => d.EhDiscoDoSistema).ShouldBe([true, false]);
+    }
+
+    [Theory]
+    [InlineData("USB", Barramento.Usb)]
+    [InlineData("usb", Barramento.Usb)]
+    [InlineData("IDE", Barramento.Sata)]
+    [InlineData("SCSI", Barramento.Outro)]
+    [InlineData(null, Barramento.Outro)]
+    public void Barramentos(string? interfaceDoDisco, Barramento esperado)
+    {
+        MapeadorDeDiscos.Montar([new DiscoDoWindows(1, "x", Gib64, interfaceDoDisco, null)], [], 'C')
             .ShouldHaveSingleItem().Barramento.ShouldBe(esperado);
     }
 
@@ -47,7 +73,7 @@ public class MapeadorDeDiscosTestes
     [InlineData(null)]
     public void SoRemovableMediaEhRemovivel(string? midia)
     {
-        MapeadorDeDiscos.Montar([new DiscoDoWindows(3, "WD", Gib64, 7, false, false, midia)], [])
+        MapeadorDeDiscos.Montar([new DiscoDoWindows(3, "WD", Gib64, "USB", midia)], [], 'C')
             .ShouldHaveSingleItem().EhRemovivel.ShouldBeFalse();
     }
 
@@ -55,8 +81,9 @@ public class MapeadorDeDiscosTestes
     public void VariasParticoes_FicaComAPrimeiraLetraEIgnoraSemLetra()
     {
         var disco = MapeadorDeDiscos.Montar(
-                [new DiscoDoWindows(2, "x", Gib64, 7, false, false, "Removable Media")],
-                [new ParticaoDoWindows(2, '\0'), new ParticaoDoWindows(2, 'G'), new ParticaoDoWindows(2, 'F'), new ParticaoDoWindows(5, 'D')])
+                [new DiscoDoWindows(2, "x", Gib64, "USB", "Removable Media")],
+                [new ParticaoDoWindows(2, '\0'), new ParticaoDoWindows(2, 'G'), new ParticaoDoWindows(2, 'F'), new ParticaoDoWindows(5, 'D')],
+                'C')
             .ShouldHaveSingleItem();
 
         disco.Letra.ShouldBe('F');
@@ -66,7 +93,27 @@ public class MapeadorDeDiscosTestes
     public void OrdenaPeloNumero()
     {
         MapeadorDeDiscos.Montar(
-                [new DiscoDoWindows(2, "b", Gib64, 7, false, false, null), new DiscoDoWindows(0, "a", Gib64, 17, true, true, null)], [])
+                [new DiscoDoWindows(2, "b", Gib64, "USB", null), new DiscoDoWindows(0, "a", Gib64, "SCSI", null)], [], 'C')
             .Select(d => d.Numero).ShouldBe([0, 2]);
+    }
+
+    [Fact]
+    public void LerUnidade_TiraDiscoELetraDaAssociacaoDoWmi()
+    {
+        var particao = MapeadorDeDiscos.LerUnidade(
+            @"\\PC\root\cimv2:Win32_DiskPartition.DeviceID=""Disk #12, Partition #1""",
+            @"\\PC\root\cimv2:Win32_LogicalDisk.DeviceID=""E:""");
+
+        particao.ShouldBe(new ParticaoDoWindows(12, 'E'));
+    }
+
+    [Theory]
+    [InlineData(@"Win32_DiskPartition.DeviceID=""Partition #1""", @"Win32_LogicalDisk.DeviceID=""E:""")]
+    [InlineData(@"Win32_DiskPartition.DeviceID=""Disk #x, Partition #1""", @"Win32_LogicalDisk.DeviceID=""E:""")]
+    [InlineData(@"Win32_DiskPartition.DeviceID=""Disk #2, Partition #1""", @"Win32_LogicalDisk.DeviceID=""""")]
+    [InlineData(@"Win32_DiskPartition.DeviceID=""Disk #2, Partition #1""", "sem aspas")]
+    public void LerUnidade_ForaDoFormato_Ignora(string particao, string unidade)
+    {
+        MapeadorDeDiscos.LerUnidade(particao, unidade).ShouldBeNull();
     }
 }
