@@ -78,8 +78,10 @@ Para ser aceito, ele precisa:
 - estar formatado: `dotnet format app/BenchBoot.slnx --verify-no-changes`;
 - passar em todos os testes e manter a cobertura mínima por camada do app
   (Domínio 95%, Aplicação 90%);
-- passar na análise estática (CodeQL), na varredura de segredos (gitleaks) e na
-  checagem de pacotes vulneráveis;
+- passar no workflow **Segurança**, que roda em todo PR: varredura de segredos (gitleaks),
+  vulnerabilidades e configuração (Trivy), revisão de dependências novas e análise
+  estática (CodeQL) dos workflows e do Python; e, quando o PR mexe no app, no CodeQL de
+  C# e na checagem de pacotes vulneráveis;
 - não trazer binário de terceiros para o repositório nem ferramenta sem licença que
   permita uso comercial (ver [`tools/manifest.json`](tools/manifest.json)).
 
