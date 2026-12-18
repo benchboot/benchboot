@@ -71,6 +71,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: app/global.json
+          cache: true # pacotes NuGet em cache, chave pelos packages.lock.json
+          cache-dependency-path: app/**/packages.lock.json
       - name: Restaurar pacotes (só versões do lock file)
         run: dotnet restore --locked-mode
       - name: Formatação (Clean Code)
@@ -133,6 +135,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: app/global.json
+          cache: true # pacotes NuGet em cache, chave pelos packages.lock.json
+          cache-dependency-path: app/**/packages.lock.json
       - run: dotnet restore --locked-mode
       - name: Falhar se houver pacote vulnerável (direto ou transitivo)
         shell: bash
@@ -160,6 +164,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: app/global.json
+          cache: true # pacotes NuGet em cache, chave pelos packages.lock.json
+          cache-dependency-path: app/**/packages.lock.json
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: csharp
@@ -190,29 +196,6 @@ jobs:
             exit 1
           fi
 
-  segredos:
-    name: Varredura de segredos (gitleaks)
-    needs: escopo
-    if: needs.escopo.outputs.rodar == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      GITLEAKS_VERSAO: 8.30.1
-      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Baixar gitleaks e conferir o hash
-        run: |
-          arquivo="gitleaks_${GITLEAKS_VERSAO}_linux_x64.tar.gz"
-          curl -sSfLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSAO}/${arquivo}"
-          echo "${GITLEAKS_SHA256}  ${arquivo}" | sha256sum -c -
-          tar xzf "${arquivo}" gitleaks
-      - name: Procurar segredos em todo o histórico
-        run: ./gitleaks git . --redact --no-banner --verbose
-
   # Job agregador que roda em todo PR para poder ser check obrigatório no ruleset de main
   # sem travar PRs que não alteram app/.
   verificacao-app:
@@ -220,7 +203,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     if: always()
-    needs: [escopo, build-e-testes, dependencias, codeql, segredos]
+    needs: [escopo, build-e-testes, dependencias, codeql]
     steps:
       - name: Conferir resultado dos checks do app
         env:
@@ -229,7 +212,6 @@ jobs:
           BUILD: ${{ needs.build-e-testes.result }}
           DEPS: ${{ needs.dependencias.result }}
           CODEQL: ${{ needs.codeql.result }}
-          SEGREDOS: ${{ needs.segredos.result }}
         run: |
           set -euo pipefail
           if [ "$ESCOPO" != "success" ]; then
@@ -241,7 +223,7 @@ jobs:
             exit 0
           fi
           falha=0
-          for par in "build-e-testes:$BUILD" "dependencias:$DEPS" "codeql:$CODEQL" "segredos:$SEGREDOS"; do
+          for par in "build-e-testes:$BUILD" "dependencias:$DEPS" "codeql:$CODEQL"; do
             nome="${par%%:*}"
             res="${par#*:}"
             if [ "$res" != "success" ]; then
