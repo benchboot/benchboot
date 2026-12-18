@@ -18,7 +18,7 @@ dia. Nada pirata: só software livre, gratuito para uso comercial ou licenciado.
 [Como contribuir](CONTRIBUTING.md) ·
 [English](README.en.md)
 
-[![Licença: MIT](https://img.shields.io/github/license/benchboot/benchboot)](LICENSE)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 [![Último Release](https://img.shields.io/github/v/release/benchboot/benchboot)](https://github.com/benchboot/benchboot/releases)
 [![BB Maker: build e testes](https://github.com/benchboot/benchboot/actions/workflows/app.yml/badge.svg)](https://github.com/benchboot/benchboot/actions/workflows/app.yml)
 [![Página do projeto](https://github.com/benchboot/benchboot/actions/workflows/pages.yml/badge.svg)](https://github.com/benchboot/benchboot/actions/workflows/pages.yml)
