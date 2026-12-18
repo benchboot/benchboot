@@ -12,12 +12,10 @@ public static class ListaDeHashes
     public static IReadOnlyDictionary<string, string> Ler(string texto)
     {
         var hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var linha in texto.Split('\n'))
+        var validas = texto.Split('\n').Select(linha => LerLinha(linha.TrimEnd('\r'))).Where(lida => lida.HasValue);
+        foreach (var (nome, hash) in validas.Select(lida => lida!.Value))
         {
-            if (LerLinha(linha.TrimEnd('\r')) is var (nome, hash))
-            {
-                hashes[nome] = hash;
-            }
+            hashes[nome] = hash;
         }
 
         return hashes;

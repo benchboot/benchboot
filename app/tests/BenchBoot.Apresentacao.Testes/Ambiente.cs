@@ -72,7 +72,8 @@ internal sealed class Ambiente
         Hash.Sha256Async(default!, default).ReturnsForAnyArgs(HashA);
         Historico.Ler().Returns([]);
         Ejetor.Ejetar(default).ReturnsForAnyArgs(Resultado.Sucedeu());
-        Cofre.Ler().Returns((SessaoDoGitHub?)null);
+        SessaoDoGitHub? semSessao = null;
+        Cofre.Ler().Returns(semSessao);
     }
 
     public ServicosDoApp Servicos()
