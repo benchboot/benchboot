@@ -520,7 +520,7 @@ MODELO = """<!DOCTYPE html>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Painel de desenvolvimento · BenchBoot</title>
   <meta name="description" content="Andamento do BenchBoot: roteiro, integração contínua, pull requests, releases e cobertura de testes.">
-  <meta name="theme-color" content="#0b3a5b">
+  <meta name="theme-color" content="#16171b">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="stylesheet" href="estilo.css">
 </head>
@@ -529,8 +529,8 @@ MODELO = """<!DOCTYPE html>
   <header class="topo">
     <div class="largura topo__barra">
       <a class="marca" href="./" aria-label="BenchBoot, início">
-        <img src="icone.svg" alt="" width="28" height="28">
-        <span>Bench<strong>Boot</strong></span>
+        <img src="icone.svg" alt="" width="32" height="32">
+        <span>bench<strong>boot</strong></span>
       </a>
       <nav aria-label="Seções">
         <ul class="menu">
@@ -558,6 +558,7 @@ MODELO = """<!DOCTYPE html>
   </main>
   <footer class="rodape">
     <div class="largura rodape__grade">
+      <p class="rodape__marca"><img src="icone.svg" alt="" width="28" height="28"><span>bench<strong>boot</strong></span></p>
       <p>© 2026 Fabrintek · Código sob a <a href="{url_repo}/blob/main/LICENSE">licença MIT</a></p>
       <ul class="rodape__links">
         <li><a href="./">Página do projeto</a></li>

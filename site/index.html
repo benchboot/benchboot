@@ -10,7 +10,7 @@
   <meta property="og:title" content="BenchBoot">
   <meta property="og:description" content="O pendrive de serviço da assistência técnica, em código aberto.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#0b3a5b">
+  <meta name="theme-color" content="#16171b">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="stylesheet" href="estilo.css">
 </head>
@@ -20,11 +20,12 @@
   <header class="topo">
     <div class="largura topo__barra">
       <a class="marca" href="./" aria-label="BenchBoot, início">
-        <img src="icone.svg" alt="" width="28" height="28">
-        <span>Bench<strong>Boot</strong></span>
+        <img src="icone.svg" alt="" width="32" height="32">
+        <span>bench<strong>boot</strong></span>
       </a>
       <nav aria-label="Seções">
         <ul class="menu">
+          <li><a href="#bb-live">BB Live</a></li>
           <li><a href="#conteudo-do-pendrive">O que vem</a></li>
           <li><a href="#app">O app</a></li>
           <li><a href="#como-montar">Como montar</a></li>
@@ -38,53 +39,91 @@
 
   <main id="conteudo">
     <section class="abertura">
+      <div class="largura abertura__grade">
+        <div>
+          <p class="selo">Código aberto · Protótipo em testes</p>
+          <h1>Um pendrive.<br><em>Todo o atendimento.</em></h1>
+          <p class="abertura__texto">
+            O BenchBoot dá boot em qualquer PC, com BIOS ou UEFI e Secure Boot ligado,
+            e reúne o BB Live, um Windows Live com interface gráfica, o BB Diag, um Linux de
+            diagnóstico de hardware, e as ferramentas de recuperação do dia a dia da bancada.
+            Só com software livre, gratuito para uso comercial ou licenciado.
+          </p>
+          <div class="acoes">
+            <a class="botao botao--principal" href="https://github.com/benchboot/benchboot/releases">Ver os Releases</a>
+            <a class="botao" href="https://github.com/benchboot/benchboot">Código no GitHub</a>
+          </div>
+        </div>
+        <div class="abertura__arte" aria-hidden="true">
+          <svg viewBox="-4 2 76 76" width="416" height="416">
+            <path class="arte__arco arte__arco--fraco" stroke-width="2" d="M23.49 7.66 A34 34 0 1 1 0.02 38.81"/>
+            <path class="arte__arco arte__arco--fraco" stroke-width="3" d="M26.27 16.22 A25 25 0 1 1 9.02 39.13"/>
+            <path class="arte__arco" stroke-width="7" d="M21 7 V35"/>
+            <path class="arte__arco" stroke-width="7" d="M29.06 24.78 A16 16 0 1 1 18.01 39.44"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="bb-live" class="faixa-live" aria-labelledby="titulo-bb-live">
       <div class="largura">
-        <p class="selo">Código aberto · Protótipo em testes</p>
-        <h1>Um pendrive.<br>Todo o atendimento.</h1>
-        <p class="abertura__texto">
-          O BenchBoot dá boot em qualquer PC, com BIOS ou UEFI e Secure Boot ligado,
-          e reúne um Windows Live com interface gráfica, um Linux de diagnóstico de hardware
-          e as ferramentas de recuperação do dia a dia da bancada.
-          Só com software livre, gratuito para uso comercial ou licenciado.
-        </p>
-        <div class="acoes">
-          <a class="botao botao--principal" href="https://github.com/benchboot/benchboot/releases">Ver os Releases</a>
-          <a class="botao" href="https://github.com/benchboot/benchboot">Código no GitHub</a>
+        <img class="faixa-live__simbolo" src="bb-live.svg" alt="" width="136" height="136">
+        <div>
+          <h2 id="titulo-bb-live">BB Live</h2>
+          <p>O Windows Live da bancada, feito pela comunidade. Explorer, menu Iniciar e barra de
+            tarefas de verdade, com as ferramentas que o técnico já conhece e os testes de GPU,
+            bateria e fonte. Já rodou o BB Live?</p>
+          <ul class="faixa-live__lista">
+            <li>Interface gráfica completa</li>
+            <li>UEFI e Secure Boot</li>
+            <li>Laudo no pendrive</li>
+          </ul>
+          <div class="acoes">
+            <a class="botao botao--escuro" href="https://github.com/benchboot/benchboot/blob/main/winpe/README.md">Gerar o meu BB Live</a>
+            <a class="botao" href="https://github.com/benchboot/benchboot/issues">Contar como foi</a>
+          </div>
         </div>
       </div>
     </section>
 
     <section id="conteudo-do-pendrive" class="secao">
       <div class="largura">
+        <span class="rotulo">No pendrive</span>
         <h2>O que vem no pendrive</h2>
         <ul class="cartoes">
-          <li class="cartao">
+          <li class="cartao cartao--live">
+            <span class="cartao__icone" aria-hidden="true"><svg viewBox="0 0 64 64"><path stroke-width="8" d="M21 7 V35"/><path stroke-width="8" d="M29.06 24.78 A16 16 0 1 1 18.01 39.44"/></svg></span>
             <h3>BB Live</h3>
             <p>Windows Live com Explorer, menu Iniciar e barra de tarefas, gerado com o PhoenixPE.
               Diagnóstico, backup e recuperação com as ferramentas que o técnico já conhece.</p>
           </li>
           <li class="cartao">
-            <h3>Linux de diagnóstico</h3>
+            <span class="cartao__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span>
+            <h3>BB Diag</h3>
             <p>Debian 13 Live com o utilitário <code>bb-diag</code>: testes de GPU,
               bateria, fonte, CPU e RAM, com laudo gravado no próprio pendrive.</p>
           </li>
           <li class="cartao">
+            <span class="cartao__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span>
             <h3>Recuperação e disco</h3>
             <p>Clonezilla, Rescuezilla, GParted e Memtest86+, sem alteração e com o hash
               conferido contra a fonte oficial.</p>
           </li>
           <li class="cartao">
+            <span class="cartao__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5.5 11 4v7.5H3zM13 3.7 21 2.5v9h-8zM3 13h8v7.5L3 19zM13 13h8v8.5l-8-1.2z"/></svg></span>
             <h3>Instalação do Windows</h3>
             <p>ISOs oficiais do Windows 10 e 11, baixadas direto da Microsoft na hora de montar
               o pendrive.</p>
           </li>
           <li class="cartao">
+            <span class="cartao__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
             <h3>Ventoy</h3>
             <p>Um menu único para todas as imagens, com Secure Boot. Basta copiar uma ISO para
               o pendrive para ela aparecer no menu.</p>
           </li>
           <li class="cartao cartao--destaque">
-            <h3>App montador <span class="etiqueta">em breve</span></h3>
+            <span class="cartao__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="7" rx="1.5"/><rect x="5" y="8" width="14" height="14" rx="3"/></svg></span>
+            <h3>BB Maker <span class="etiqueta">em breve</span></h3>
             <p>App de Windows que prepara o pendrive: instala o Ventoy, baixa as imagens e
               confere cada uma antes de gravar.</p>
           </li>
@@ -94,6 +133,7 @@
 
     <section id="app" class="secao secao--alternada">
       <div class="largura">
+        <span class="rotulo">BB Maker</span>
         <h2>O app montador</h2>
         <p class="secao__intro">O técnico escolhe o pendrive, marca o que vai nele e o app faz o resto:
           instala o Ventoy, baixa as imagens ou usa o cache local, confere o SHA-256 de cada uma
@@ -140,6 +180,7 @@
 
     <section id="como-montar" class="secao">
       <div class="largura">
+        <span class="rotulo">Passo a passo</span>
         <h2>Como montar o pendrive</h2>
         <p class="secao__intro">Hoje a montagem é feita num PC com Windows, em quatro passos.
           Quando o app montador ficar pronto, ela vira um clique.</p>
@@ -165,7 +206,7 @@
             <p>Crie <code>Laudos</code> na raiz do pendrive. Os testes gravam os resultados lá.</p>
           </li>
         </ol>
-        <p class="nota">O WinPE pronto não é distribuído publicamente, porque contém arquivos do
+        <p class="nota">O BB Live pronto não é distribuído publicamente, porque contém arquivos do
           Windows e drivers que não podem ser redistribuídos. Para usá-lo, gere o seu com o
           <a href="https://github.com/benchboot/benchboot/blob/main/winpe/README.md">guia do WinPE</a>.</p>
       </div>
@@ -173,6 +214,7 @@
 
     <section id="principios" class="secao secao--alternada">
       <div class="largura">
+        <span class="rotulo">Compromissos</span>
         <h2>Princípios</h2>
         <ul class="principios">
           <li>
@@ -219,6 +261,7 @@
 
   <footer class="rodape">
     <div class="largura rodape__grade">
+      <p class="rodape__marca"><img src="icone.svg" alt="" width="28" height="28"><span>bench<strong>boot</strong></span></p>
       <p>© 2026 Fabrintek · Código sob a <a href="https://github.com/benchboot/benchboot/blob/main/LICENSE">licença MIT</a></p>
       <ul class="rodape__links">
         <li><a href="https://github.com/benchboot/benchboot/blob/main/SECURITY.md">Segurança</a></li>

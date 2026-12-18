@@ -46,5 +46,5 @@ planejada. Use `"estado": "concluida"` só para item sem PR que já terminou.
 ```bash
 python3 -m unittest discover -s tools/painel -v
 GITHUB_TOKEN=$(gh auth token) GITHUB_REPOSITORY=benchboot/benchboot \
-  python3 -I tools/painel/painel.py /tmp/site   # copie site/estilo.css e site/icone.svg para ver
+  python3 -I tools/painel/painel.py /tmp/site   # copie site/estilo.css, site/icone.svg e site/fontes/ para ver
 ```

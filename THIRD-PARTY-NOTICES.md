@@ -57,3 +57,12 @@ com o nome do Release e do programa.
 
 Por causa da mídia do Windows, dos drivers e dos freewares acima, **a ISO do WinPE
 BenchBoot não pode ser publicada em Release público**.
+
+## 5. Fontes do site
+
+O site (`site/`) serve as próprias fontes, sem buscar nada em serviços externos.
+
+| Fonte | Licença | Arquivo |
+| --- | --- | --- |
+| [Manrope](https://github.com/googlefonts/manrope) | SIL Open Font License 1.1 | [`site/fontes/OFL-Manrope.txt`](site/fontes/OFL-Manrope.txt) |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | SIL Open Font License 1.1 | [`site/fontes/OFL-JetBrains-Mono.txt`](site/fontes/OFL-JetBrains-Mono.txt) |
