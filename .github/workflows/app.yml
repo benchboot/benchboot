@@ -81,6 +81,26 @@ jobs:
         run: dotnet test -c Release --no-build --coverage --coverage-output-format cobertura --results-directory ${{ github.workspace }}/cobertura
       - name: Meta de cobertura por camada (Domínio 95%, Aplicação 90%, Apresentação 85%)
         run: python build/verificar_cobertura.py ${{ github.workspace }}/cobertura
+      # O app roda como usuário comum (privilégio mínimo). O runner é administrador, então o
+      # teste do WMI roda de novo numa conta local sem administrador, criada só para isso.
+      - name: Lista de discos numa conta sem administrador
+        shell: pwsh
+        run: |
+          $senha = ConvertTo-SecureString ("Bb1!" + [guid]::NewGuid().ToString('N')) -AsPlainText -Force
+          New-LocalUser -Name bbcomum -Password $senha -AccountNeverExpires | Out-Null
+          if ((Get-LocalGroupMember -Group 'S-1-5-32-544').Name -match '\\bbcomum$') { throw 'bbcomum não pode ser administrador.' }
+          $pasta = (Resolve-Path tests/BenchBoot.Infraestrutura.Testes/bin/Release/net11.0).Path
+          $resultados = Join-Path $env:RUNNER_TEMP 'comum'
+          New-Item -ItemType Directory $resultados | Out-Null
+          icacls $pasta /grant 'bbcomum:(OI)(CI)RX' | Out-Null
+          icacls $resultados /grant 'bbcomum:(OI)(CI)M' | Out-Null
+          $credencial = [pscredential]::new("$env:COMPUTERNAME\bbcomum", $senha)
+          $processo = Start-Process (Join-Path $pasta 'BenchBoot.Infraestrutura.Testes.exe') `
+            -ArgumentList '--filter-class', 'BenchBoot.Infraestrutura.Testes.Discos.DiscosPeloWmiTestes', '--results-directory', $resultados `
+            -Credential $credencial -LoadUserProfile -WorkingDirectory $pasta -Wait -PassThru `
+            -RedirectStandardOutput (Join-Path $env:RUNNER_TEMP 'comum.txt') -RedirectStandardError (Join-Path $env:RUNNER_TEMP 'comum-erro.txt')
+          Get-Content (Join-Path $env:RUNNER_TEMP 'comum.txt'), (Join-Path $env:RUNNER_TEMP 'comum-erro.txt')
+          if ($processo.ExitCode -ne 0) { throw "Teste do WMI sem administrador falhou (código $($processo.ExitCode))." }
       # Imagens das cinco telas geradas pelo teste de fumaça do WPF, para revisão visual no PR.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
