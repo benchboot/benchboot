@@ -1,0 +1,10 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <!--
+    O Release publica o app autocontido para Windows x64 (-r win-x64), e o restore leva o RID
+    a todos os projetos do app. Declarado aqui, o lock file de cada um já cobre esse restore.
+  -->
+  <PropertyGroup>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+</Project>

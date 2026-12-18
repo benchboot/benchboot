@@ -9,8 +9,6 @@
     <AssemblyName>BenchBoot</AssemblyName>
     <RootNamespace>BenchBoot.App</RootNamespace>
     <AssemblyTitle>BB Maker</AssemblyTitle>
-    <!-- Release autocontido para Windows x64 (o técnico não precisa instalar o .NET). -->
-    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
   </PropertyGroup>
   <!-- O workflow de release passa o SHA-256 do Ventoy2Disk.exe que vai junto do app (-p:Sha256DoVentoy=...). -->
   <ItemGroup Condition="'$(Sha256DoVentoy)' != ''">

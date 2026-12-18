@@ -109,8 +109,11 @@ jobs:
           VERSAO: ${{ inputs.versao }}
           SHA_VENTOY: ${{ steps.ventoy.outputs.exe }}
           SAIDA: ${{ runner.temp }}/pacote/${{ steps.versao.outputs.nome }}
+        # Restore separado, travado no lock file (que já tem a seção win-x64), e publish sem
+        # restore: as propriedades de arquivo único não entram no grafo de pacotes.
         run: |
-          dotnet publish src/BenchBoot.App/BenchBoot.App.csproj -c Release -r win-x64 --self-contained `
+          dotnet restore src/BenchBoot.App/BenchBoot.App.csproj -r win-x64 --locked-mode
+          dotnet publish src/BenchBoot.App/BenchBoot.App.csproj -c Release -r win-x64 --self-contained --no-restore `
             -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
             -p:EnableCompressionInSingleFile=true -p:DebugType=embedded `
             "-p:Version=$env:VERSAO" "-p:Sha256DoVentoy=$env:SHA_VENTOY" -o $env:SAIDA
