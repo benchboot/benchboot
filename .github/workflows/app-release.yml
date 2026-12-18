@@ -1,0 +1,197 @@
+# Publica o BB Maker num Release "app-vX.Y.Z" (regras de versão em CONTRIBUTING.md).
+# Roda só a pedido, a partir da main: testa, empacota o app com o Ventoy fixado em
+# app/build/ventoy.json, gera o SBOM e a procedência, cria a tag e o Release.
+# Toda ação de terceiros é fixada por SHA do commit; o comentário mostra a versão.
+name: Release do BB Maker
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão SemVer, sem o prefixo app-v (ex.: 0.1.0 ou 0.2.0-beta.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-release
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  release:
+    name: Construir e publicar o BB Maker
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # cria a tag e o Release
+      id-token: write # assina a procedência (Sigstore)
+      attestations: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # precisa das tags para recusar versão repetida
+          persist-credentials: false
+
+      - name: Conferir a versão pedida
+        id: versao
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          $semver = '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          if ($env:VERSAO -cnotmatch $semver) {
+            Write-Output "::error::'$env:VERSAO' não é SemVer (ex.: 0.1.0 ou 0.2.0-beta.1)."
+            exit 1
+          }
+          $tag = "app-v$env:VERSAO"
+          if (git tag --list $tag) {
+            Write-Output "::error::A tag $tag já existe. Escolha outra versão."
+            exit 1
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "nome=BB-Maker-$env:VERSAO-win-x64" >> $env:GITHUB_OUTPUT
+          "previa=$(if ($env:VERSAO.Contains('-')) { 'true' } else { 'false' })" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: app/global.json
+
+      - name: Restaurar pacotes e ferramentas (só versões fixadas)
+        working-directory: app
+        run: |
+          dotnet restore --locked-mode
+          dotnet tool restore
+
+      - name: Build com avisos como erro e testes
+        working-directory: app
+        run: |
+          dotnet build -c Release --no-restore -warnaserror
+          dotnet test -c Release --no-build
+
+      # O Ventoy vai junto do app, sem modificação. O zip é conferido pelo SHA-256 fixado
+      # e o hash do Ventoy2Disk.exe extraído vai embutido no app, que se recusa a rodar
+      # um Ventoy2Disk.exe diferente.
+      - name: Baixar o Ventoy fixado e conferir o hash
+        id: ventoy
+        run: |
+          $v = Get-Content app/build/ventoy.json -Raw | ConvertFrom-Json
+          $zip = Join-Path $env:RUNNER_TEMP $v.arquivo
+          Invoke-WebRequest -Uri $v.endereco -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne $v.sha256) {
+            Write-Output "::error::SHA-256 do $($v.arquivo) não confere: $hash (esperado $($v.sha256))."
+            exit 1
+          }
+          $destino = Join-Path $env:RUNNER_TEMP 'ventoy-extraido'
+          Expand-Archive $zip -DestinationPath $destino
+          $pasta = Join-Path $destino $v.pasta
+          $exe = (Get-FileHash (Join-Path $pasta 'Ventoy2Disk.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Output "Ventoy $($v.versao) conferido; Ventoy2Disk.exe = $exe"
+          "pasta=$pasta" >> $env:GITHUB_OUTPUT
+          "exe=$exe" >> $env:GITHUB_OUTPUT
+          "versao=$($v.versao)" >> $env:GITHUB_OUTPUT
+          "fonte=$($v.codigoFonte)" >> $env:GITHUB_OUTPUT
+
+      # Um único BenchBoot.exe autocontido (o técnico não precisa instalar o .NET).
+      - name: Publicar o app (win-x64, arquivo único)
+        working-directory: app
+        env:
+          VERSAO: ${{ inputs.versao }}
+          SHA_VENTOY: ${{ steps.ventoy.outputs.exe }}
+          SAIDA: ${{ runner.temp }}/pacote/${{ steps.versao.outputs.nome }}
+        run: |
+          dotnet publish src/BenchBoot.App/BenchBoot.App.csproj -c Release -r win-x64 --self-contained `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true -p:DebugType=embedded `
+            "-p:Version=$env:VERSAO" "-p:Sha256DoVentoy=$env:SHA_VENTOY" -o $env:SAIDA
+
+      - name: Montar o pacote (app, Ventoy, licenças)
+        id: pacote
+        env:
+          NOME: ${{ steps.versao.outputs.nome }}
+          VENTOY: ${{ steps.ventoy.outputs.pasta }}
+        run: |
+          $raiz = Join-Path $env:RUNNER_TEMP 'pacote'
+          $app = Join-Path $raiz $env:NOME
+          Copy-Item $env:VENTOY (Join-Path $app 'ventoy') -Recurse
+          Copy-Item LICENSE, THIRD-PARTY-NOTICES.md $app
+          $saida = Join-Path $env:RUNNER_TEMP 'release'
+          New-Item -ItemType Directory $saida | Out-Null
+          $zip = Join-Path $saida "$env:NOME.zip"
+          Compress-Archive -Path $app -DestinationPath $zip -CompressionLevel Optimal
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $env:NOME.zip" | Set-Content -NoNewline -Encoding ascii "$zip.sha256"
+          "saida=$saida" >> $env:GITHUB_OUTPUT
+          "exe=$(Join-Path $app 'BenchBoot.exe')" >> $env:GITHUB_OUTPUT
+
+      - name: Gerar o SBOM (CycloneDX)
+        working-directory: app
+        env:
+          VERSAO: ${{ inputs.versao }}
+          SAIDA: ${{ steps.pacote.outputs.saida }}
+        run: |
+          dotnet CycloneDX src/BenchBoot.App/BenchBoot.App.csproj `
+            --output $env:SAIDA --filename "BB-Maker-$env:VERSAO.cdx.json" --output-format Json `
+            --set-name 'BB Maker' --set-version $env:VERSAO --disable-package-restore
+
+      - name: Gerar a attestation de procedência
+        id: procedencia
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            ${{ steps.pacote.outputs.saida }}/*.zip
+            ${{ steps.pacote.outputs.exe }}
+
+      - name: Escrever as notas do Release
+        env:
+          VERSAO: ${{ inputs.versao }}
+          NOME: ${{ steps.versao.outputs.nome }}
+          VENTOY: ${{ steps.ventoy.outputs.versao }}
+          VENTOY_EXE: ${{ steps.ventoy.outputs.exe }}
+          VENTOY_FONTE: ${{ steps.ventoy.outputs.fonte }}
+          SAIDA: ${{ steps.pacote.outputs.saida }}
+          REPO: ${{ github.repository }}
+        run: |
+          $hash = (Get-Content "$env:SAIDA/$env:NOME.zip.sha256").Split(' ')[0]
+          @"
+          BB Maker $env:VERSAO para Windows 10 e 11 (x64). Descompacte e rode ``BenchBoot.exe`` como administrador.
+
+          | Arquivo | SHA-256 |
+          | --- | --- |
+          | ``$env:NOME.zip`` | ``$hash`` |
+
+          **Conferir a origem:** ``gh attestation verify $env:NOME.zip -R $env:REPO``
+          (ou use ``procedencia.intoto.jsonl`` deste Release). O SBOM CycloneDX está em ``BB-Maker-$env:VERSAO.cdx.json``.
+
+          **Ainda sem assinatura de código:** o Windows SmartScreen pode avisar na primeira execução.
+
+          **Ventoy $env:VENTOY** (GPL-3.0) vai junto, sem modificação, na pasta ``ventoy``
+          (``Ventoy2Disk.exe`` SHA-256 ``$env:VENTOY_EXE``). Código-fonte: $env:VENTOY_FONTE.
+          Licenças de terceiros em ``THIRD-PARTY-NOTICES.md``.
+          "@ | Set-Content -Encoding utf8 (Join-Path $env:RUNNER_TEMP 'NOTAS.md')
+
+      - name: Criar a tag e o Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.versao.outputs.tag }}
+          VERSAO: ${{ inputs.versao }}
+          PREVIA: ${{ steps.versao.outputs.previa }}
+          SAIDA: ${{ steps.pacote.outputs.saida }}
+          BUNDLE: ${{ steps.procedencia.outputs.bundle-path }}
+        run: |
+          Copy-Item $env:BUNDLE (Join-Path $env:SAIDA 'procedencia.intoto.jsonl')
+          $opcoes = @('--target', $env:GITHUB_SHA, '--title', "BB Maker $env:VERSAO",
+                      '--notes-file', (Join-Path $env:RUNNER_TEMP 'NOTAS.md'))
+          if ($env:PREVIA -eq 'true') { $opcoes += '--prerelease' }
+          gh release create $env:TAG @opcoes (Get-ChildItem $env:SAIDA -File).FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

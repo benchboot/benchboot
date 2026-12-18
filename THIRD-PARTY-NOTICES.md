@@ -38,7 +38,7 @@ termos que o Debian publica para cada um.
 ## 3. Oferta de código-fonte (GPL)
 
 Para os programas sob GPL ou LGPL distribuídos nos Releases deste repositório
-(seções 1 e 2), a Fabrintek fornece, a quem pedir, o código-fonte correspondente
+(seções 1, 2 e 6), a Fabrintek fornece, a quem pedir, o código-fonte correspondente
 completo, por um período de **três anos** a partir da data de cada Release, pelo custo
 de mídia e envio ou sem custo por download. Peça abrindo uma issue neste repositório
 com o nome do Release e do programa.
@@ -49,7 +49,7 @@ com o nome do Release e do programa.
 | --- | --- | --- |
 | [PhoenixPE](https://github.com/PhoenixPE/PhoenixPE) | MIT | Projeto base do WinPE |
 | [PEBakery](https://github.com/pebakery/pebakery) | GPL-3.0 | Motor de build do WinPE |
-| [Ventoy](https://www.ventoy.net) | GPL-3.0 | Motor de boot do pendrive |
+| [Ventoy](https://www.ventoy.net) | GPL-3.0 | Motor de boot do pendrive (também vai no pacote do BB Maker, ver seção 6) |
 | Windows ADK, WinPE e mídia do Windows | Termos da Microsoft | Não redistribuível: cada técnico usa a própria cópia |
 | Drivers NVIDIA, AMD e Intel | EULAs dos fabricantes | Não redistribuível: baixados do site do fabricante |
 | BatteryInfoView (NirSoft) e demais freewares do catálogo | Freeware, termos de cada autor | Ver `decisao` e `uso_comercial` em [`tools/manifest.json`](tools/manifest.json) |
@@ -70,3 +70,12 @@ sem buscar nada em serviços externos. No app, a Manrope vai em instâncias est�
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | SIL Open Font License 1.1 | [`site/fontes/OFL-JetBrains-Mono.txt`](site/fontes/OFL-JetBrains-Mono.txt) |
 
 O app também usa o [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) (licença MIT).
+
+## 6. BB Maker nos Releases (`app-vX.Y.Z`)
+
+O pacote `BB-Maker-X.Y.Z-win-x64.zip` leva o app (código MIT deste repositório), o runtime
+do .NET embutido (MIT, da .NET Foundation) e, na pasta `ventoy/`, o
+[Ventoy](https://www.ventoy.net) (GPL-3.0) **sem nenhuma alteração**. A versão e o SHA-256
+do Ventoy ficam fixados em [`app/build/ventoy.json`](app/build/ventoy.json); o código-fonte
+correspondente está no endereço `codigoFonte` desse arquivo e vale a oferta da seção 3.
+A lista completa de pacotes do app vai em cada Release, no SBOM `BB-Maker-X.Y.Z.cdx.json`.

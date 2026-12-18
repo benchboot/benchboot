@@ -1,0 +1,8 @@
+{
+  "versao": "1.1.19",
+  "arquivo": "ventoy-1.1.19-windows.zip",
+  "endereco": "https://github.com/ventoy/Ventoy/releases/download/v1.1.19/ventoy-1.1.19-windows.zip",
+  "sha256": "08c5b2ffabcb81da89eb24fc3607842cb58ada3ee67579f16682208aef685b00",
+  "pasta": "ventoy-1.1.19",
+  "codigoFonte": "https://github.com/ventoy/Ventoy/tree/v1.1.19"
+}
