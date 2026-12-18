@@ -13,6 +13,7 @@ from pathlib import Path
 METAS = {
     "BenchBoot.Dominio": 0.95,
     "BenchBoot.Aplicacao": 0.90,
+    "BenchBoot.Apresentacao": 0.85,
 }
 
 

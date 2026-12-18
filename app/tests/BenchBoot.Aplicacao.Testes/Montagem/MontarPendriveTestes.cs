@@ -1,8 +1,8 @@
 using BenchBoot.Aplicacao.Catalogo;
 using BenchBoot.Aplicacao.Discos;
 using BenchBoot.Aplicacao.Downloads;
-using BenchBoot.Aplicacao.Montagem;
 using BenchBoot.Aplicacao.Gravacao;
+using BenchBoot.Aplicacao.Montagem;
 using BenchBoot.Aplicacao.Testes.Autenticacao;
 using BenchBoot.Dominio.Catalogo;
 using BenchBoot.Dominio.Comum;

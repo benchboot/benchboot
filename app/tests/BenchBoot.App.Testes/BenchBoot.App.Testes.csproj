@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Teste de fumaça das telas WPF: abre cada tela com dados de exemplo, falha se algum binding
+    do XAML estiver errado e salva uma imagem de cada tela (artefato "telas" do CI).
+    Só roda no Windows; nos outros sistemas o teste é pulado.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\BenchBoot.Apresentacao.Testes\Ambiente.cs" Link="Ambiente.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BenchBoot.App\BenchBoot.App.csproj" />
+  </ItemGroup>
+</Project>
