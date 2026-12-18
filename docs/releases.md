@@ -14,9 +14,13 @@ a cota de LFS).
 da mídia do Windows, drivers de fabricantes e freewares que não podem ser redistribuídos
 publicamente. Só a equipe técnica tem acesso.
 
-**Windows:** as ISOs do Windows não vão para os Releases, porque os termos da Microsoft
-não permitem redistribuir. `tools/baixar-windows.ps1` baixa direto da Microsoft
-(link oficial via Fido).
+**Windows:** os termos da Microsoft não permitem redistribuir as ISOs do Windows, então
+elas nunca vão para os Releases deste repositório. As ISOs do Windows 10 e 11 em pt-BR,
+x64, com a última atualização cumulativa, ficam nos Releases `win11-v…` e `win10-v…` do
+repositório privado [`bb-live`](https://github.com/benchboot/bb-live),
+só para uso interno. `tools/baixar-windows.ps1` baixa de lá, confere o SHA-256 de cada parte
+e da ISO inteira, e junta. Sem acesso a esse repositório, ele baixa a ISO oficial da
+Microsoft pelo Fido, que vem sem as atualizações do mês (`-Fonte Microsoft` força isso).
 
 ## Lançar uma versão
 
@@ -30,7 +34,7 @@ não permitem redistribuir. `tools/baixar-windows.ps1` baixa direto da Microsoft
 
 ```powershell
 .\tools\baixar-isos.ps1 -Destino E:\          # WinPE, Linux e ISOs de terceiros, com hash conferido
-.\tools\baixar-windows.ps1 -Destino E:\ -Windows 11
+.\tools\baixar-windows.ps1 -Destino E:\ -Windows 11   # já com a última atualização
 ```
 
 Depois copie `ventoy\ventoy\` para `E:\ventoy\`.
