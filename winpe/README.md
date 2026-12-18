@@ -1,6 +1,6 @@
 # BB Live
 
-WinPE com interface gráfica completa (Explorer, menu Iniciar, barra de tarefas), gerado com o
+O Windows Live do BenchBoot: WinPE com interface gráfica completa (Explorer, menu Iniciar, barra de tarefas), gerado com o
 [PhoenixPE](https://github.com/PhoenixPE/PhoenixPE) (MIT) sobre o motor
 [PEBakery](https://github.com/pebakery/pebakery).
 

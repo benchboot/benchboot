@@ -3,7 +3,7 @@
 Usamos o [Ventoy](https://www.ventoy.net) (GPLv3) sem modificações: boot em BIOS e UEFI,
 com Secure Boot. Baixe sempre do [GitHub oficial](https://github.com/ventoy/Ventoy/releases).
 
-## Montar o pendrive (manual, até o app montador da etapa 3 ficar pronto)
+## Montar o pendrive (manual, até o BB Maker ficar pronto)
 
 1. Rode o `Ventoy2Disk.exe`, escolha o pendrive, em **Opção > Suporte Secure Boot** marque
    a opção e clique em **Instalar** (apaga o pendrive).

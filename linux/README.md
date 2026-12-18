@@ -1,7 +1,7 @@
-# Linux Live de diagnóstico (BB Diag)
+# BB Diag
 
-Debian 13 (trixie) Live com XFCE, Firefox e o utilitário **BB Diag**
-(`bb-diag`, atalho na área de trabalho). É o plano B para os testes que o WinPE não
+O Linux Live de diagnóstico do BenchBoot: Debian 13 (trixie) Live com XFCE, Firefox e o utilitário **BB Diag**
+(`bb-diag`, atalho na área de trabalho). Cobre os testes que o BB Live (WinPE) não
 consegue fazer, porque o Linux já traz drivers de vídeo abertos (AMD, Intel e nouveau para
 NVIDIA) e leitura de bateria e sensores.
 

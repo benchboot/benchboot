@@ -1,6 +1,6 @@
-# App montador do pendrive (BenchBoot)
+# BB Maker
 
-App de Windows que prepara o pendrive de atendimento: instala o Ventoy, baixa as ISOs dos
+O app montador do BenchBoot. Prepara o pendrive de atendimento no Windows: instala o Ventoy, baixa as ISOs dos
 Releases, confere o SHA-256 e grava o menu BenchBoot. Plano aprovado em 16/12/2026.
 
 ## Estrutura (Clean Architecture)
