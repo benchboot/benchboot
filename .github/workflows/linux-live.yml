@@ -58,7 +58,19 @@ jobs:
           gh release upload "$tag" out/BB-Diag-Linux.iso out/BB-Diag-Linux.iso.sha256 --clobber
 
       - name: Gerar attestation de procedência
+        id: procedencia
         if: startsWith(github.ref, 'refs/tags/')
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: out/BB-Diag-Linux.iso
+
+      # O bundle Sigstore da attestation vai junto no Release (SLSA, .intoto.jsonl), para
+      # quem baixa conferir a origem sem depender da API do GitHub.
+      - name: Anexar a procedência ao Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.procedencia.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" out/BB-Diag-Linux.iso.intoto.jsonl
+          gh release upload "${GITHUB_REF_NAME}" out/BB-Diag-Linux.iso.intoto.jsonl --clobber

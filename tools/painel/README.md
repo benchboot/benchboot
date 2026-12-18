@@ -31,9 +31,24 @@ vem de execução de push na `main`, nunca de código de PR.
 - Sem JavaScript: tudo é calculado na hora do deploy. A CSP da página é a mesma do site
   (`script-src 'none'`, sem estilo inline).
 - Todo texto que vem da API é escapado; links são montados pelo número do PR ou do run.
-- Só biblioteca padrão do Python, sem dependências.
+- Só biblioteca padrão do Python, sem dependências (o fuzzing usa o Atheris à parte).
 - No download do artefato de cobertura, o token não acompanha o redirecionamento para o
   armazenamento do GitHub.
+
+## Fuzzing
+
+`fuzz_painel.py` passa entradas aleatórias (zip e XML de cobertura, tags de Release, texto
+publicado) pelas funções que leem dados da API, com o [Atheris](https://github.com/google/atheris).
+O workflow **Fuzzing** roda 2 minutos em PR e push que mexem nesta pasta e 20 minutos toda
+quarta. Para rodar local:
+
+```sh
+python3 -m venv /tmp/fuzz
+/tmp/fuzz/bin/pip install --no-deps --only-binary :all: --require-hashes -r tools/painel/requirements-fuzz.txt
+/tmp/fuzz/bin/python tools/painel/fuzz_painel.py -max_total_time=60
+```
+
+O Atheris só serve ao fuzzing; o painel continua sem dependências.
 
 ## Atualizar o roteiro
 
