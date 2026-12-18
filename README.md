@@ -15,7 +15,8 @@ dia. Nada pirata: só software livre, gratuito para uso comercial ou licenciado.
 [Releases](https://github.com/benchboot/benchboot/releases) ·
 [Arquitetura](docs/arquitetura.md) ·
 [Roteiro de testes](docs/roteiro-de-testes.md) ·
-[Como contribuir](CONTRIBUTING.md)
+[Como contribuir](CONTRIBUTING.md) ·
+[English](README.en.md)
 
 [![Licença: MIT](https://img.shields.io/github/license/benchboot/benchboot)](LICENSE)
 [![Último Release](https://img.shields.io/github/v/release/benchboot/benchboot)](https://github.com/benchboot/benchboot/releases)

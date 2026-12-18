@@ -53,3 +53,45 @@ Mudança que quebra compatibilidade: `feat(ventoy)!: ...` e um rodapé `BREAKING
 - Título do PR no formato de Conventional Commits: ele vira a mensagem do commit.
 - Merge sempre por **squash**.
 - A branch é apagada depois do merge.
+
+## Como relatar um bug ou pedir uma melhoria
+
+- Use as [issues do GitHub](https://github.com/benchboot/benchboot/issues). Antes, procure
+  se já existe uma issue parecida, aberta ou fechada.
+- Para bug, informe a versão (tag), o componente (BB Live, BB Diag, BB Maker, scripts),
+  o modelo da máquina e da placa, se o boot foi em BIOS ou UEFI, e os passos para
+  reproduzir. Se o problema foi num teste, anexe o laudo da pasta `Laudos`.
+- Para melhoria, descreva o problema que ela resolve na bancada.
+- **Falha de segurança não vai em issue pública**: siga o [SECURITY.md](SECURITY.md).
+- Todo relato recebe resposta. Issues e PRs ficam arquivados e pesquisáveis no GitHub.
+- Relatos em português ou em inglês são bem-vindos (*bug reports and comments in English
+  are welcome*).
+
+## Requisitos para aceitar uma contribuição
+
+Todo PR passa pelos checks automáticos do GitHub Actions e pela revisão do mantenedor.
+Para ser aceito, ele precisa:
+
+- seguir as convenções de branch, commit e título acima;
+- passar no build sem avisos: o app compila com `TreatWarningsAsErrors` e os analisadores
+  do .NET no nível `latest-recommended` (`app/Directory.Build.props`);
+- estar formatado: `dotnet format app/BenchBoot.slnx --verify-no-changes`;
+- passar em todos os testes e manter a cobertura mínima por camada do app
+  (Domínio 95%, Aplicação 90%);
+- passar na análise estática (CodeQL), na varredura de segredos (gitleaks) e na
+  checagem de pacotes vulneráveis;
+- não trazer binário de terceiros para o repositório nem ferramenta sem licença que
+  permita uso comercial (ver [`tools/manifest.json`](tools/manifest.json)).
+
+## Testes
+
+**Funcionalidade nova ou correção de bug entra com teste automatizado.** O app segue TDD:
+o teste que falha vem antes do código.
+
+| Parte | Como rodar os testes |
+| --- | --- |
+| App BB Maker (`app/`) | `dotnet test app/BenchBoot.slnx` (xUnit) |
+| Painel do site (`tools/painel/`) | `python3 -m unittest` dentro de `tools/painel` |
+| Sistema Live (BB Live e BB Diag) | Roteiro manual de bancada em [`docs/roteiro-de-testes.md`](docs/roteiro-de-testes.md) |
+
+Os testes rodam no GitHub Actions em todo PR e em todo push na `main`.
