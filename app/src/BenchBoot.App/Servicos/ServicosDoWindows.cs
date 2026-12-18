@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
 using BenchBoot.Apresentacao.Comum;
@@ -50,21 +52,26 @@ internal sealed class EjetorDoWindows : IEjetorDeUnidade
                 return Resultado.Falhou("ejetar.falhou", "O Windows não ofereceu a ação de ejetar. Use \"Remover hardware com segurança\".");
             }
 
-            dynamic shell = Activator.CreateInstance(tipo)!;
-            var unidade = shell.NameSpace(MeuComputador).ParseName($"{char.ToUpperInvariant(letra)}:");
+            var shell = Activator.CreateInstance(tipo)!;
+            var computador = Chamar(shell, "NameSpace", MeuComputador);
+            var unidade = computador is null ? null : Chamar(computador, "ParseName", $"{char.ToUpperInvariant(letra)}:");
             if (unidade is null)
             {
                 return Resultado.Falhou("ejetar.nao-encontrado", $"A unidade {letra}: não está mais conectada.");
             }
 
-            unidade.InvokeVerb("Eject");
+            Chamar(unidade, "InvokeVerb", "Eject");
             return Resultado.Sucedeu();
         }
-        catch (Exception erro) when (erro is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        catch (Exception erro) when (erro is COMException or InvalidOperationException or MissingMethodException or TargetInvocationException)
         {
             return Resultado.Falhou("ejetar.falhou", $"Não deu para ejetar {letra}:. Use \"Remover hardware com segurança\". ({erro.Message})");
         }
     }
+
+    // Chamada por IDispatch (late binding) a um objeto COM do Shell.
+    private static object? Chamar(object alvo, string metodo, object argumento) =>
+        alvo.GetType().InvokeMember(metodo, BindingFlags.InvokeMethod, binder: null, alvo, [argumento], CultureInfo.InvariantCulture);
 }
 
 /// <summary>Registro do dia em %LOCALAPPDATA%\BenchBoot\registros.</summary>

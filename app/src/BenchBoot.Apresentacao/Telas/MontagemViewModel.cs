@@ -202,7 +202,7 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
     private void AtualizarAndamento()
     {
         var total = Arquivos.Sum(a => (double)Math.Max(1, a.Bytes));
-        var isos = total == 0 ? 1 : Arquivos.Sum(a => a.Andamento * Math.Max(1, a.Bytes)) / total;
+        var isos = Arquivos.Count == 0 ? 1 : Arquivos.Sum(a => a.Andamento * Math.Max(1, a.Bytes)) / total;
         var ventoy = _ventoy is null || _ventoy.Estado == EstadoNaTela.Concluido ? 1 : 0;
         var menu = _menu.Estado == EstadoNaTela.Concluido ? 1 : 0;
         Fracao = (_ventoy is null ? 0 : 0.05 * ventoy) + ((_ventoy is null ? 0.95 : 0.9) * isos) + (0.05 * menu);

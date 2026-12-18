@@ -17,28 +17,16 @@ namespace BenchBoot.App.Testes;
 public class TelasTestes
 {
     [Fact]
-    public void CincoTelas_AbremSemErroDeBindingESalvamImagem()
+    public async Task CincoTelas_AbremSemErroDeBindingESalvamImagem()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "As telas WPF só abrem no Windows.");
-        Exception? falha = null;
-        var thread = new Thread(() =>
-        {
-            try
-            {
-                PercorrerAsTelas();
-            }
-            catch (Exception erro)
-            {
-                falha = erro;
-            }
-        });
+        // A tarefa roda na thread STA e guarda a exceção, que volta aqui no await.
+        var telas = new Task(PercorrerAsTelas);
+        var thread = new Thread(() => telas.RunSynchronously());
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         thread.Join();
-        if (falha is not null)
-        {
-            throw new InvalidOperationException("Falha ao abrir as telas.", falha);
-        }
+        await telas;
     }
 
     private static void PercorrerAsTelas()
