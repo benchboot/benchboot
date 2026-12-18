@@ -20,6 +20,18 @@ public sealed class CacheEmPastaTestes : IDisposable
     }
 
     [Fact]
+    public void Ocupado_SomaSoAsIsosProntas()
+    {
+        var cache = new CacheEmPasta(_pasta.Caminho);
+        File.WriteAllBytes(_pasta.Arquivo("a.iso"), new byte[10]);
+        File.WriteAllBytes(_pasta.Arquivo("b.iso"), new byte[5]);
+        File.WriteAllBytes(_pasta.Arquivo("c.iso.parcial"), new byte[100]);
+
+        cache.Ocupado().ShouldBe(Tamanho.DeBytes(15));
+        cache.Pasta.ShouldBe(Path.GetFullPath(_pasta.Caminho));
+    }
+
+    [Fact]
     public void Construtor_CriaAPastaSeNaoExistir()
     {
         var subpasta = _pasta.Arquivo("novo");
