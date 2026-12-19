@@ -288,6 +288,19 @@ jobs:
           ./app/instalador/testes/Invoke-TestesDoInstalador.ps1 -Modo usuario -Abrir -PermitirAdmin -Setup $env:SETUP `
             -Versao $env:VERSAO -Logs (Join-Path $env:RUNNER_TEMP 'resultados') -Resultado (Join-Path $env:RUNNER_TEMP 'resultados\usuario-abrir.xml')
           if ($LASTEXITCODE -ne 0) { throw 'Testes do instalador com o app aberto falharam.' }
+      # Revisão visual: as telas reais do instalador, nos temas escuro e claro (artefato telas-instalador).
+      # Não bloqueia o PR: depende da área de trabalho do runner, não do instalador.
+      - name: Capturar as telas do instalador
+        continue-on-error: true
+        env:
+          SETUP: ${{ steps.setup.outputs.atual }}
+        run: ./app/instalador/testes/Capturar-Telas.ps1 -Setup $env:SETUP -Saida (Join-Path $env:RUNNER_TEMP 'telas-instalador')
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: telas-instalador
+          path: ${{ runner.temp }}/telas-instalador/
+          retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
