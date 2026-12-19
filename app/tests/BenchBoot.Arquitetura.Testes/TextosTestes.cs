@@ -79,7 +79,8 @@ public partial class TextosTestes
     public void ClasseTextos_DevolveOTextoDeCadaIdiomaJaPreenchido(string camada)
     {
         var classe = Camadas.Carregar(camada).GetType($"{camada}.Textos")!;
-        foreach (var (cultura, idioma) in new[] { ("en-US", (string?)null), ("pt-BR", "pt") })
+        (string Cultura, string? Idioma)[] idiomas = [("en-US", null), ("pt-BR", "pt")];
+        foreach (var (cultura, idioma) in idiomas)
         {
             using var _ = BenchBoot.Testes.Comum.Idioma.Usar(cultura);
             foreach (var (chave, texto) in LerRecursos(camada, idioma))
@@ -103,13 +104,11 @@ public partial class TextosTestes
             for (var i = 0; i < linhas.Length; i++)
             {
                 var linha = SemComentario(linhas[i]);
-                foreach (var texto in Literais().Matches(linha).Select(m => m.Groups["texto"].Value))
-                {
-                    if (ParecemPalavras(texto))
-                    {
-                        achados.Add($"{Relativo(arquivo)}:{i + 1}: \"{texto}\"");
-                    }
-                }
+                var linhaAtual = i + 1;
+                achados.AddRange(Literais().Matches(linha)
+                    .Select(m => m.Groups["texto"].Value)
+                    .Where(texto => ParecemPalavras(texto))
+                    .Select(texto => $"{Relativo(arquivo)}:{linhaAtual}: \"{texto}\""));
             }
         }
 
