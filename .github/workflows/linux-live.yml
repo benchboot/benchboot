@@ -142,18 +142,6 @@ jobs:
           (cd out && sha256sum -c BB-Diag-Linux.iso.sha256)
           ls -lh out
 
-      - name: Anexar ao Release da versão
-        if: startsWith(github.ref, 'refs/tags/')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="${GITHUB_REF_NAME}"
-          pre=""; case "$tag" in *-*) pre="--prerelease";; esac   # v1.0.0-beta.1 = pré-lançamento
-          gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create "$tag" -R "$GITHUB_REPOSITORY" $pre --title "BenchBoot $tag" --notes "Versão $tag do pendrive BenchBoot."
-          gh release upload "$tag" -R "$GITHUB_REPOSITORY" out/BB-Diag-Linux.iso out/BB-Diag-Linux.iso.sha256 \
-            out/BB-Diag-Linux.packages out/BB-Diag-Linux.cdx.json --clobber
-
       - name: Gerar attestation de procedência
         id: procedencia
         if: startsWith(github.ref, 'refs/tags/')
@@ -161,16 +149,27 @@ jobs:
         with:
           subject-path: out/BB-Diag-Linux.iso
 
-      # O bundle Sigstore da attestation vai junto no Release (SLSA, .intoto.jsonl), para
-      # quem baixa conferir a origem sem depender da API do GitHub.
-      - name: Anexar a procedência ao Release
+      # Com Releases imutáveis, nada pode ser anexado depois de publicar: ISO, hash, lista de
+      # pacotes, SBOM e o bundle Sigstore da procedência (SLSA, .intoto.jsonl, para conferir a
+      # origem sem a API do GitHub) entram num rascunho, que só então é publicado (e travado).
+      - name: Publicar o Release da versão
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
           BUNDLE: ${{ steps.procedencia.outputs.bundle-path }}
         run: |
+          tag="${GITHUB_REF_NAME}"
           cp "$BUNDLE" out/BB-Diag-Linux.iso.intoto.jsonl
-          gh release upload "${GITHUB_REF_NAME}" -R "$GITHUB_REPOSITORY" out/BB-Diag-Linux.iso.intoto.jsonl --clobber
+          pre=""; case "$tag" in *-*) pre="--prerelease";; esac   # v1.0.0-beta.1 = pré-lançamento
+          rascunho=$(gh release view "$tag" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || echo novo)
+          if [ "$rascunho" = false ]; then
+            echo "::error::O Release $tag já foi publicado e é imutável; gere uma nova versão."; exit 1
+          fi
+          [ "$rascunho" = novo ] && \
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --draft $pre --title "BenchBoot $tag" --notes "Versão $tag do pendrive BenchBoot."
+          gh release upload "$tag" -R "$GITHUB_REPOSITORY" out/BB-Diag-Linux.iso out/BB-Diag-Linux.iso.sha256 \
+            out/BB-Diag-Linux.packages out/BB-Diag-Linux.cdx.json out/BB-Diag-Linux.iso.intoto.jsonl --clobber
+          gh release edit "$tag" -R "$GITHUB_REPOSITORY" --draft=false
 
   # Agregador que roda em todo PR para poder ser check obrigatório no ruleset da main sem
   # travar PRs que não mexem no BB Diag.
