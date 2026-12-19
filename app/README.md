@@ -38,6 +38,31 @@ dotnet run --project src/BenchBoot.App              # abre o app (o UAC só apar
 # Sem a pasta ventoy\ e o hash embutido pelo workflow de release, o app não instala o Ventoy.
 ```
 
+## Instalador
+
+O Release traz o instalador `BB-Maker-X.Y.Z-win-x64-setup.exe` (Inno Setup) e o zip portátil.
+
+- **Só para mim (padrão):** instala em `%LOCALAPPDATA%\Programs\BB Maker`, sem administrador.
+- **Para todos os usuários:** instala em `%ProgramFiles%\BB Maker`. Só essa escolha pede
+  administrador: o instalador se reabre elevado e o app, no fim, abre como o usuário.
+- Atualizar é rodar a versão nova por cima: mesma pasta e mesmo modo.
+- Desinstala por Configurações › Aplicativos instalados. Os dados em `%LOCALAPPDATA%\BenchBoot`
+  só saem se o usuário pedir.
+- Silencioso: `setup.exe /VERYSILENT /CURRENTUSER` ou `/ALLUSERS`; `/ATALHO=1` cria o atalho
+  na área de trabalho; `/DIR="..."` troca a pasta.
+
+| Arquivo | Papel |
+| --- | --- |
+| `instalador/BBMaker.iss` | Script do Inno Setup: telas, modos, atalhos e desinstalação |
+| `instalador/Construir-Instalador.ps1` | Compila o instalador a partir do app publicado |
+| `instalador/testes/` | Testes Pester: instala, confere, abre, atualiza e desinstala |
+| `build/inno.json` | Versão e SHA-256 do Inno Setup, conferidos antes de usar |
+| `build/Obter-Ventoy.ps1`, `build/Publicar-App.ps1` | Mesmos passos no PR e no Release |
+
+O job **instalador** do `app.yml` roda em todo PR que mexe no app: instala numa conta local
+sem administrador, instala para todos com administrador, atualiza de uma versão anterior,
+abre o app instalado e desinstala, conferindo que não sobra pasta, atalho nem registro.
+
 ## Regras de trabalho
 
 - **TDD:** o teste entra antes do código, no histórico de commits do PR.
