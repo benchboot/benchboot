@@ -9,7 +9,7 @@
         Title="BB Maker · BenchBoot"
         Icon="Imagens/BenchBoot.ico"
         Width="1180" Height="780" MinWidth="980" MinHeight="660"
-        WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="Manual"
         Background="{StaticResource Papel}"
         FontFamily="{StaticResource Texto}">
   <Window.Resources>
