@@ -2,17 +2,26 @@ using System.Diagnostics;
 
 namespace BenchBoot.Infraestrutura.Discos;
 
-/// <summary>Executa sem shell e com a lista de argumentos separada, sem montar linha de comando em texto.</summary>
-public sealed class ExecutorDeProcessos : IExecutorDeProcessos
+/// <summary>
+/// Roda um programa e espera ele terminar. Com <paramref name="comoAdministrador"/>, só esse
+/// programa pede elevação ao Windows (UAC); o app continua como usuário comum.
+/// </summary>
+public sealed class ExecutorDeProcessos(bool comoAdministrador = false) : IExecutorDeProcessos
 {
     public async Task<int> ExecutarAsync(string programa, IReadOnlyList<string> argumentos, string pasta)
     {
         var inicio = new ProcessStartInfo(programa)
         {
-            UseShellExecute = false,
+            UseShellExecute = comoAdministrador,
             CreateNoWindow = true,
             WorkingDirectory = pasta,
         };
+        if (comoAdministrador)
+        {
+            inicio.Verb = "runas";
+            inicio.WindowStyle = ProcessWindowStyle.Hidden;
+        }
+
         foreach (var argumento in argumentos)
         {
             inicio.ArgumentList.Add(argumento);

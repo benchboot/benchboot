@@ -8,11 +8,13 @@ using BenchBoot.Dominio.Discos;
 
 namespace BenchBoot.Infraestrutura.Discos;
 
-/// <summary>Lê os discos pelo WMI do Windows (Storage Management API e Win32_DiskDrive).</summary>
+/// <summary>
+/// Lê os discos pelas classes Win32_* do WMI, que um usuário comum consegue ler: o app não
+/// precisa rodar como administrador para listar os pendrives.
+/// </summary>
 [SupportedOSPlatform("windows")]
 public sealed class DiscosPeloWmi : IListaDeDiscos
 {
-    private const string Armazenamento = @"root\Microsoft\Windows\Storage";
     private const string Padrao = @"root\cimv2";
 
     public Task<Resultado<IReadOnlyList<Disco>>> ListarAsync(CancellationToken cancelamento) =>
@@ -22,14 +24,15 @@ public sealed class DiscosPeloWmi : IListaDeDiscos
     {
         try
         {
-            var midias = Consultar(Padrao, "SELECT Index, MediaType FROM Win32_DiskDrive")
-                .ToDictionary(d => Convert.ToInt32(d["Index"], CultureInfo.InvariantCulture), d => d["MediaType"] as string);
-            var discos = Consultar(Armazenamento, "SELECT Number, FriendlyName, Size, BusType, IsSystem, IsBoot FROM MSFT_Disk")
-                .Where(d => d["Number"] is not null)
-                .Select(d => LerDisco(d, midias));
-            var particoes = Consultar(Armazenamento, "SELECT DiskNumber, DriveLetter FROM MSFT_Partition")
-                .Select(p => new ParticaoDoWindows(Convert.ToInt32(p["DiskNumber"], CultureInfo.InvariantCulture), Convert.ToChar(p["DriveLetter"] ?? '\0', CultureInfo.InvariantCulture)));
-            return Resultado.Sucedeu(MapeadorDeDiscos.Montar(discos.ToList(), particoes.ToList()));
+            var discos = Consultar("SELECT Index, Model, Size, InterfaceType, MediaType FROM Win32_DiskDrive")
+                .Where(d => d["Index"] is not null)
+                .Select(LerDisco);
+            var unidades = Consultar("SELECT Antecedent, Dependent FROM Win32_LogicalDiskToPartition")
+                .Select(u => MapeadorDeDiscos.LerUnidade(u["Antecedent"] as string ?? string.Empty, u["Dependent"] as string ?? string.Empty))
+                .OfType<ParticaoDoWindows>();
+            var boot = Consultar("SELECT DiskIndex FROM Win32_DiskPartition WHERE BootPartition = TRUE")
+                .Select(p => new ParticaoDoWindows(Convert.ToInt32(p["DiskIndex"], CultureInfo.InvariantCulture), '\0', EhBoot: true));
+            return Resultado.Sucedeu(MapeadorDeDiscos.Montar(discos.ToList(), [.. unidades, .. boot], LetraDoWindows()));
         }
         catch (Exception erro) when (erro is ManagementException or COMException or UnauthorizedAccessException)
         {
@@ -37,22 +40,19 @@ public sealed class DiscosPeloWmi : IListaDeDiscos
         }
     }
 
-    private static DiscoDoWindows LerDisco(ManagementBaseObject d, Dictionary<int, string?> midias)
-    {
-        var numero = Convert.ToInt32(d["Number"], CultureInfo.InvariantCulture);
-        return new DiscoDoWindows(
-            numero,
-            d["FriendlyName"] as string ?? string.Empty,
-            Convert.ToInt64(d["Size"] ?? 0UL, CultureInfo.InvariantCulture),
-            Convert.ToInt32(d["BusType"] ?? 0, CultureInfo.InvariantCulture),
-            d["IsSystem"] is true,
-            d["IsBoot"] is true,
-            midias.GetValueOrDefault(numero));
-    }
+    private static char? LetraDoWindows() =>
+        Path.GetPathRoot(Environment.SystemDirectory) is [var letra, ':', ..] ? letra : null;
 
-    private static List<ManagementBaseObject> Consultar(string escopo, string consulta)
+    private static DiscoDoWindows LerDisco(ManagementBaseObject d) => new(
+        Convert.ToInt32(d["Index"], CultureInfo.InvariantCulture),
+        d["Model"] as string ?? string.Empty,
+        Convert.ToInt64(d["Size"] ?? 0UL, CultureInfo.InvariantCulture),
+        d["InterfaceType"] as string,
+        d["MediaType"] as string);
+
+    private static List<ManagementBaseObject> Consultar(string consulta)
     {
-        using var buscador = new ManagementObjectSearcher(escopo, consulta);
+        using var buscador = new ManagementObjectSearcher(Padrao, consulta);
         using var resultados = buscador.Get();
         return [.. resultados.Cast<ManagementBaseObject>()];
     }

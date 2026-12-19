@@ -25,6 +25,9 @@ public sealed class VentoyPelaLinhaDeComando(
     private const string ArquivoDeProgresso = "cli_percent.txt";
     private const string ArquivoDeLog = "cli_log.txt";
 
+    // ERROR_CANCELLED: o técnico clicou em "Não" no pedido de elevação do Windows.
+    private const int ElevacaoCancelada = 1223;
+
     public VentoyPelaLinhaDeComando(VentoyFixado ventoy, ICalculadoraDeHash hash, IExecutorDeProcessos executor)
         : this(ventoy, hash, executor, TimeSpan.FromMilliseconds(500))
     {
@@ -38,6 +41,14 @@ public sealed class VentoyPelaLinhaDeComando(
 
     private async Task<Resultado> RodarAsync(IReadOnlyList<string> argumentos, IProgress<int>? progresso)
     {
+        if (!File.Exists(ventoy.Executavel))
+        {
+            return Resultado.Falhou("ventoy.ausente", "O Ventoy2Disk.exe não está na pasta do app. Reinstale o app.");
+        }
+
+        // O executável fica travado contra escrita desde a conferência do hash até o Ventoy
+        // terminar: ninguém troca o arquivo entre a conferência e a elevação.
+        using var trava = new FileStream(ventoy.Executavel, FileMode.Open, FileAccess.Read, FileShare.Read);
         var conferencia = await ConferirExecutavelAsync();
         if (!conferencia.Sucesso)
         {
@@ -62,6 +73,10 @@ public sealed class VentoyPelaLinhaDeComando(
 
             await execucao;
         }
+        catch (Win32Exception erro) when (erro.NativeErrorCode == ElevacaoCancelada)
+        {
+            return Resultado.Falhou("ventoy.cancelado", "A gravação precisa da permissão de administrador, e ela foi recusada. Tente de novo e clique em Sim.");
+        }
         catch (Win32Exception erro)
         {
             return Resultado.Falhou("ventoy.nao-abriu", $"O Windows não abriu o Ventoy: {erro.Message}");
@@ -73,11 +88,6 @@ public sealed class VentoyPelaLinhaDeComando(
 
     private async Task<Resultado> ConferirExecutavelAsync()
     {
-        if (!File.Exists(ventoy.Executavel))
-        {
-            return Resultado.Falhou("ventoy.ausente", "O Ventoy2Disk.exe não está na pasta do app. Reinstale o app.");
-        }
-
         var atual = await hash.Sha256Async(ventoy.Executavel, CancellationToken.None);
         return string.Equals(atual, ventoy.Sha256DoExecutavel, StringComparison.OrdinalIgnoreCase)
             ? Resultado.Sucedeu()
