@@ -6,7 +6,7 @@ a cota de LFS).
 
 | Release | Conteúdo | Quem publica |
 | --- | --- | --- |
-| `vX.Y.Z` (SemVer) | `BB-Diag-Linux.iso` + `.sha256` | Workflow **Linux Live de diagnóstico**, automático ao criar a tag |
+| `vX.Y.Z` (SemVer) | `BB-Diag-Linux.iso` + `.sha256`, lista de pacotes `.packages`, SBOM `.cdx.json` e procedência | Workflow **Linux Live de diagnóstico**, automático ao criar a tag (também roda em todo PR que mexe em `linux/`, sem publicar) |
 | `vX.Y.Z` no repositório **privado** [`bb-live`](https://github.com/benchboot/bb-live) | `BB-Live.iso` (ou partes `.7z.001`, `.002`… se passar de 2 GB) + `.sha256` | `tools/publicar-winpe.ps1` na máquina de build |
 | `app-vX.Y.Z` (SemVer) | `BB-Maker-X.Y.Z-win-x64.zip` (app + Ventoy fixado) + `.sha256`, SBOM `.cdx.json` e `procedencia.intoto.jsonl` | Workflow **Release do BB Maker**, manual (ver abaixo) |
 | `isos-vX.Y.Z` (SemVer) | Rescuezilla, Memtest86+, Clonezilla, GParted + `SHA256SUMS` | Workflow **Espelhar ISOs de terceiros** (todo dia 1º ou manual). Versão automática: MENOR se `isos/terceiros.json` mudou, senão CORREÇÃO. Lista em `isos/terceiros.json` |
