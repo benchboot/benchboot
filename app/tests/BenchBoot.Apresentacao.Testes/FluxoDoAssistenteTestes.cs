@@ -47,7 +47,7 @@ public class FluxoDoAssistenteTestes
     [Fact]
     public async Task Inicio_PendriveEmDia_NaoOfereceAtualizar()
     {
-        _ambiente.Estado('E', new EstadoDoPendrive(Tamanho.DeGiB(40), TemVentoy: true, new Dominio.Montagem.RegistroDoPendrive("v0.1.0", Relogio.Agora, [])));
+        _ambiente.Estado('E', new EstadoDoPendrive(Tamanho.DeGiB(40), TemVentoy: true, new Dominio.Montagem.RegistroDoPendrive("v0.1.0", _ambiente.Relogio.Agora, [])));
 
         var inicio = (await _ambiente.JanelaIniciadaAsync()).Inicio;
 
