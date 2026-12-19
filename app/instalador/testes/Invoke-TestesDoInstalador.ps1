@@ -1,21 +1,38 @@
 #Requires -Version 7.4
 <#
-  Roda Instalador.Tests.ps1 e falha (código 1) se algum teste falhar ou não rodar.
-  Usado pelo CI, direto ou dentro de uma conta local sem administrador.
+  Roda Instalador.Tests.ps1 e sai com código 1 se algum teste falhar ou nenhum rodar.
+  Recebe tudo por parâmetro porque o CI também o chama numa conta sem administrador, criada
+  com Start-Process -Credential, que não herda as variáveis de ambiente de quem chamou.
 #>
 param(
-    [Parameter(Mandatory)] [string] $Resultado
+    [Parameter(Mandatory)] [string] $Setup,
+    [Parameter(Mandatory)] [string] $Versao,
+    [Parameter(Mandatory)] [string] $Resultado,
+    [ValidateSet('usuario', 'todos')] [string] $Modo = 'usuario',
+    [string] $SetupAnterior,
+    [string] $VersaoAnterior,
+    [string] $PastaApp,
+    [switch] $Abrir,
+    [switch] $PermitirAdmin
 )
 $ErrorActionPreference = 'Stop'
+$env:BB_SETUP = $Setup
+$env:BB_VERSAO = $Versao
+$env:BB_MODO = $Modo
+$env:BB_SETUP_ANTERIOR = $SetupAnterior
+$env:BB_VERSAO_ANTERIOR = $VersaoAnterior
+$env:BB_PASTA_APP = $PastaApp
+$env:BB_ABRIR = if ($Abrir) { '1' } else { '' }
+$env:BB_PERMITIR_ADMIN = if ($PermitirAdmin) { '1' } else { '' }
+
 Import-Module Pester -MinimumVersion 5.5.0
 $config = New-PesterConfiguration
 $config.Run.Path = Join-Path $PSScriptRoot 'Instalador.Tests.ps1'
-$config.Run.Exit = $false
 $config.Run.PassThru = $true
 $config.Output.Verbosity = 'Detailed'
 $config.TestResult.Enabled = $true
 $config.TestResult.OutputFormat = 'JUnitXml'
 $config.TestResult.OutputPath = $Resultado
 $r = Invoke-Pester -Configuration $config
-if ($r.FailedCount -gt 0 -or $r.FailedBlocksCount -gt 0 -or $r.PassedCount -eq 0) { exit 1 }
+if ($r.FailedCount -gt 0 -or $r.FailedBlocksCount -gt 0 -or $r.FailedContainersCount -gt 0 -or $r.PassedCount -eq 0) { exit 1 }
 exit 0
