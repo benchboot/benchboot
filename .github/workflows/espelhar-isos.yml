@@ -61,12 +61,14 @@ jobs:
           echo "Última: ${ultima:-nenhuma}  ->  nova: $nova"
           echo "tag=isos-v$nova" >> "$GITHUB_OUTPUT"
 
-      - name: Publicar Release
+      # Com Releases imutáveis, nada pode ser anexado depois de publicar: o Release nasce
+      # como rascunho, recebe a procedência e só então é publicado (e travado).
+      - name: Criar o Release como rascunho
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.versao.outputs.tag }}
         run: |
-          gh release create "$TAG" --target "$GITHUB_SHA" \
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" \
             --title "ISOs de terceiros $TAG ($(date -u +%d/%m/%Y))" \
             --notes-file "$RUNNER_TEMP/isos/NOTAS.md" \
             "$RUNNER_TEMP"/isos/*.iso "$RUNNER_TEMP/isos/SHA256SUMS"
@@ -87,6 +89,12 @@ jobs:
         run: |
           cp "$BUNDLE" "$RUNNER_TEMP/isos/procedencia.intoto.jsonl"
           gh release upload "$TAG" "$RUNNER_TEMP/isos/procedencia.intoto.jsonl" --clobber
+
+      - name: Publicar o Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.versao.outputs.tag }}
+        run: gh release edit "$TAG" --draft=false
 
       - name: Falhar se alguma ISO não foi espelhada
         run: |
