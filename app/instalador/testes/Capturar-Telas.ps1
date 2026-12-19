@@ -55,7 +55,7 @@ function Send-Tecla([System.Diagnostics.Process] $Processo, [string] $Tecla) {
 
 foreach ($nomeTema in 'escuro', 'claro') {
     Set-ItemProperty $tema AppsUseLightTheme -Value ([int]($nomeTema -eq 'claro')) -Type DWord
-    $setup = Start-Process $Setup -ArgumentList '/LANG=ptbr' -PassThru
+    $instalador = Start-Process $Setup -ArgumentList '/LANG=ptbr' -PassThru
     $janela = Get-JanelaDoInstalador
     Start-Sleep -Seconds 2
     Save-Tela $janela "1-escolha-$nomeTema"
@@ -67,14 +67,14 @@ foreach ($nomeTema in 'escuro', 'claro') {
     Send-Tecla $janela '{ENTER}'
     Start-Sleep -Milliseconds 800
     Save-Tela $janela "2-instalando-$nomeTema"
-    $setup.WaitForExit(1) | Out-Null
+    $instalador.WaitForExit(1) | Out-Null
     Start-Sleep -Seconds 15
     $janela = Get-JanelaDoInstalador
     Save-Tela $janela "3-pronto-$nomeTema"
     # Desmarca "Abrir o BB Maker agora" (foco na lista) e conclui.
     Send-Tecla $janela ' '
     Send-Tecla $janela '{ENTER}'
-    $setup.WaitForExit(30000) | Out-Null
+    $instalador.WaitForExit(30000) | Out-Null
     Get-Process BenchBoot -ErrorAction SilentlyContinue | Stop-Process -Force
 }
 
