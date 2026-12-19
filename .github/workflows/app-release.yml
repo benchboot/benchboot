@@ -185,8 +185,17 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           $hash = (Get-Content "$env:SAIDA/$env:NOME.zip.sha256").Split(' ')[0]
+          # Novidades: commits da main que mexeram no app desde o último Release app-v*.
+          $anterior = git tag --list 'app-v*' --sort=-v:refname | Select-Object -First 1
+          $faixa = if ($anterior) { "$anterior..HEAD" } else { 'HEAD' }
+          $novidades = (git log --no-merges --format='- %s' $faixa -- app) -join "`n"
+          if (-not $novidades) { $novidades = '- Sem mudanças no app desde a versão anterior.' }
+          $desde = if ($anterior) { " desde ``$anterior``" } else { '' }
           @"
           BB Maker $env:VERSAO para Windows 10 e 11 (x64). Descompacte e rode ``BenchBoot.exe``: o Windows só pede administrador na hora de gravar o pendrive.
+
+          **Novidades${desde}:**
+          $novidades
 
           | Arquivo | SHA-256 |
           | --- | --- |
