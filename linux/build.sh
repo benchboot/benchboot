@@ -38,4 +38,7 @@ lb build
 
 mkdir -p "$HERE/../out"
 mv -f "$WORK"/bb-diag-amd64.hybrid.iso "$HERE/../out/BB-Diag-Linux.iso"
+# Lista de pacotes com versões (oferta de código-fonte da GPL e conferência de vulnerabilidades).
+pacotes=("$WORK"/*.packages)
+cp -f "${pacotes[0]}" "$HERE/../out/BB-Diag-Linux.packages"
 echo "ISO pronta: $(realpath "$HERE/../out/BB-Diag-Linux.iso")"
