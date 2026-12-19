@@ -102,18 +102,20 @@ jobs:
           "versao=$($v.versao)" >> $env:GITHUB_OUTPUT
           "fonte=$($v.codigoFonte)" >> $env:GITHUB_OUTPUT
 
-      # Um único BenchBoot.exe autocontido (o técnico não precisa instalar o .NET).
-      - name: Publicar o app (win-x64, arquivo único)
+      # Pasta autocontida (o técnico não precisa instalar o .NET). Sem arquivo único: o WPF
+      # não carrega o DirectWriteForwarder.dll de dentro do bundle, e extrair DLLs para o Temp
+      # do usuário a cada execução abriria espaço para trocá-las.
+      - name: Publicar o app (win-x64, pasta autocontida)
         working-directory: app
         env:
           VERSAO: ${{ inputs.versao }}
           SHA_VENTOY: ${{ steps.ventoy.outputs.exe }}
           SAIDA: ${{ runner.temp }}/pacote/${{ steps.versao.outputs.nome }}
+        # Restore separado, travado no lock file (que já tem a seção win-x64), e publish sem restore.
         run: |
-          dotnet publish src/BenchBoot.App/BenchBoot.App.csproj -c Release -r win-x64 --self-contained `
-            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:EnableCompressionInSingleFile=true -p:DebugType=embedded `
-            "-p:Version=$env:VERSAO" "-p:Sha256DoVentoy=$env:SHA_VENTOY" -o $env:SAIDA
+          dotnet restore src/BenchBoot.App/BenchBoot.App.csproj -r win-x64 --locked-mode
+          dotnet publish src/BenchBoot.App/BenchBoot.App.csproj -c Release -r win-x64 --self-contained --no-restore `
+            -p:DebugType=embedded "-p:Version=$env:VERSAO" "-p:Sha256DoVentoy=$env:SHA_VENTOY" -o $env:SAIDA
 
       - name: Montar o pacote (app, Ventoy, licenças)
         id: pacote
@@ -133,6 +135,26 @@ jobs:
           "$hash  $env:NOME.zip" | Set-Content -NoNewline -Encoding ascii "$zip.sha256"
           "saida=$saida" >> $env:GITHUB_OUTPUT
           "exe=$(Join-Path $app 'BenchBoot.exe')" >> $env:GITHUB_OUTPUT
+
+      # O pacote precisa abrir de verdade: o app sobe a janela e fica vivo por 15 s, sem
+      # exceção não tratada no log de eventos do Windows.
+      - name: Abrir o app publicado (teste de fumaça)
+        env:
+          EXE: ${{ steps.pacote.outputs.exe }}
+        run: |
+          $inicio = Get-Date
+          $processo = Start-Process $env:EXE -PassThru
+          Start-Sleep -Seconds 15
+          $vivo = -not $processo.HasExited
+          $erros = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $inicio } -ErrorAction SilentlyContinue |
+            Where-Object { $_.ProviderName -in '.NET Runtime', 'Application Error' }
+          if ($vivo) { Stop-Process -Id $processo.Id -Force }
+          $erros | ForEach-Object { Write-Output $_.Message }
+          if (-not $vivo -or $erros) {
+            Write-Output "::error::O BenchBoot.exe publicado não ficou aberto (saiu: $(-not $vivo); código: $($processo.ExitCode))."
+            exit 1
+          }
+          Write-Output 'BenchBoot.exe abriu e ficou vivo por 15 s.'
 
       - name: Gerar o SBOM (CycloneDX)
         working-directory: app
@@ -164,7 +186,7 @@ jobs:
         run: |
           $hash = (Get-Content "$env:SAIDA/$env:NOME.zip.sha256").Split(' ')[0]
           @"
-          BB Maker $env:VERSAO para Windows 10 e 11 (x64). Descompacte e rode ``BenchBoot.exe`` como administrador.
+          BB Maker $env:VERSAO para Windows 10 e 11 (x64). Descompacte e rode ``BenchBoot.exe``: o Windows só pede administrador na hora de gravar o pendrive.
 
           | Arquivo | SHA-256 |
           | --- | --- |

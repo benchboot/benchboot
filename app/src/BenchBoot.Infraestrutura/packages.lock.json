@@ -31,6 +31,17 @@
       "benchboot.dominio": {
         "type": "Project"
       }
+    },
+    "net11.0/win-x64": {
+      "System.Management": {
+        "type": "Direct",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "jHh/AtKO2R9moMhMPHVSXVzF65iJdVHvLS8Fx7o8lGU41iveMNxUR5GPMSNR6BwC5UMcBAExcd8jai7//pYMrA==",
+        "dependencies": {
+          "System.CodeDom": "11.0.1"
+        }
+      }
     }
   }
 }
