@@ -44,7 +44,7 @@ BeforeAll {
         $script:ChaveArp = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
         $script:ChaveArpOutra = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
         $script:Atalho = Join-Path ([Environment]::GetFolderPath('Programs', 'DoNotVerify')) 'BB Maker.lnk'
-        $script:AtalhoMesa = Join-Path ([Environment]::GetFolderPath('DesktopDirectory', 'DoNotVerify')) 'BB Maker.lnk'
+        $script:AtalhoMesa = Join-Path $env:USERPROFILE 'Desktop\BB Maker.lnk'
         $script:ParametroModo = '/CURRENTUSER'
     }
     $script:Dados = Join-Path $env:LOCALAPPDATA 'BenchBoot'
@@ -79,6 +79,7 @@ BeforeAll {
         Write-Host "USERPROFILE=$env:USERPROFILE LOCALAPPDATA=$env:LOCALAPPDATA APPDATA=$env:APPDATA"
         Write-Host "Programs=$([Environment]::GetFolderPath('Programs', 'DoNotVerify')) Desktop=$([Environment]::GetFolderPath('DesktopDirectory', 'DoNotVerify'))"
         Write-Host "Pasta esperada: $Pasta (existe: $(Test-Path $Pasta)); atalho: $Atalho (existe: $(Test-Path $Atalho))"
+        Write-Host "Atalho na área de trabalho esperado em: $AtalhoMesa"
         foreach ($raiz in 'HKCU:\Software', 'HKLM:\Software', 'HKLM:\Software\WOW6432Node') {
             Get-ChildItem "$raiz\Microsoft\Windows\CurrentVersion\Uninstall" -ErrorAction SilentlyContinue |
                 Where-Object { $_.PSChildName -like '*AE7231C5*' } | ForEach-Object { Write-Host "Registro: $($_.Name)" }
@@ -157,6 +158,8 @@ Describe 'Instalador do BB Maker (modo <_>)' -ForEach @($modo) {
 
     It 'cria o atalho na área de trabalho quando pedido, e a reinstalação mantém um só registro' {
         Install-BBMaker $Setup @('/ATALHO=1')
+        Get-ChildItem 'C:\Users\*\Desktop\BB Maker.lnk', 'C:\Users\Public\Desktop\BB Maker.lnk' -ErrorAction SilentlyContinue |
+            ForEach-Object { Write-Host "Atalho encontrado: $($_.FullName)" }
         $AtalhoMesa | Should -Exist
         @(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue |
             Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -eq 'BB Maker' }).Count | Should -Be 1

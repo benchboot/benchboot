@@ -20,7 +20,7 @@
 #define IdDoApp "AE7231C5-DD0D-49F3-A715-0D043B192084"
 
 [Setup]
-AppId={{{#IdDoApp}
+AppId={{{#IdDoApp}}
 AppName={#Nome}
 AppVersion={#Versao}
 AppVerName={#Nome} {#Versao}
@@ -118,7 +118,7 @@ Filename: "{app}\{#Exe}"; Description: "{cm:AbrirAgora}"; Flags: nowait postinst
 
 [Code]
 const
-  ChaveDesinstalar = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{{#IdDoApp}_is1';
+  ChaveDesinstalar = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{{#IdDoApp}}_is1';
   ErroCancelado = 1223; { ERROR_CANCELLED: o usuário recusou o UAC }
 
 var
