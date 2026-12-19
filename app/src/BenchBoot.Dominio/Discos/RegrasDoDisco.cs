@@ -6,7 +6,11 @@ namespace BenchBoot.Dominio.Discos;
 /// <summary>Regra de ouro: o app só grava num pendrive USB escolhido e confirmado pelo técnico.</summary>
 public static class RegrasDoDisco
 {
-    public static readonly Tamanho CapacidadeMinima = Tamanho.DeGiB(8);
+    /// <summary>
+    /// Pendrive vendido como "8 GB" tem 8 bilhões de bytes ou menos (cerca de 7,2 a 7,8 GiB depois da
+    /// formatação de fábrica). O mínimo em GiB fica abaixo disso para não recusar os pendrives de 8 GB reais.
+    /// </summary>
+    public static readonly Tamanho CapacidadeMinima = Tamanho.DeMiB(7 * 1024);
 
     public static Resultado PodeSerUsado(Disco disco)
     {
