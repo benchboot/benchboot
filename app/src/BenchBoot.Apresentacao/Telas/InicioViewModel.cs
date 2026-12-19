@@ -43,9 +43,12 @@ public sealed partial class InicioViewModel(ServicosDoApp servicos, JanelaViewMo
     [NotifyPropertyChangedFor(nameof(TextoDeAtualizar))]
     public partial PendriveNaLista? Selecionado { get; set; }
 
-    public string TextoDeAtualizar => Selecionado is { PodeAtualizar: true } p
-        ? Textos.AtualizarParaVersao(p.Letra, Catalogo?.NomeDaVersao)
-        : Textos.AtualizarPendrive;
+    public string TextoDeAtualizar => Selecionado switch
+    {
+        { PodeAtualizar: true, EmDia: true } p => Textos.PendriveJaEmDia(p.Letra, Catalogo?.NomeDaVersao),
+        { PodeAtualizar: true } p => Textos.AtualizarParaVersao(p.Letra, Catalogo?.NomeDaVersao),
+        _ => Textos.AtualizarPendrive,
+    };
 
     public bool SemPendrive => Pendrives.Count == 0;
 
@@ -136,7 +139,7 @@ public sealed partial class InicioViewModel(ServicosDoApp servicos, JanelaViewMo
     [RelayCommand(CanExecute = nameof(PodePrepararNovo))]
     private void PrepararNovo() => janela.MostrarEscolhaDoPendrive();
 
-    private bool PodeAtualizar() => !Carregando && Catalogo is not null && Selecionado is { PodeAtualizar: true };
+    private bool PodeAtualizar() => !Carregando && Catalogo is not null && Selecionado is { PodeAtualizar: true, EmDia: false };
 
     [RelayCommand(CanExecute = nameof(PodeAtualizar))]
     private void AtualizarPendrive() =>
