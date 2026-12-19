@@ -1,3 +1,4 @@
+using BenchBoot.Dominio.Catalogo;
 using BenchBoot.Dominio.Discos;
 
 namespace BenchBoot.Dominio.Testes.Discos;
@@ -32,9 +33,28 @@ public class RegrasDoDiscoTestes
     }
 
     [Fact]
-    public void PodeSerUsado_MenorQue8GiB_Recusa()
+    public void PodeSerUsado_PendriveDe4GB_Recusa()
     {
         RegrasDoDisco.PodeSerUsado(Exemplos.Pendrive(gib: 4)).Erro!.Codigo.ShouldBe("disco.pequeno-demais");
+    }
+
+    [Theory]
+    [InlineData(8_587_192_320L)] // Tamanho que o Windows informou para um pendrive de 8 GB
+    [InlineData(8_000_000_000L)] // 8 GB de fábrica, em bytes
+    [InlineData(7_751_073_792L)] // Pendrive de 8 GB comum, cerca de 7,2 GiB
+    public void PodeSerUsado_PendriveDe8GBReal_Aceita(long bytes)
+    {
+        var disco = Exemplos.Pendrive() with { Capacidade = Tamanho.DeBytes(bytes) };
+
+        RegrasDoDisco.PodeSerUsado(disco).Sucesso.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void PodeSerUsado_UmByteAbaixoDoMinimo_Recusa()
+    {
+        var disco = Exemplos.Pendrive() with { Capacidade = Tamanho.DeBytes(RegrasDoDisco.CapacidadeMinima.Bytes - 1) };
+
+        RegrasDoDisco.PodeSerUsado(disco).Erro!.Codigo.ShouldBe("disco.pequeno-demais");
     }
 
     [Fact]
