@@ -1,7 +1,8 @@
 #Requires -Version 7.4
 <#
-  Baixa o Inno Setup fixado em inno.json, confere o SHA-256 e instala em modo portátil,
-  sem administrador, numa pasta de trabalho. Devolve o caminho do ISCC.exe.
+  Baixa o Inno Setup fixado em inno.json, confere o SHA-256 e a assinatura Authenticode do
+  autor, e instala em modo portátil, sem administrador, numa pasta de trabalho.
+  Devolve o caminho do ISCC.exe.
 #>
 param(
     [Parameter(Mandatory)] [string] $Destino
@@ -14,6 +15,10 @@ $baixado = Join-Path ([IO.Path]::GetTempPath()) $inno.arquivo
 Invoke-WebRequest -Uri $inno.endereco -OutFile $baixado
 $hash = (Get-FileHash $baixado -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($hash -ne $inno.sha256) { throw "SHA-256 do $($inno.arquivo) não confere: $hash (esperado $($inno.sha256))." }
+$assinatura = Get-AuthenticodeSignature $baixado
+if ($assinatura.Status -ne 'Valid' -or $assinatura.SignerCertificate.Subject -notmatch [regex]::Escape($inno.assinante)) {
+    throw "Assinatura do $($inno.arquivo) inválida ou de outro autor: $($assinatura.Status), $($assinatura.SignerCertificate.Subject)."
+}
 
 $processo = Start-Process $baixado -Wait -PassThru -ArgumentList @(
     '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/PORTABLE=1', "/DIR=`"$Destino`"")
