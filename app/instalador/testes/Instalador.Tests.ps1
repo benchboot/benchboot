@@ -35,16 +35,16 @@ BeforeAll {
         $script:Pasta = Join-Path $env:ProgramFiles 'BB Maker'
         $script:ChaveArp = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
         $script:ChaveArpOutra = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
-        $script:Atalho = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'BB Maker.lnk'
-        $script:AtalhoMesa = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'BB Maker.lnk'
+        $script:Atalho = Join-Path ([Environment]::GetFolderPath('CommonPrograms', 'DoNotVerify')) 'BB Maker.lnk'
+        $script:AtalhoMesa = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory', 'DoNotVerify')) 'BB Maker.lnk'
         $script:ParametroModo = '/ALLUSERS'
     }
     else {
         $script:Pasta = Join-Path $env:LOCALAPPDATA 'Programs\BB Maker'
         $script:ChaveArp = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
         $script:ChaveArpOutra = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
-        $script:Atalho = Join-Path ([Environment]::GetFolderPath('Programs')) 'BB Maker.lnk'
-        $script:AtalhoMesa = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'BB Maker.lnk'
+        $script:Atalho = Join-Path ([Environment]::GetFolderPath('Programs', 'DoNotVerify')) 'BB Maker.lnk'
+        $script:AtalhoMesa = Join-Path ([Environment]::GetFolderPath('DesktopDirectory', 'DoNotVerify')) 'BB Maker.lnk'
         $script:ParametroModo = '/CURRENTUSER'
     }
     $script:Dados = Join-Path $env:LOCALAPPDATA 'BenchBoot'
