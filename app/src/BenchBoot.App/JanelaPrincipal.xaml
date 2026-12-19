@@ -57,7 +57,18 @@
       <!-- Cabeçalho -->
       <Border DockPanel.Dock="Top" Background="{StaticResource Grafite}" Padding="24,0" Height="64">
         <DockPanel LastChildFill="False">
-          <Image DockPanel.Dock="Left" Source="Imagens/BenchBoot.ico" Width="34" Height="34" VerticalAlignment="Center" />
+          <!-- Símbolo do BB Maker em vetor (marca/identidade/logos/bb-maker-simbolo.svg): fica nítido em qualquer escala. -->
+          <Viewbox DockPanel.Dock="Left" Width="34" Height="34" VerticalAlignment="Center"
+                   AutomationProperties.Name="BB Maker">
+            <Canvas Width="64" Height="64">
+              <Rectangle Canvas.Left="1" Canvas.Top="1" Width="62" Height="62" RadiusX="14" RadiusY="14"
+                         Fill="#F7F4EE" Stroke="#D3CABA" StrokeThickness="2" />
+              <Path Data="M21,7 V35 M29.06,24.78 A16,16 0 1 1 18.01,39.44" Stroke="#16171B" StrokeThickness="7"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+              <Path Data="M34,33 V44 M29.5,39.5 L34,44 L38.5,39.5" Stroke="#A8441D" StrokeThickness="4"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+            </Canvas>
+          </Viewbox>
           <TextBlock DockPanel.Dock="Left" Text="BB Maker" Foreground="White" FontSize="20" FontWeight="Bold"
                      VerticalAlignment="Center" Margin="14,0,10,0" />
           <TextBlock DockPanel.Dock="Left" Text="{Binding VersaoDoApp, StringFormat=v{0}}" Foreground="{StaticResource TextoNoEscuro}"

@@ -95,6 +95,50 @@ public sealed class VentoyPelaLinhaDeComandoTestes : IDisposable
     }
 
     [Fact]
+    public async Task VentoyFalhou_MostraOPrimeiroErroDaUltimaExecucao()
+    {
+        VentoyTermina("1", string.Join('\n',
+            "[1] Ventoy CLI install PhyDrive:2 GPT",
+            "[2] [ERROR] Erro de uma execução anterior",
+            "[3] Ventoy CLI install PhyDrive:2 GPT",
+            "[4] [ERROR] Disk is not USB",
+            "[5] [ERROR] ######### Ventoy CLI FAILED #########"));
+
+        var resultado = await Ventoy.InstalarAsync(Pendrive, new OpcoesDoVentoy(true, true), null);
+
+        resultado.Erro!.Codigo.ShouldBe("ventoy.falhou");
+        resultado.Erro.Mensagem.ShouldBe("O Ventoy não conseguiu gravar o pendrive. [4] [ERROR] Disk is not USB");
+    }
+
+    [Fact]
+    public async Task VentoySemAdministrador_ExplicaComoAbrirComoAdministrador()
+    {
+        VentoyTermina("1", string.Join('\n',
+            "[2026/12/19 14:41:15.811] Ventoy CLI install PhyDrive:1 GPT SecureBoot:1",
+            @"[2026/12/19 14:41:15.827] Create file Handle:FFFFFFFF \\.\PhysicalDrive1 status:5",
+            "[2026/12/19 14:41:15.827] [ERROR] Failed to get phydrive1 info",
+            "[2026/12/19 14:41:15.827] [ERROR] ######### Ventoy CLI FAILED #########"));
+
+        var resultado = await Ventoy.InstalarAsync(Pendrive, new OpcoesDoVentoy(true, true), null);
+
+        resultado.Erro!.Codigo.ShouldBe("ventoy.sem-admin");
+        resultado.Erro.Mensagem.ShouldContain("Executar como administrador");
+    }
+
+    [Fact]
+    public async Task AcessoNegadoDeUmaExecucaoAnterior_NaoConta()
+    {
+        VentoyTermina("1", string.Join('\n',
+            "[1] Ventoy CLI install PhyDrive:1",
+            "[2] Create file status:5",
+            "[3] Ventoy CLI update PhyDrive:1",
+            "[4] Create file status:50",
+            "[5] [ERROR] Disk is not USB"));
+
+        (await Ventoy.AtualizarAsync(Pendrive, new OpcoesDoVentoy(true, true), null)).Erro!.Codigo.ShouldBe("ventoy.falhou");
+    }
+
+    [Fact]
     public async Task VentoyFechouSemResultado()
     {
         _executor.ExecutarAsync(default!, default!, default!).ReturnsForAnyArgs(1);
