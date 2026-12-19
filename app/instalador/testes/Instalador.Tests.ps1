@@ -10,6 +10,7 @@
     BB_VERSAO_ANTERIOR versão do BB_SETUP_ANTERIOR
     BB_PASTA_APP       pasta do app publicado, para conferir o hash do que foi instalado (opcional)
     BB_MODO            'usuario' (padrão, sem administrador) ou 'todos' (exige administrador)
+    BB_LOGS            pasta dos logs do instalador e do desinstalador (padrão: TEMP)
     BB_ABRIR           '1' para abrir o app instalado e exigir que fique aberto (precisa de área de trabalho)
 
   Cada bloco instala, confere e desinstala, e deixa a máquina como encontrou.
@@ -47,7 +48,7 @@ BeforeAll {
         $script:ParametroModo = '/CURRENTUSER'
     }
     $script:Dados = Join-Path $env:LOCALAPPDATA 'BenchBoot'
-    $script:Logs = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
+    $script:Logs = if ($env:BB_LOGS) { $env:BB_LOGS } else { $env:TEMP }
 
     function Invoke-Programa([string] $Exe, [string[]] $Argumentos, [string] $Nome) {
         $log = Join-Path $Logs "$Nome.log"

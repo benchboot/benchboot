@@ -12,16 +12,30 @@ param(
     [string] $SetupAnterior,
     [string] $VersaoAnterior,
     [string] $PastaApp,
+    [string] $Logs,
     [switch] $Abrir,
     [switch] $PermitirAdmin
 )
 $ErrorActionPreference = 'Stop'
+
+# Start-Process -Credential repassa as variáveis de ambiente de quem chamou (o runneradmin).
+# Refaz as pastas do perfil a partir da conta que está rodando de fato, senão TEMP e
+# LOCALAPPDATA apontam para o perfil do administrador, onde esta conta não pode gravar.
+$env:USERPROFILE = [Environment]::GetFolderPath('UserProfile')
+$env:LOCALAPPDATA = [Environment]::GetFolderPath('LocalApplicationData')
+$env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
+$env:TEMP = Join-Path $env:LOCALAPPDATA 'Temp'
+$env:TMP = $env:TEMP
+New-Item -ItemType Directory -Force $env:TEMP | Out-Null
+Write-Host "Testes como $([Security.Principal.WindowsIdentity]::GetCurrent().Name), perfil $env:USERPROFILE."
+
 $env:BB_SETUP = $Setup
 $env:BB_VERSAO = $Versao
 $env:BB_MODO = $Modo
 $env:BB_SETUP_ANTERIOR = $SetupAnterior
 $env:BB_VERSAO_ANTERIOR = $VersaoAnterior
 $env:BB_PASTA_APP = $PastaApp
+$env:BB_LOGS = if ($Logs) { $Logs } else { $env:TEMP }
 $env:BB_ABRIR = if ($Abrir) { '1' } else { '' }
 $env:BB_PERMITIR_ADMIN = if ($PermitirAdmin) { '1' } else { '' }
 

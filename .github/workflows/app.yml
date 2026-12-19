@@ -266,7 +266,7 @@ jobs:
           $credencial = [pscredential]::new("$env:COMPUTERNAME\bbinstala", $senha)
           $argumentos = @('-NoProfile', '-File', "$env:GITHUB_WORKSPACE\app\instalador\testes\Invoke-TestesDoInstalador.ps1",
             '-Setup', $env:SETUP, '-Versao', $env:VERSAO, '-SetupAnterior', $env:ANTERIOR, '-VersaoAnterior', $env:VERSAO_ANTERIOR,
-            '-PastaApp', $env:APP, '-Resultado', (Join-Path $resultados 'usuario-sem-admin.xml'))
+            '-PastaApp', $env:APP, '-Logs', $resultados, '-Resultado', (Join-Path $resultados 'usuario-sem-admin.xml'))
           $processo = Start-Process pwsh -ArgumentList $argumentos -Credential $credencial -LoadUserProfile `
             -WorkingDirectory $resultados -Wait -PassThru -RedirectStandardOutput $saida -RedirectStandardError "$saida.erro"
           Get-Content $saida, "$saida.erro"
@@ -279,14 +279,14 @@ jobs:
         run: |
           ./app/instalador/testes/Invoke-TestesDoInstalador.ps1 -Modo todos -Abrir -Setup $env:SETUP -Versao $env:VERSAO `
             -SetupAnterior $env:ANTERIOR -VersaoAnterior $env:VERSAO_ANTERIOR -PastaApp $env:APP `
-            -Resultado (Join-Path $env:RUNNER_TEMP 'resultados\todos.xml')
+            -Logs (Join-Path $env:RUNNER_TEMP 'resultados') -Resultado (Join-Path $env:RUNNER_TEMP 'resultados\todos.xml')
           if ($LASTEXITCODE -ne 0) { throw 'Testes do instalador para todos falharam.' }
       - name: Só para mim, abrindo o app instalado
         env:
           SETUP: ${{ steps.setup.outputs.atual }}
         run: |
           ./app/instalador/testes/Invoke-TestesDoInstalador.ps1 -Modo usuario -Abrir -PermitirAdmin -Setup $env:SETUP `
-            -Versao $env:VERSAO -Resultado (Join-Path $env:RUNNER_TEMP 'resultados\usuario-abrir.xml')
+            -Versao $env:VERSAO -Logs (Join-Path $env:RUNNER_TEMP 'resultados') -Resultado (Join-Path $env:RUNNER_TEMP 'resultados\usuario-abrir.xml')
           if ($LASTEXITCODE -ne 0) { throw 'Testes do instalador com o app aberto falharam.' }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -295,7 +295,6 @@ jobs:
           path: |
             ${{ runner.temp }}/instalador/
             ${{ runner.temp }}/resultados/
-            ${{ runner.temp }}/*.log
           retention-days: 14
 
   # Job agregador que roda em todo PR para poder ser check obrigatório no ruleset de main
