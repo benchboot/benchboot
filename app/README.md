@@ -11,7 +11,7 @@ Releases, confere o SHA-256 e grava o menu BenchBoot. Plano aprovado em 16/12/20
 | `src/BenchBoot.Aplicacao` | Casos de uso e portas (interfaces) | Domínio |
 | `src/BenchBoot.Infraestrutura` | GitHub Releases, discos USB, Ventoy, cache, credenciais | Aplicação |
 | `src/BenchBoot.Apresentacao` | ViewModels das 5 telas (MVVM), sem WPF: testados em qualquer sistema | Aplicação |
-| `src/BenchBoot.App` | XAML das telas e composição; roda como administrador | Aplicação, Apresentação, Infraestrutura |
+| `src/BenchBoot.App` | XAML das telas e composição; roda como usuário comum (só o Ventoy pede elevação) | Aplicação, Apresentação, Infraestrutura |
 
 ## As telas
 
@@ -34,7 +34,7 @@ Requer o SDK do .NET 11 (`winget install Microsoft.DotNet.SDK.11`).
 cd app
 dotnet test                                                   # todos os testes
 dotnet format BenchBoot.slnx --verify-no-changes    # mesma checagem do CI
-dotnet run --project src/BenchBoot.App              # abre o app (pede administrador)
+dotnet run --project src/BenchBoot.App              # abre o app (o UAC só aparece ao gravar o Ventoy)
 # Sem a pasta ventoy\ e o hash embutido pelo workflow de release, o app não instala o Ventoy.
 ```
 
