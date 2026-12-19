@@ -88,6 +88,10 @@
   <data name="CacheExplicacao" xml:space="preserve">
     <value>The next USB drive is built without downloading again.</value>
   </data>
+  <data name="PendriveJaEmDia" xml:space="preserve">
+    <value>{0} is already on {1}</value>
+    <comment>{0}: unidade (E:); {1}: versão</comment>
+  </data>
   <data name="AtualizarPendrive" xml:space="preserve">
     <value>Update USB drive</value>
   </data>

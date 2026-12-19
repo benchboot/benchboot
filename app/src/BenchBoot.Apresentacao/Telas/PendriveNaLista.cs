@@ -21,6 +21,9 @@ public sealed record PendriveNaLista(Disco Disco, EstadoDoPendrive? Estado, stri
     public bool AtualizacaoDisponivel =>
         TemBenchBoot && VersaoPublicada is not null && Estado!.Registro!.Versao != VersaoPublicada;
 
+    /// <summary>Já tem a versão publicada: não há o que atualizar.</summary>
+    public bool EmDia => TemBenchBoot && VersaoPublicada is not null && !AtualizacaoDisponivel;
+
     public string Detalhe => Estado switch
     {
         null => Textos.ConteudoIlegivel,

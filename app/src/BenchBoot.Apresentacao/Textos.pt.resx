@@ -88,6 +88,9 @@
   <data name="CacheExplicacao" xml:space="preserve">
     <value>O próximo pendrive sai sem baixar de novo.</value>
   </data>
+  <data name="PendriveJaEmDia" xml:space="preserve">
+    <value>{0} já está em {1}</value>
+  </data>
   <data name="AtualizarPendrive" xml:space="preserve">
     <value>Atualizar pendrive</value>
   </data>
