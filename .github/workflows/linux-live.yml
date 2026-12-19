@@ -1,9 +1,11 @@
 name: Linux Live de diagnóstico
 
-# Gera BB-Diag-Linux.iso num container Debian 13.
-# - Manual (Run workflow): a ISO fica como artifact por 7 dias, para teste.
+# Gera BB-Diag-Linux.iso num container Debian 13, com lista de pacotes, SBOM e Trivy.
+# - PR que mexe em linux/ ou neste workflow: build completo, ISO como artifact (7 dias).
+# - Manual (Run workflow): igual, e confere o download do artifact usado na publicação.
 # - Tag vX.Y.Z (SemVer): a ISO é anexada ao Release da versão (criado se não existir).
 on:
+  pull_request:
   workflow_dispatch:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+*"]   # SemVer do sistema Live; app-v* e isos-v* não disparam
@@ -11,14 +13,51 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: linux-live-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  escopo:
+    name: Verificar alterações no BB Diag
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    timeout-minutes: 5
+    outputs:
+      rodar: ${{ steps.detectar.outputs.rodar }}
+    steps:
+      - name: Detectar se o PR alterou linux/ ou este workflow
+        id: detectar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENTO" != "pull_request" ]; then
+            echo "rodar=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename' \
+            | grep -qE '^(linux/.*|\.github/workflows/linux-live\.yml)$'; then
+            echo "Alteração no BB Diag detectada: gerando a ISO."
+            echo "rodar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteração no BB Diag: build dispensado."
+            echo "rodar=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Só leitura: o build roda o código do PR (live-build num container privilegiado).
   build:
+    name: Gerar a ISO do BB Diag
+    needs: escopo
+    if: needs.escopo.outputs.rodar == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
-      contents: write
-      id-token: write
-      attestations: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -72,7 +111,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Guardar como artifact
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: BB-Diag-Linux
@@ -82,6 +120,28 @@ jobs:
             out/BB-Diag-Linux.cdx.json
           retention-days: 7
 
+  # Publicação separada do build: só este job tem permissão de escrita, e ele não roda código
+  # do repositório, só baixa a ISO que o build guardou e anexa ao Release.
+  publicar:
+    name: Publicar no Release
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read # baixa o artifact desta execução
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Baixar a ISO do build e conferir o hash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n BB-Diag-Linux -D out
+          (cd out && sha256sum -c BB-Diag-Linux.iso.sha256)
+          ls -lh out
+
       - name: Anexar ao Release da versão
         if: startsWith(github.ref, 'refs/tags/')
         env:
@@ -89,9 +149,9 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME}"
           pre=""; case "$tag" in *-*) pre="--prerelease";; esac   # v1.0.0-beta.1 = pré-lançamento
-          gh release view "$tag" >/dev/null 2>&1 || \
-            gh release create "$tag" $pre --title "BenchBoot $tag" --notes "Versão $tag do pendrive BenchBoot."
-          gh release upload "$tag" out/BB-Diag-Linux.iso out/BB-Diag-Linux.iso.sha256 \
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" $pre --title "BenchBoot $tag" --notes "Versão $tag do pendrive BenchBoot."
+          gh release upload "$tag" -R "$GITHUB_REPOSITORY" out/BB-Diag-Linux.iso out/BB-Diag-Linux.iso.sha256 \
             out/BB-Diag-Linux.packages out/BB-Diag-Linux.cdx.json --clobber
 
       - name: Gerar attestation de procedência
@@ -110,4 +170,33 @@ jobs:
           BUNDLE: ${{ steps.procedencia.outputs.bundle-path }}
         run: |
           cp "$BUNDLE" out/BB-Diag-Linux.iso.intoto.jsonl
-          gh release upload "${GITHUB_REF_NAME}" out/BB-Diag-Linux.iso.intoto.jsonl --clobber
+          gh release upload "${GITHUB_REF_NAME}" -R "$GITHUB_REPOSITORY" out/BB-Diag-Linux.iso.intoto.jsonl --clobber
+
+  # Agregador que roda em todo PR para poder ser check obrigatório no ruleset da main sem
+  # travar PRs que não mexem no BB Diag.
+  verificacao:
+    name: Verificação do BB Diag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: always()
+    needs: [escopo, build]
+    steps:
+      - name: Conferir resultado do build do BB Diag
+        env:
+          ESCOPO: ${{ needs.escopo.result }}
+          RODAR: ${{ needs.escopo.outputs.rodar }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          set -euo pipefail
+          if [ "$ESCOPO" != "success" ]; then
+            echo "::error::Falha ao detectar alterações no BB Diag (status: $ESCOPO)."
+            exit 1
+          fi
+          if [ "$RODAR" != "true" ]; then
+            echo "Nenhuma alteração no BB Diag: verificação dispensada."
+            exit 0
+          fi
+          if [ "$BUILD" != "success" ]; then
+            echo "::error::O build do BB Diag não passou (status: $BUILD)."
+            exit 1
+          fi
