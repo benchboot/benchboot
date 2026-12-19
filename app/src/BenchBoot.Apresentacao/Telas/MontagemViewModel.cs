@@ -24,7 +24,7 @@ public sealed partial class EtapaNaTela(string nome) : ObservableObject
     public partial EstadoNaTela Estado { get; set; }
 
     [ObservableProperty]
-    public partial string Situacao { get; set; } = "Aguardando";
+    public partial string Situacao { get; set; } = Textos.Aguardando;
 }
 
 /// <summary>Uma ISO da lista à direita da tela de montagem.</summary>
@@ -43,7 +43,7 @@ public sealed partial class ArquivoNaTela(string nome, long bytes) : ObservableO
     public partial EstadoNaTela Estado { get; set; }
 
     [ObservableProperty]
-    public partial string Situacao { get; set; } = "Na fila";
+    public partial string Situacao { get; set; } = Textos.NaFila;
 
     /// <summary>De 0 a 1: metade para obter (baixar e conferir) e metade para copiar.</summary>
     public double Andamento { get; set; }
@@ -57,8 +57,8 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
     private readonly PedidoDeMontagem _pedido;
     private readonly CancellationTokenSource _cancelamento = new();
     private readonly EtapaNaTela? _ventoy;
-    private readonly EtapaNaTela _isos = new("Baixar, conferir o SHA-256 e copiar as ISOs");
-    private readonly EtapaNaTela _menu = new("Gravar menu BenchBoot (ventoy.json) e pasta Laudos");
+    private readonly EtapaNaTela _isos = new(Textos.EtapaIsos);
+    private readonly EtapaNaTela _menu = new(Textos.EtapaMenu);
 
     public MontagemViewModel(JanelaViewModel janela, ServicosDoApp servicos, PedidoDeMontagem pedido)
     {
@@ -67,7 +67,7 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
         _pedido = pedido;
         if (pedido.Modo == ModoDeMontagem.DoZero)
         {
-            _ventoy = new EtapaNaTela($"Instalar o Ventoy no {pedido.Pendrive.Letra}:");
+            _ventoy = new EtapaNaTela(Textos.EtapaVentoy(pedido.Pendrive.Letra));
             Etapas.Add(_ventoy);
         }
 
@@ -79,7 +79,7 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string Titulo => $"Montando o pendrive {_pedido.Pendrive.Letra}:";
+    public string Titulo => Textos.MontandoTitulo(_pedido.Pendrive.Letra);
 
     public ObservableCollection<EtapaNaTela> Etapas { get; } = [];
 
@@ -91,7 +91,7 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
     public partial double Fracao { get; private set; }
 
     [ObservableProperty]
-    public partial string TextoDoAndamento { get; private set; } = "0% concluído";
+    public partial string TextoDoAndamento { get; private set; } = Textos.PorcentoConcluido(0);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Terminou))]
@@ -106,7 +106,8 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
     public async Task ExecutarAsync()
     {
         Rodando = true;
-        Escrever($"Montagem {_pedido.Modo} em {_pedido.Pendrive.Letra}: ({_pedido.Pendrive.Modelo}), versão {_pedido.Catalogo.NomeDaVersao}");
+        var modo = _pedido.Modo == ModoDeMontagem.DoZero ? Textos.ModoDoZero : Textos.ModoAtualizar;
+        Escrever(Textos.RegistroInicio(modo, _pedido.Pendrive.Letra, _pedido.Pendrive.Modelo, _pedido.Catalogo.NomeDaVersao));
         var progresso = new ProgressoImediato<AvisoDeProgresso>(_servicos.Despachante, Mostrar);
         try
         {
@@ -114,7 +115,7 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
             if (resultado.Sucesso)
             {
                 Registrar(concluida: true);
-                Escrever("Pendrive pronto.");
+                Escrever(Textos.PendrivePronto);
                 _janela.MostrarPronto(resultado.Valor!);
                 return;
             }
@@ -123,7 +124,7 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
         }
         catch (OperationCanceledException)
         {
-            Falhar("Montagem cancelada. O pendrive pode ser atualizado depois, sem perder o que já foi copiado.");
+            Falhar(Textos.MontagemCancelada);
         }
         finally
         {
@@ -141,7 +142,7 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
         foreach (var etapa in Etapas.Where(e => e.Estado == EstadoNaTela.EmAndamento))
         {
             etapa.Estado = EstadoNaTela.Falhou;
-            etapa.Situacao = "Interrompido";
+            etapa.Situacao = Textos.Interrompido;
         }
     }
 
@@ -189,16 +190,16 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
         var parte = aviso.Total > 0 ? Math.Clamp((double)aviso.Feito / aviso.Total, 0, 1) : 0;
         (arquivo.Estado, arquivo.Situacao, arquivo.Andamento) = aviso.Situacao switch
         {
-            SituacaoDoArquivo.Obtendo => (EstadoNaTela.EmAndamento, $"Baixando e conferindo · {(int)(parte * 100)}%", parte / 2),
-            SituacaoDoArquivo.Copiando => (EstadoNaTela.EmAndamento, $"Hash OK · copiando {(int)(parte * 100)}%", 0.5 + (parte / 2)),
-            SituacaoDoArquivo.Copiado => (EstadoNaTela.Concluido, "Hash OK · copiada", 1),
-            SituacaoDoArquivo.Mantido => (EstadoNaTela.Concluido, "Já estava no pendrive", 1),
-            SituacaoDoArquivo.Falhou => (EstadoNaTela.Falhou, "Falhou", arquivo.Andamento),
-            _ => (EstadoNaTela.Aguardando, "Na fila", 0),
+            SituacaoDoArquivo.Obtendo => (EstadoNaTela.EmAndamento, Textos.BaixandoEConferindo((int)(parte * 100)), parte / 2),
+            SituacaoDoArquivo.Copiando => (EstadoNaTela.EmAndamento, Textos.HashOkCopiando((int)(parte * 100)), 0.5 + (parte / 2)),
+            SituacaoDoArquivo.Copiado => (EstadoNaTela.Concluido, Textos.HashOkCopiada, 1),
+            SituacaoDoArquivo.Mantido => (EstadoNaTela.Concluido, Textos.JaEstavaNoPendrive, 1),
+            SituacaoDoArquivo.Falhou => (EstadoNaTela.Falhou, Textos.Falhou, arquivo.Andamento),
+            _ => (EstadoNaTela.Aguardando, Textos.NaFila, 0),
         };
         arquivo.Fracao = arquivo.Andamento;
         var prontas = Arquivos.Count(a => a.Estado == EstadoNaTela.Concluido);
-        Andar(_isos, $"{prontas} de {Arquivos.Count}");
+        Andar(_isos, Textos.DeTotal(prontas, Arquivos.Count));
     }
 
     private void AtualizarAndamento()
@@ -208,7 +209,7 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
         var ventoy = _ventoy is null || _ventoy.Estado == EstadoNaTela.Concluido ? 1 : 0;
         var menu = _menu.Estado == EstadoNaTela.Concluido ? 1 : 0;
         Fracao = (_ventoy is null ? 0 : 0.05 * ventoy) + ((_ventoy is null ? 0.95 : 0.9) * isos) + (0.05 * menu);
-        TextoDoAndamento = $"{(int)(Fracao * 100)}% concluído";
+        TextoDoAndamento = Textos.PorcentoConcluido((int)(Fracao * 100));
     }
 
     private static void Andar(EtapaNaTela etapa, string? situacao)
@@ -228,7 +229,7 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
         if (etapa is { Estado: not EstadoNaTela.Concluido })
         {
             etapa.Estado = EstadoNaTela.Concluido;
-            etapa.Situacao = "Concluído";
+            etapa.Situacao = Textos.Concluido;
         }
     }
 
@@ -242,7 +243,7 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(Rodando))]
     private void Cancelar()
     {
-        Escrever("Cancelando com segurança: a ISO em andamento é descartada e o registro do pendrive é atualizado.");
+        Escrever(Textos.Cancelando);
         _cancelamento.Cancel();
     }
 

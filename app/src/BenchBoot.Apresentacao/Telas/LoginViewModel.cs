@@ -14,7 +14,7 @@ public sealed partial class LoginViewModel(Action cancelar, Action<Uri> abrir) :
     public partial string Endereco { get; set; } = "github.com/login/device";
 
     [ObservableProperty]
-    public partial string Mensagem { get; set; } = "Pedindo um código ao GitHub…";
+    public partial string Mensagem { get; set; } = Textos.LoginPedindoCodigo;
 
     [ObservableProperty]
     public partial bool Falhou { get; set; }
@@ -26,7 +26,7 @@ public sealed partial class LoginViewModel(Action cancelar, Action<Uri> abrir) :
         _endereco = codigo.Endereco;
         Codigo = codigo.CodigoDoUsuario;
         Endereco = codigo.Endereco.Host + codigo.Endereco.AbsolutePath;
-        Mensagem = "Digite o código no navegador e autorize o BenchBoot. Esta janela continua sozinha.";
+        Mensagem = Textos.LoginDigiteOCodigo;
     }
 
     public void MostrarErro(string mensagem)

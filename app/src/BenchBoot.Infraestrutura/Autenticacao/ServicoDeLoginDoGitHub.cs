@@ -54,7 +54,7 @@ public sealed class ServicoDeLoginDoGitHub(HttpClient cliente, string clientId, 
             if (!resposta.IsSuccessStatusCode)
             {
                 return Resultado.Falhou<T>(
-                    "login.servidor", $"O GitHub respondeu {(int)resposta.StatusCode}. Tente de novo mais tarde.");
+                    "login.servidor", Textos.GitHubRespondeu((int)resposta.StatusCode));
             }
 
             await using var corpo = await resposta.Content.ReadAsStreamAsync(cancelamento);
@@ -63,11 +63,11 @@ public sealed class ServicoDeLoginDoGitHub(HttpClient cliente, string clientId, 
         }
         catch (HttpRequestException)
         {
-            return Resultado.Falhou<T>("login.rede", "Sem conexão com o GitHub. Confira a internet.");
+            return Resultado.Falhou<T>("login.rede", Textos.GitHubSemConexao);
         }
         catch (TaskCanceledException) when (!cancelamento.IsCancellationRequested)
         {
-            return Resultado.Falhou<T>("login.rede", "O GitHub demorou demais para responder.");
+            return Resultado.Falhou<T>("login.rede", Textos.GitHubDemorou);
         }
         catch (JsonException)
         {
@@ -80,7 +80,7 @@ public sealed class ServicoDeLoginDoGitHub(HttpClient cliente, string clientId, 
         if (Texto(json, "error") is { } erro)
         {
             return erro == "device_flow_disabled"
-                ? Resultado.Falhou<CodigoDeAcesso>("login.desativado", "O login pelo navegador está desligado no GitHub App.")
+                ? Resultado.Falhou<CodigoDeAcesso>("login.desativado", Textos.LoginDesativado)
                 : ErroDoGitHub<CodigoDeAcesso>(erro);
         }
 
@@ -113,7 +113,7 @@ public sealed class ServicoDeLoginDoGitHub(HttpClient cliente, string clientId, 
     {
         null => LerSessao(json) is { } sessao ? Resultado.Sucedeu(sessao) : RespostaInvalida<SessaoDoGitHub>(),
         "bad_refresh_token" => Resultado.Falhou<SessaoDoGitHub>(
-            "login.renovacao-recusada", "O GitHub não aceitou mais a sessão guardada. Entre de novo."),
+            "login.renovacao-recusada", Textos.LoginRenovacaoRecusada),
         var erro => ErroDoGitHub<SessaoDoGitHub>(erro),
     };
 
@@ -154,8 +154,8 @@ public sealed class ServicoDeLoginDoGitHub(HttpClient cliente, string clientId, 
             : null;
 
     private static Resultado<T> ErroDoGitHub<T>(string erro) =>
-        Resultado.Falhou<T>("login.servidor", $"O GitHub recusou o pedido ({erro}).");
+        Resultado.Falhou<T>("login.servidor", Textos.LoginRecusado(erro));
 
     private static Resultado<T> RespostaInvalida<T>() =>
-        Resultado.Falhou<T>("login.resposta-invalida", "O GitHub mandou uma resposta inesperada. Tente de novo.");
+        Resultado.Falhou<T>("login.resposta-invalida", Textos.LoginRespostaInvalida);
 }

@@ -69,8 +69,10 @@ SignedUninstaller=yes
 #endif
 
 [Languages]
-Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+; Segue o idioma de exibição do Windows (LanguageDetectionMethod=uilanguage, o padrão). Num idioma sem
+; tradução vale o primeiro da lista: inglês, como no app. Português do Brasil e de Portugal caem no ptbr.
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
 [CustomMessages]
 ptbr.TituloEscolha=Instalar o BB Maker

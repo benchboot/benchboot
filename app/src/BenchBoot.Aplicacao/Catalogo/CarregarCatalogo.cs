@@ -29,7 +29,7 @@ public sealed class CarregarCatalogo(IFonteDeReleases fonte, RepositoriosDoBench
         if (versao is null && terceiros is null)
         {
             return Resultado.Falhou<CatalogoCarregado>(
-                "catalogo.sem-releases", "Ainda não há versão publicada nos Releases do BenchBoot.");
+                "catalogo.sem-releases", Textos.CatalogoSemReleases);
         }
 
         var montagem = new Montagem();
@@ -59,15 +59,15 @@ public sealed class CarregarCatalogo(IFonteDeReleases fonte, RepositoriosDoBench
         if (!privados.Sucesso)
         {
             montagem.Avisos.Add(privados.Erro!.Codigo == "releases.sem-acesso"
-                ? "BB Live (WinPE) fica de fora: entre com uma conta do GitHub que tenha acesso a ele."
-                : $"BB Live (WinPE) fica de fora: {privados.Erro.Mensagem}");
+                ? Textos.AvisoBbLiveSemAcesso
+                : Textos.AvisoBbLiveFalhou(privados.Erro.Mensagem));
             return;
         }
 
         var release = privados.Valor!.FirstOrDefault(r => r.Tag == versao.Nome);
         if (release is null)
         {
-            montagem.Avisos.Add($"BB Live (WinPE) ainda não foi publicado na versão {versao.Nome}.");
+            montagem.Avisos.Add(Textos.AvisoBbLiveNaoPublicado(versao.Nome));
             return;
         }
 
@@ -82,7 +82,7 @@ public sealed class CarregarCatalogo(IFonteDeReleases fonte, RepositoriosDoBench
         {
             if (!hashes.TryGetValue(arquivo.Nome, out var hash))
             {
-                montagem.Avisos.Add($"{arquivo.Nome} ({release.Tag}) fica de fora: não tem SHA-256 publicado.");
+                montagem.Avisos.Add(Textos.AvisoIsoSemHash(arquivo.Nome, release.Tag));
                 continue;
             }
 
@@ -91,7 +91,7 @@ public sealed class CarregarCatalogo(IFonteDeReleases fonte, RepositoriosDoBench
                 Tamanho.DeBytes(arquivo.Bytes), hash, grupo);
             if (!iso.Sucesso)
             {
-                montagem.Avisos.Add($"{arquivo.Nome} ({release.Tag}) fica de fora: {iso.Erro!.Mensagem}");
+                montagem.Avisos.Add(Textos.AvisoIsoInvalida(arquivo.Nome, release.Tag, iso.Erro!.Mensagem));
                 continue;
             }
 
@@ -112,7 +112,7 @@ public sealed class CarregarCatalogo(IFonteDeReleases fonte, RepositoriosDoBench
             var texto = await fonte.LerTextoAsync(lista, cancelamento);
             if (!texto.Sucesso)
             {
-                montagem.Avisos.Add($"Não foi possível ler {lista.Nome} ({release.Tag}): {texto.Erro!.Mensagem}");
+                montagem.Avisos.Add(Textos.AvisoListaIlegivel(lista.Nome, release.Tag, texto.Erro!.Mensagem));
                 continue;
             }
 

@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Português (Brasil, Portugal e demais). -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="GitHubConectado" xml:space="preserve">
+    <value>GitHub: conectado</value>
+  </data>
+  <data name="GitHubNaoConectado" xml:space="preserve">
+    <value>GitHub: não conectado</value>
+  </data>
+  <data name="Entrar" xml:space="preserve">
+    <value>Entrar</value>
+  </data>
+  <data name="Sair" xml:space="preserve">
+    <value>Sair</value>
+  </data>
+  <data name="PassoPendrive" xml:space="preserve">
+    <value>Pendrive</value>
+  </data>
+  <data name="PassoConteudo" xml:space="preserve">
+    <value>Conteúdo</value>
+  </data>
+  <data name="PassoMontagem" xml:space="preserve">
+    <value>Montagem</value>
+  </data>
+  <data name="PassoPronto" xml:space="preserve">
+    <value>Pronto</value>
+  </data>
+  <data name="LoginTitulo" xml:space="preserve">
+    <value>Entrar com o GitHub</value>
+  </data>
+  <data name="LoginInstrucao" xml:space="preserve">
+    <value>Abra o endereço abaixo e digite o código:</value>
+  </data>
+  <data name="LoginPedindoCodigo" xml:space="preserve">
+    <value>Pedindo um código ao GitHub…</value>
+  </data>
+  <data name="LoginDigiteOCodigo" xml:space="preserve">
+    <value>Digite o código no navegador e autorize o BenchBoot. Esta janela continua sozinha.</value>
+  </data>
+  <data name="Cancelar" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Voltar" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="InicioTitulo" xml:space="preserve">
+    <value>Pendrives conectados</value>
+  </data>
+  <data name="InicioSubtitulo" xml:space="preserve">
+    <value>Só aparecem pendrives USB. Discos internos e o disco do Windows nunca são listados.</value>
+  </data>
+  <data name="Carregando" xml:space="preserve">
+    <value>Carregando…</value>
+  </data>
+  <data name="NenhumPendrive" xml:space="preserve">
+    <value>Nenhum pendrive USB encontrado. Conecte direto na porta USB do PC e clique em Procurar de novo.</value>
+  </data>
+  <data name="PrepararNovo" xml:space="preserve">
+    <value>Preparar pendrive novo</value>
+  </data>
+  <data name="ProcurarDeNovo" xml:space="preserve">
+    <value>Procurar de novo</value>
+  </data>
+  <data name="UltimosMontados" xml:space="preserve">
+    <value>ÚLTIMOS PENDRIVES MONTADOS NESTE PC</value>
+  </data>
+  <data name="NaoAchou" xml:space="preserve">
+    <value>Não achou o pendrive? Conecte direto na porta USB do PC e aguarde alguns segundos.</value>
+  </data>
+  <data name="VersaoPublicadaRotulo" xml:space="preserve">
+    <value>VERSÃO PUBLICADA</value>
+  </data>
+  <data name="CacheLocalRotulo" xml:space="preserve">
+    <value>CACHE LOCAL</value>
+  </data>
+  <data name="CacheExplicacao" xml:space="preserve">
+    <value>O próximo pendrive sai sem baixar de novo.</value>
+  </data>
+  <data name="AtualizarPendrive" xml:space="preserve">
+    <value>Atualizar pendrive</value>
+  </data>
+  <data name="AtualizarParaVersao" xml:space="preserve">
+    <value>Atualizar {0} para {1}</value>
+    <comment>{0}: unidade (E:); {1}: versão</comment>
+  </data>
+  <data name="Indisponivel" xml:space="preserve">
+    <value>indisponível</value>
+  </data>
+  <data name="FerramentasDeTerceiros" xml:space="preserve">
+    <value>Ferramentas de terceiros</value>
+  </data>
+  <data name="QuantasIsos" xml:space="preserve">
+    <value>{0} ISOs</value>
+    <comment>{0}: quantidade (2 ou mais)</comment>
+  </data>
+  <data name="CacheJaBaixado" xml:space="preserve">
+    <value>{0} já baixados em {1}</value>
+    <comment>{0}: tamanho; {1}: pasta</comment>
+  </data>
+  <data name="HistoricoLinha" xml:space="preserve">
+    <value>{0}   {1} · {2} ISOs</value>
+    <comment>{0}: data; {1}: modelo do pendrive; {2}: quantidade</comment>
+  </data>
+  <data name="HistoricoOk" xml:space="preserve">
+    <value>{0} · OK</value>
+    <comment>{0}: versão</comment>
+  </data>
+  <data name="HistoricoIncompleto" xml:space="preserve">
+    <value>incompleto</value>
+  </data>
+  <data name="SemLetra" xml:space="preserve">
+    <value>Sem letra</value>
+  </data>
+  <data name="ConteudoIlegivel" xml:space="preserve">
+    <value>Não foi possível ler o conteúdo</value>
+  </data>
+  <data name="DetalheBenchBoot" xml:space="preserve">
+    <value>Ventoy · BenchBoot {0} · {1} livres</value>
+    <comment>{0}: versão; {1}: espaço livre</comment>
+  </data>
+  <data name="DetalheVentoy" xml:space="preserve">
+    <value>Ventoy · {0} livres</value>
+    <comment>{0}: espaço livre</comment>
+  </data>
+  <data name="DetalheSemVentoy" xml:space="preserve">
+    <value>Sem Ventoy · {0} livres</value>
+    <comment>{0}: espaço livre</comment>
+  </data>
+  <data name="SeloAtualizacao" xml:space="preserve">
+    <value>Atualização disponível: {0}</value>
+    <comment>{0}: versão</comment>
+  </data>
+  <data name="SeloEmDia" xml:space="preserve">
+    <value>Em dia</value>
+  </data>
+  <data name="SeloRegistroDanificado" xml:space="preserve">
+    <value>Registro danificado</value>
+  </data>
+  <data name="SeloNovo" xml:space="preserve">
+    <value>Pendrive novo</value>
+  </data>
+  <data name="EscolhaTitulo" xml:space="preserve">
+    <value>Escolha o pendrive</value>
+  </data>
+  <data name="EscolhaSubtitulo" xml:space="preserve">
+    <value>Só pendrives USB aparecem aqui.</value>
+  </data>
+  <data name="Particao" xml:space="preserve">
+    <value>Partição</value>
+  </data>
+  <data name="ParticaoGpt" xml:space="preserve">
+    <value>GPT (recomendado, UEFI)</value>
+  </data>
+  <data name="ParticaoMbr" xml:space="preserve">
+    <value>MBR (PCs antigos)</value>
+  </data>
+  <data name="CompativelSecureBoot" xml:space="preserve">
+    <value>Compatível com Secure Boot</value>
+  </data>
+  <data name="DigiteAntes" xml:space="preserve">
+    <value>Digite</value>
+  </data>
+  <data name="DigiteDepois" xml:space="preserve">
+    <value>para confirmar</value>
+  </data>
+  <data name="VentoyConferido" xml:space="preserve">
+    <value>O Ventoy que acompanha o app tem o SHA-256 conferido antes de rodar. O app relê os discos antes de apagar.</value>
+  </data>
+  <data name="AvisoTitulo" xml:space="preserve">
+    <value>Tudo em {0}: será apagado</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="AvisoTexto" xml:space="preserve">
+    <value>O Ventoy será instalado e o pendrive {0}: formatado em exFAT. Tudo o que está nele será perdido.</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="Avancar" xml:space="preserve">
+    <value>Avançar</value>
+  </data>
+  <data name="DigiteParaAvancar" xml:space="preserve">
+    <value>Digite {0} para avançar</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="ConteudoTitulo" xml:space="preserve">
+    <value>O que vai no pendrive</value>
+  </data>
+  <data name="WindowsOficialRotulo" xml:space="preserve">
+    <value>WINDOWS OFICIAL (MICROSOFT)</value>
+  </data>
+  <data name="WindowsEmBreve" xml:space="preserve">
+    <value>Em breve: baixar o Windows 10 e 11 direto da Microsoft. Por enquanto, use tools\baixar-windows.ps1.</value>
+  </data>
+  <data name="TerceirosRotulo" xml:space="preserve">
+    <value>FERRAMENTAS DE TERCEIROS</value>
+  </data>
+  <data name="TerceirosLicenca" xml:space="preserve">
+    <value>Só entram ferramentas com licença que permite uso na assistência.</value>
+  </data>
+  <data name="DownloadRotulo" xml:space="preserve">
+    <value>DOWNLOAD</value>
+  </data>
+  <data name="JaNoCache" xml:space="preserve">
+    <value>Já no cache local</value>
+  </data>
+  <data name="BaixarAgora" xml:space="preserve">
+    <value>Baixar agora</value>
+  </data>
+  <data name="ConteudoSubtitulo" xml:space="preserve">
+    <value>Versão {0} dos Releases. Cada ISO tem o SHA-256 conferido antes de ir para o pendrive.</value>
+    <comment>{0}: versão</comment>
+  </data>
+  <data name="EspacoNoPendrive" xml:space="preserve">
+    <value>Espaço no pendrive {0}</value>
+    <comment>{0}: unidade (F:)</comment>
+  </data>
+  <data name="MontarPendrive" xml:space="preserve">
+    <value>Montar pendrive</value>
+  </data>
+  <data name="AtualizarUnidade" xml:space="preserve">
+    <value>Atualizar {0}</value>
+    <comment>{0}: unidade (F:)</comment>
+  </data>
+  <data name="EspacoDe" xml:space="preserve">
+    <value>de {0}</value>
+    <comment>{0}: capacidade</comment>
+  </data>
+  <data name="Sobram" xml:space="preserve">
+    <value>Sobram {0} livres</value>
+    <comment>{0}: espaço</comment>
+  </data>
+  <data name="Faltam" xml:space="preserve">
+    <value>Faltam {0}: desmarque alguma ISO</value>
+    <comment>{0}: espaço</comment>
+  </data>
+  <data name="UmaIsoSelecionada" xml:space="preserve">
+    <value>1 ISO selecionada</value>
+  </data>
+  <data name="IsosSelecionadas" xml:space="preserve">
+    <value>{0} ISOs selecionadas</value>
+    <comment>{0}: quantidade (0 ou 2 ou mais)</comment>
+  </data>
+  <data name="Aguardando" xml:space="preserve">
+    <value>Aguardando</value>
+  </data>
+  <data name="NaFila" xml:space="preserve">
+    <value>Na fila</value>
+  </data>
+  <data name="EtapaIsos" xml:space="preserve">
+    <value>Baixar, conferir o SHA-256 e copiar as ISOs</value>
+  </data>
+  <data name="EtapaMenu" xml:space="preserve">
+    <value>Gravar menu BenchBoot (ventoy.json) e pasta Laudos</value>
+  </data>
+  <data name="EtapaVentoy" xml:space="preserve">
+    <value>Instalar o Ventoy no {0}:</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="MontandoTitulo" xml:space="preserve">
+    <value>Montando o pendrive {0}:</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="PorcentoConcluido" xml:space="preserve">
+    <value>{0}% concluído</value>
+    <comment>{0}: porcentagem</comment>
+  </data>
+  <data name="RegistroInicio" xml:space="preserve">
+    <value>Montagem ({0}) em {1}: ({2}), versão {3}</value>
+    <comment>{0}: modo; {1}: letra; {2}: modelo; {3}: versão</comment>
+  </data>
+  <data name="ModoDoZero" xml:space="preserve">
+    <value>do zero</value>
+  </data>
+  <data name="ModoAtualizar" xml:space="preserve">
+    <value>atualização</value>
+  </data>
+  <data name="PendrivePronto" xml:space="preserve">
+    <value>Pendrive pronto.</value>
+  </data>
+  <data name="MontagemCancelada" xml:space="preserve">
+    <value>Montagem cancelada. O pendrive pode ser atualizado depois, sem perder o que já foi copiado.</value>
+  </data>
+  <data name="Interrompido" xml:space="preserve">
+    <value>Interrompido</value>
+  </data>
+  <data name="BaixandoEConferindo" xml:space="preserve">
+    <value>Baixando e conferindo · {0}%</value>
+    <comment>{0}: porcentagem</comment>
+  </data>
+  <data name="HashOkCopiando" xml:space="preserve">
+    <value>Hash OK · copiando {0}%</value>
+    <comment>{0}: porcentagem</comment>
+  </data>
+  <data name="HashOkCopiada" xml:space="preserve">
+    <value>Hash OK · copiada</value>
+  </data>
+  <data name="JaEstavaNoPendrive" xml:space="preserve">
+    <value>Já estava no pendrive</value>
+  </data>
+  <data name="Falhou" xml:space="preserve">
+    <value>Falhou</value>
+  </data>
+  <data name="DeTotal" xml:space="preserve">
+    <value>{0} de {1}</value>
+    <comment>{0}: prontas; {1}: total</comment>
+  </data>
+  <data name="Concluido" xml:space="preserve">
+    <value>Concluído</value>
+  </data>
+  <data name="Cancelando" xml:space="preserve">
+    <value>Cancelando com segurança: a ISO em andamento é descartada e o registro do pendrive é atualizado.</value>
+  </data>
+  <data name="CancelarComSeguranca" xml:space="preserve">
+    <value>Cancelar com segurança</value>
+  </data>
+  <data name="VoltarAoInicio" xml:space="preserve">
+    <value>Voltar ao início</value>
+  </data>
+  <data name="AbrirRegistro" xml:space="preserve">
+    <value>Abrir registro completo</value>
+  </data>
+  <data name="PodeDeixarRodando" xml:space="preserve">
+    <value>Pode deixar rodando. Nenhum arquivo vai para o pendrive antes de ter o hash conferido.</value>
+  </data>
+  <data name="EtapasRotulo" xml:space="preserve">
+    <value>ETAPAS</value>
+  </data>
+  <data name="ArquivosRotulo" xml:space="preserve">
+    <value>ARQUIVOS</value>
+  </data>
+  <data name="ProntoTitulo" xml:space="preserve">
+    <value>Pendrive {0}: pronto</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="ProntoSubtitulo" xml:space="preserve">
+    <value>BenchBoot {0} · {1} ISOs · {2} · montado em {3}</value>
+    <comment>{0}: versão; {1}: quantidade; {2}: tamanho; {3}: duração</comment>
+  </data>
+  <data name="MenuPrimeiro" xml:space="preserve">
+    <value>{0}. {1} · abre sozinho em {2} s</value>
+    <comment>{0}: posição; {1}: ISO; {2}: segundos</comment>
+  </data>
+  <data name="MenuItem" xml:space="preserve">
+    <value>{0}. {1}</value>
+    <comment>{0}: posição; {1}: ISO</comment>
+  </data>
+  <data name="HashesConferidos" xml:space="preserve">
+    <value>Hashes SHA-256 conferidos</value>
+  </data>
+  <data name="VentoyInstaladoGpt" xml:space="preserve">
+    <value>instalado · GPT</value>
+  </data>
+  <data name="VentoyInstaladoMbr" xml:space="preserve">
+    <value>instalado · MBR</value>
+  </data>
+  <data name="VentoyMantido" xml:space="preserve">
+    <value>mantido</value>
+  </data>
+  <data name="Ativado" xml:space="preserve">
+    <value>Ativado</value>
+  </data>
+  <data name="Desativado" xml:space="preserve">
+    <value>Desativado</value>
+  </data>
+  <data name="ComoEstava" xml:space="preserve">
+    <value>como estava</value>
+  </data>
+  <data name="RegistroNoPendrive" xml:space="preserve">
+    <value>Registro no pendrive</value>
+  </data>
+  <data name="PodeTirar" xml:space="preserve">
+    <value>Pode tirar o pendrive.</value>
+  </data>
+  <data name="MenuDeBootRotulo" xml:space="preserve">
+    <value>MENU DE BOOT</value>
+  </data>
+  <data name="MontarOutro" xml:space="preserve">
+    <value>Montar outro pendrive</value>
+  </data>
+  <data name="EjetarComSeguranca" xml:space="preserve">
+    <value>Ejetar com segurança</value>
+  </data>
+  <data name="VerificacaoRotulo" xml:space="preserve">
+    <value>VERIFICAÇÃO</value>
+  </data>
+  <data name="ProximoPassoRotulo" xml:space="preserve">
+    <value>PRÓXIMO PASSO</value>
+  </data>
+  <data name="ProximoPasso" xml:space="preserve">
+    <value>Teste o boot numa máquina da bancada, em UEFI e em BIOS, seguindo o roteiro de testes.</value>
+  </data>
+  <data name="EjetarSemAcao" xml:space="preserve">
+    <value>O Windows não ofereceu a ação de ejetar. Use "Remover hardware com segurança".</value>
+  </data>
+  <data name="EjetarUnidadeSumiu" xml:space="preserve">
+    <value>A unidade {0}: não está mais conectada.</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="EjetarFalhou" xml:space="preserve">
+    <value>Não deu para ejetar {0}:. Use "Remover hardware com segurança". ({1})</value>
+    <comment>{0}: letra; {1}: mensagem do Windows</comment>
+  </data>
+</root>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Português (Brasil, Portugal e demais). -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="GitHubRespondeu" xml:space="preserve">
+    <value>O GitHub respondeu {0}. Tente de novo mais tarde.</value>
+    <comment>{0}: código HTTP</comment>
+  </data>
+  <data name="GitHubSemConexao" xml:space="preserve">
+    <value>Sem conexão com o GitHub. Confira a internet.</value>
+  </data>
+  <data name="GitHubDemorou" xml:space="preserve">
+    <value>O GitHub demorou demais para responder.</value>
+  </data>
+  <data name="LoginDesativado" xml:space="preserve">
+    <value>O login pelo navegador está desligado no GitHub App.</value>
+  </data>
+  <data name="LoginRenovacaoRecusada" xml:space="preserve">
+    <value>O GitHub não aceitou mais a sessão guardada. Entre de novo.</value>
+  </data>
+  <data name="LoginRecusado" xml:space="preserve">
+    <value>O GitHub recusou o pedido ({0}).</value>
+    <comment>{0}: código de erro do GitHub</comment>
+  </data>
+  <data name="LoginRespostaInvalida" xml:space="preserve">
+    <value>O GitHub mandou uma resposta inesperada. Tente de novo.</value>
+  </data>
+  <data name="ReleasesFormatoInesperado" xml:space="preserve">
+    <value>O GitHub respondeu num formato inesperado.</value>
+  </data>
+  <data name="ReleasesListaGrande" xml:space="preserve">
+    <value>{0} é grande demais para ser uma lista de hashes.</value>
+    <comment>{0}: arquivo</comment>
+  </data>
+  <data name="ReleasesEnderecoRecusado" xml:space="preserve">
+    <value>Endereço fora da API do GitHub recusado.</value>
+  </data>
+  <data name="ReleasesRespostaGrande" xml:space="preserve">
+    <value>A resposta do GitHub veio grande demais.</value>
+  </data>
+  <data name="ReleasesSemAcesso" xml:space="preserve">
+    <value>Repositório não encontrado ou sem acesso para esta conta.</value>
+  </data>
+  <data name="ReleasesLimite" xml:space="preserve">
+    <value>O GitHub limitou os acessos deste PC. Entre com o GitHub ou tente mais tarde.</value>
+  </data>
+  <data name="PendriveIlegivel" xml:space="preserve">
+    <value>Não foi possível ler o pendrive {0}: {1}</value>
+    <comment>{0}: letra; {1}: mensagem do Windows</comment>
+  </data>
+  <data name="PendriveFalhaAoCopiar" xml:space="preserve">
+    <value>Falha ao copiar {0} para {1}: {2}</value>
+    <comment>{0}: arquivo; {1}: letra; {2}: mensagem do Windows</comment>
+  </data>
+  <data name="PendriveFalhaAoGravar" xml:space="preserve">
+    <value>Falha ao gravar {0} em {1}: {2}</value>
+    <comment>{0}: arquivo; {1}: letra; {2}: mensagem do Windows</comment>
+  </data>
+  <data name="PendriveNomeRecusado" xml:space="preserve">
+    <value>O app não grava "{0}" no pendrive.</value>
+    <comment>{0}: nome do arquivo</comment>
+  </data>
+  <data name="DownloadSoHttps" xml:space="preserve">
+    <value>O download só é feito por HTTPS.</value>
+  </data>
+  <data name="DownloadFalhaDeRede" xml:space="preserve">
+    <value>Falha de rede ao baixar: {0}</value>
+    <comment>{0}: mensagem do Windows</comment>
+  </data>
+  <data name="DownloadFalhaNoDisco" xml:space="preserve">
+    <value>Falha ao gravar o download: {0}</value>
+    <comment>{0}: mensagem do Windows</comment>
+  </data>
+  <data name="DownloadNaoEncontrado" xml:space="preserve">
+    <value>O arquivo não está mais no Release.</value>
+  </data>
+  <data name="DownloadSemPermissao" xml:space="preserve">
+    <value>Sua conta do GitHub não tem acesso a este arquivo.</value>
+  </data>
+  <data name="DownloadServidor" xml:space="preserve">
+    <value>O servidor respondeu {0}. Tente de novo mais tarde.</value>
+    <comment>{0}: código HTTP</comment>
+  </data>
+  <data name="DiscosIlegiveis" xml:space="preserve">
+    <value>Não foi possível ler os discos: {0}</value>
+    <comment>{0}: mensagem do Windows</comment>
+  </data>
+  <data name="ProgramaNaoIniciou" xml:space="preserve">
+    <value>O Windows não iniciou {0}.</value>
+    <comment>{0}: programa</comment>
+  </data>
+  <data name="CaminhoForaDoCache" xml:space="preserve">
+    <value>Caminho fora do cache: {0}</value>
+    <comment>{0}: caminho</comment>
+  </data>
+  <data name="VentoyAusente" xml:space="preserve">
+    <value>O Ventoy2Disk.exe não está na pasta do app. Reinstale o app.</value>
+  </data>
+  <data name="VentoyCancelado" xml:space="preserve">
+    <value>A gravação precisa da permissão de administrador, e ela foi recusada. Tente de novo e clique em Sim.</value>
+  </data>
+  <data name="VentoyNaoAbriu" xml:space="preserve">
+    <value>O Windows não abriu o Ventoy: {0}</value>
+    <comment>{0}: mensagem do Windows</comment>
+  </data>
+  <data name="VentoyAdulterado" xml:space="preserve">
+    <value>O Ventoy2Disk.exe foi alterado e não será usado. Reinstale o app.</value>
+  </data>
+  <data name="VentoySemResultado" xml:space="preserve">
+    <value>O Ventoy fechou sem dizer se terminou. Veja o registro.</value>
+  </data>
+  <data name="VentoySemAdmin" xml:space="preserve">
+    <value>O Ventoy rodou sem permissão de administrador e não conseguiu abrir o pendrive. Se o Controle de Conta de Usuário (UAC) estiver desligado neste PC, feche o BB Maker e abra com "Executar como administrador".</value>
+  </data>
+  <data name="VentoyFalhou" xml:space="preserve">
+    <value>O Ventoy não conseguiu gravar o pendrive. {0}</value>
+    <comment>{0}: linha de erro do log do Ventoy</comment>
+  </data>
+</root>

@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inglês: idioma neutro, usado também quando o Windows está num idioma sem tradução. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="GitHubConectado" xml:space="preserve">
+    <value>GitHub: connected</value>
+  </data>
+  <data name="GitHubNaoConectado" xml:space="preserve">
+    <value>GitHub: not connected</value>
+  </data>
+  <data name="Entrar" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Sair" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="PassoPendrive" xml:space="preserve">
+    <value>USB drive</value>
+  </data>
+  <data name="PassoConteudo" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="PassoMontagem" xml:space="preserve">
+    <value>Build</value>
+  </data>
+  <data name="PassoPronto" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="LoginTitulo" xml:space="preserve">
+    <value>Sign in with GitHub</value>
+  </data>
+  <data name="LoginInstrucao" xml:space="preserve">
+    <value>Open the address below and type the code:</value>
+  </data>
+  <data name="LoginPedindoCodigo" xml:space="preserve">
+    <value>Asking GitHub for a code…</value>
+  </data>
+  <data name="LoginDigiteOCodigo" xml:space="preserve">
+    <value>Type the code in the browser and authorize BenchBoot. This window continues on its own.</value>
+  </data>
+  <data name="Cancelar" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Voltar" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="InicioTitulo" xml:space="preserve">
+    <value>Connected USB drives</value>
+  </data>
+  <data name="InicioSubtitulo" xml:space="preserve">
+    <value>Only USB drives are shown. Internal disks and the Windows disk are never listed.</value>
+  </data>
+  <data name="Carregando" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="NenhumPendrive" xml:space="preserve">
+    <value>No USB drive found. Plug it straight into the PC USB port and click Search again.</value>
+  </data>
+  <data name="PrepararNovo" xml:space="preserve">
+    <value>Prepare new USB drive</value>
+  </data>
+  <data name="ProcurarDeNovo" xml:space="preserve">
+    <value>Search again</value>
+  </data>
+  <data name="UltimosMontados" xml:space="preserve">
+    <value>LAST USB DRIVES BUILT ON THIS PC</value>
+  </data>
+  <data name="NaoAchou" xml:space="preserve">
+    <value>Can't find the USB drive? Plug it straight into the PC USB port and wait a few seconds.</value>
+  </data>
+  <data name="VersaoPublicadaRotulo" xml:space="preserve">
+    <value>PUBLISHED VERSION</value>
+  </data>
+  <data name="CacheLocalRotulo" xml:space="preserve">
+    <value>LOCAL CACHE</value>
+  </data>
+  <data name="CacheExplicacao" xml:space="preserve">
+    <value>The next USB drive is built without downloading again.</value>
+  </data>
+  <data name="AtualizarPendrive" xml:space="preserve">
+    <value>Update USB drive</value>
+  </data>
+  <data name="AtualizarParaVersao" xml:space="preserve">
+    <value>Update {0} to {1}</value>
+    <comment>{0}: unidade (E:); {1}: versão</comment>
+  </data>
+  <data name="Indisponivel" xml:space="preserve">
+    <value>unavailable</value>
+  </data>
+  <data name="FerramentasDeTerceiros" xml:space="preserve">
+    <value>Third-party tools</value>
+  </data>
+  <data name="QuantasIsos" xml:space="preserve">
+    <value>{0} ISOs</value>
+    <comment>{0}: quantidade (2 ou mais)</comment>
+  </data>
+  <data name="CacheJaBaixado" xml:space="preserve">
+    <value>{0} already downloaded in {1}</value>
+    <comment>{0}: tamanho; {1}: pasta</comment>
+  </data>
+  <data name="HistoricoLinha" xml:space="preserve">
+    <value>{0}   {1} · {2} ISOs</value>
+    <comment>{0}: data; {1}: modelo do pendrive; {2}: quantidade</comment>
+  </data>
+  <data name="HistoricoOk" xml:space="preserve">
+    <value>{0} · OK</value>
+    <comment>{0}: versão</comment>
+  </data>
+  <data name="HistoricoIncompleto" xml:space="preserve">
+    <value>incomplete</value>
+  </data>
+  <data name="SemLetra" xml:space="preserve">
+    <value>No letter</value>
+  </data>
+  <data name="ConteudoIlegivel" xml:space="preserve">
+    <value>Could not read the contents</value>
+  </data>
+  <data name="DetalheBenchBoot" xml:space="preserve">
+    <value>Ventoy · BenchBoot {0} · {1} free</value>
+    <comment>{0}: versão; {1}: espaço livre</comment>
+  </data>
+  <data name="DetalheVentoy" xml:space="preserve">
+    <value>Ventoy · {0} free</value>
+    <comment>{0}: espaço livre</comment>
+  </data>
+  <data name="DetalheSemVentoy" xml:space="preserve">
+    <value>No Ventoy · {0} free</value>
+    <comment>{0}: espaço livre</comment>
+  </data>
+  <data name="SeloAtualizacao" xml:space="preserve">
+    <value>Update available: {0}</value>
+    <comment>{0}: versão</comment>
+  </data>
+  <data name="SeloEmDia" xml:space="preserve">
+    <value>Up to date</value>
+  </data>
+  <data name="SeloRegistroDanificado" xml:space="preserve">
+    <value>Damaged record</value>
+  </data>
+  <data name="SeloNovo" xml:space="preserve">
+    <value>New USB drive</value>
+  </data>
+  <data name="EscolhaTitulo" xml:space="preserve">
+    <value>Choose the USB drive</value>
+  </data>
+  <data name="EscolhaSubtitulo" xml:space="preserve">
+    <value>Only USB drives show up here.</value>
+  </data>
+  <data name="Particao" xml:space="preserve">
+    <value>Partition</value>
+  </data>
+  <data name="ParticaoGpt" xml:space="preserve">
+    <value>GPT (recommended, UEFI)</value>
+  </data>
+  <data name="ParticaoMbr" xml:space="preserve">
+    <value>MBR (old PCs)</value>
+  </data>
+  <data name="CompativelSecureBoot" xml:space="preserve">
+    <value>Secure Boot compatible</value>
+  </data>
+  <data name="DigiteAntes" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="DigiteDepois" xml:space="preserve">
+    <value>to confirm</value>
+  </data>
+  <data name="VentoyConferido" xml:space="preserve">
+    <value>The Ventoy bundled with the app has its SHA-256 checked before running. The app reads the disks again before erasing.</value>
+  </data>
+  <data name="AvisoTitulo" xml:space="preserve">
+    <value>Everything on {0}: will be erased</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="AvisoTexto" xml:space="preserve">
+    <value>Ventoy will be installed and the USB drive {0}: formatted as exFAT. Everything on it will be lost.</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="Avancar" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="DigiteParaAvancar" xml:space="preserve">
+    <value>Type {0} to continue</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="ConteudoTitulo" xml:space="preserve">
+    <value>What goes on the USB drive</value>
+  </data>
+  <data name="WindowsOficialRotulo" xml:space="preserve">
+    <value>OFFICIAL WINDOWS (MICROSOFT)</value>
+  </data>
+  <data name="WindowsEmBreve" xml:space="preserve">
+    <value>Coming soon: download Windows 10 and 11 straight from Microsoft. For now, use tools\baixar-windows.ps1.</value>
+  </data>
+  <data name="TerceirosRotulo" xml:space="preserve">
+    <value>THIRD-PARTY TOOLS</value>
+  </data>
+  <data name="TerceirosLicenca" xml:space="preserve">
+    <value>Only tools whose license allows use in repair shops are included.</value>
+  </data>
+  <data name="DownloadRotulo" xml:space="preserve">
+    <value>DOWNLOAD</value>
+  </data>
+  <data name="JaNoCache" xml:space="preserve">
+    <value>Already in the local cache</value>
+  </data>
+  <data name="BaixarAgora" xml:space="preserve">
+    <value>Download now</value>
+  </data>
+  <data name="ConteudoSubtitulo" xml:space="preserve">
+    <value>Version {0} from the Releases. Every ISO has its SHA-256 checked before going to the USB drive.</value>
+    <comment>{0}: versão</comment>
+  </data>
+  <data name="EspacoNoPendrive" xml:space="preserve">
+    <value>Space on USB drive {0}</value>
+    <comment>{0}: unidade (F:)</comment>
+  </data>
+  <data name="MontarPendrive" xml:space="preserve">
+    <value>Build USB drive</value>
+  </data>
+  <data name="AtualizarUnidade" xml:space="preserve">
+    <value>Update {0}</value>
+    <comment>{0}: unidade (F:)</comment>
+  </data>
+  <data name="EspacoDe" xml:space="preserve">
+    <value>of {0}</value>
+    <comment>{0}: capacidade</comment>
+  </data>
+  <data name="Sobram" xml:space="preserve">
+    <value>Leaves {0} free</value>
+    <comment>{0}: espaço</comment>
+  </data>
+  <data name="Faltam" xml:space="preserve">
+    <value>{0} missing: uncheck some ISO</value>
+    <comment>{0}: espaço</comment>
+  </data>
+  <data name="UmaIsoSelecionada" xml:space="preserve">
+    <value>1 ISO selected</value>
+  </data>
+  <data name="IsosSelecionadas" xml:space="preserve">
+    <value>{0} ISOs selected</value>
+    <comment>{0}: quantidade (0 ou 2 ou mais)</comment>
+  </data>
+  <data name="Aguardando" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="NaFila" xml:space="preserve">
+    <value>Queued</value>
+  </data>
+  <data name="EtapaIsos" xml:space="preserve">
+    <value>Download, check the SHA-256 and copy the ISOs</value>
+  </data>
+  <data name="EtapaMenu" xml:space="preserve">
+    <value>Write the BenchBoot menu (ventoy.json) and the Laudos folder</value>
+  </data>
+  <data name="EtapaVentoy" xml:space="preserve">
+    <value>Install Ventoy on {0}:</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="MontandoTitulo" xml:space="preserve">
+    <value>Building USB drive {0}:</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="PorcentoConcluido" xml:space="preserve">
+    <value>{0}% done</value>
+    <comment>{0}: porcentagem</comment>
+  </data>
+  <data name="RegistroInicio" xml:space="preserve">
+    <value>Build ({0}) on {1}: ({2}), version {3}</value>
+    <comment>{0}: modo; {1}: letra; {2}: modelo; {3}: versão</comment>
+  </data>
+  <data name="ModoDoZero" xml:space="preserve">
+    <value>from scratch</value>
+  </data>
+  <data name="ModoAtualizar" xml:space="preserve">
+    <value>update</value>
+  </data>
+  <data name="PendrivePronto" xml:space="preserve">
+    <value>USB drive ready.</value>
+  </data>
+  <data name="MontagemCancelada" xml:space="preserve">
+    <value>Build canceled. The USB drive can be updated later without losing what was already copied.</value>
+  </data>
+  <data name="Interrompido" xml:space="preserve">
+    <value>Interrupted</value>
+  </data>
+  <data name="BaixandoEConferindo" xml:space="preserve">
+    <value>Downloading and checking · {0}%</value>
+    <comment>{0}: porcentagem</comment>
+  </data>
+  <data name="HashOkCopiando" xml:space="preserve">
+    <value>Hash OK · copying {0}%</value>
+    <comment>{0}: porcentagem</comment>
+  </data>
+  <data name="HashOkCopiada" xml:space="preserve">
+    <value>Hash OK · copied</value>
+  </data>
+  <data name="JaEstavaNoPendrive" xml:space="preserve">
+    <value>Already on the USB drive</value>
+  </data>
+  <data name="Falhou" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="DeTotal" xml:space="preserve">
+    <value>{0} of {1}</value>
+    <comment>{0}: prontas; {1}: total</comment>
+  </data>
+  <data name="Concluido" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Cancelando" xml:space="preserve">
+    <value>Canceling safely: the ISO in progress is discarded and the USB drive record is updated.</value>
+  </data>
+  <data name="CancelarComSeguranca" xml:space="preserve">
+    <value>Cancel safely</value>
+  </data>
+  <data name="VoltarAoInicio" xml:space="preserve">
+    <value>Back to start</value>
+  </data>
+  <data name="AbrirRegistro" xml:space="preserve">
+    <value>Open full log</value>
+  </data>
+  <data name="PodeDeixarRodando" xml:space="preserve">
+    <value>You can leave it running. No file goes to the USB drive before its hash is checked.</value>
+  </data>
+  <data name="EtapasRotulo" xml:space="preserve">
+    <value>STEPS</value>
+  </data>
+  <data name="ArquivosRotulo" xml:space="preserve">
+    <value>FILES</value>
+  </data>
+  <data name="ProntoTitulo" xml:space="preserve">
+    <value>USB drive {0}: ready</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="ProntoSubtitulo" xml:space="preserve">
+    <value>BenchBoot {0} · {1} ISOs · {2} · built in {3}</value>
+    <comment>{0}: versão; {1}: quantidade; {2}: tamanho; {3}: duração</comment>
+  </data>
+  <data name="MenuPrimeiro" xml:space="preserve">
+    <value>{0}. {1} · starts on its own in {2} s</value>
+    <comment>{0}: posição; {1}: ISO; {2}: segundos</comment>
+  </data>
+  <data name="MenuItem" xml:space="preserve">
+    <value>{0}. {1}</value>
+    <comment>{0}: posição; {1}: ISO</comment>
+  </data>
+  <data name="HashesConferidos" xml:space="preserve">
+    <value>SHA-256 hashes checked</value>
+  </data>
+  <data name="VentoyInstaladoGpt" xml:space="preserve">
+    <value>installed · GPT</value>
+  </data>
+  <data name="VentoyInstaladoMbr" xml:space="preserve">
+    <value>installed · MBR</value>
+  </data>
+  <data name="VentoyMantido" xml:space="preserve">
+    <value>kept</value>
+  </data>
+  <data name="Ativado" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Desativado" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="ComoEstava" xml:space="preserve">
+    <value>as it was</value>
+  </data>
+  <data name="RegistroNoPendrive" xml:space="preserve">
+    <value>Record on the USB drive</value>
+  </data>
+  <data name="PodeTirar" xml:space="preserve">
+    <value>You can remove the USB drive.</value>
+  </data>
+  <data name="MenuDeBootRotulo" xml:space="preserve">
+    <value>BOOT MENU</value>
+  </data>
+  <data name="MontarOutro" xml:space="preserve">
+    <value>Build another USB drive</value>
+  </data>
+  <data name="EjetarComSeguranca" xml:space="preserve">
+    <value>Eject safely</value>
+  </data>
+  <data name="VerificacaoRotulo" xml:space="preserve">
+    <value>CHECKS</value>
+  </data>
+  <data name="ProximoPassoRotulo" xml:space="preserve">
+    <value>NEXT STEP</value>
+  </data>
+  <data name="ProximoPasso" xml:space="preserve">
+    <value>Test the boot on a bench machine, in UEFI and in BIOS, following the test checklist.</value>
+  </data>
+  <data name="EjetarSemAcao" xml:space="preserve">
+    <value>Windows did not offer the eject action. Use "Safely Remove Hardware".</value>
+  </data>
+  <data name="EjetarUnidadeSumiu" xml:space="preserve">
+    <value>Drive {0}: is no longer connected.</value>
+    <comment>{0}: letra</comment>
+  </data>
+  <data name="EjetarFalhou" xml:space="preserve">
+    <value>Could not eject {0}:. Use "Safely Remove Hardware". ({1})</value>
+    <comment>{0}: letra; {1}: mensagem do Windows</comment>
+  </data>
+</root>

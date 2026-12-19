@@ -18,7 +18,7 @@ public sealed class BaixadorHttp(HttpClient cliente) : IBaixadorDeArquivos
     {
         if (origem.Scheme != Uri.UriSchemeHttps)
         {
-            return Resultado.Falhou("download.sem-https", "O download só é feito por HTTPS.");
+            return Resultado.Falhou("download.sem-https", Textos.DownloadSoHttps);
         }
 
         try
@@ -27,11 +27,11 @@ public sealed class BaixadorHttp(HttpClient cliente) : IBaixadorDeArquivos
         }
         catch (HttpRequestException erro)
         {
-            return Resultado.Falhou("download.rede", $"Falha de rede ao baixar: {erro.Message}");
+            return Resultado.Falhou("download.rede", Textos.DownloadFalhaDeRede(erro.Message));
         }
         catch (IOException erro)
         {
-            return Resultado.Falhou("download.disco", $"Falha ao gravar o download: {erro.Message}");
+            return Resultado.Falhou("download.disco", Textos.DownloadFalhaNoDisco(erro.Message));
         }
     }
 
@@ -88,9 +88,9 @@ public sealed class BaixadorHttp(HttpClient cliente) : IBaixadorDeArquivos
     private static Resultado? ErroDaResposta(HttpStatusCode status) => status switch
     {
         HttpStatusCode.OK or HttpStatusCode.PartialContent => null,
-        HttpStatusCode.NotFound => Resultado.Falhou("download.nao-encontrado", "O arquivo não está mais no Release."),
+        HttpStatusCode.NotFound => Resultado.Falhou("download.nao-encontrado", Textos.DownloadNaoEncontrado),
         HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>
-            Resultado.Falhou("download.sem-permissao", "Sua conta do GitHub não tem acesso a este arquivo."),
-        _ => Resultado.Falhou("download.servidor", $"O servidor respondeu {(int)status}. Tente de novo mais tarde."),
+            Resultado.Falhou("download.sem-permissao", Textos.DownloadSemPermissao),
+        _ => Resultado.Falhou("download.servidor", Textos.DownloadServidor((int)status)),
     };
 }

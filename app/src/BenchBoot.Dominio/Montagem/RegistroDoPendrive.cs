@@ -79,5 +79,5 @@ public sealed record RegistroDoPendrive(string Versao, DateTimeOffset MontadoEm,
 
     private static Resultado<RegistroDoPendrive> Invalido() =>
         Resultado.Falhou<RegistroDoPendrive>(
-            "registro.invalido", "O benchboot.json do pendrive está danificado. Monte o pendrive do zero.");
+            "registro.invalido", Textos.RegistroInvalido);
 }

@@ -51,7 +51,7 @@ public sealed class ArquivosDoPendrive(Func<char, string> raizDaUnidade, Func<st
         }
         catch (Exception erro) when (erro is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            return Resultado.Falhou<EstadoDoPendrive>("pendrive.leitura", $"Não foi possível ler o pendrive {letra}: {erro.Message}");
+            return Resultado.Falhou<EstadoDoPendrive>("pendrive.leitura", Textos.PendriveIlegivel(letra, erro.Message));
         }
     }
 
@@ -74,7 +74,7 @@ public sealed class ArquivosDoPendrive(Func<char, string> raizDaUnidade, Func<st
         catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
         {
             ApagarSemErro(parcial);
-            return Resultado.Falhou("pendrive.gravacao", $"Falha ao copiar {arquivo} para {letra}: {erro.Message}");
+            return Resultado.Falhou("pendrive.gravacao", Textos.PendriveFalhaAoCopiar(arquivo, letra, erro.Message));
         }
         catch (OperationCanceledException)
         {
@@ -154,7 +154,7 @@ public sealed class ArquivosDoPendrive(Func<char, string> raizDaUnidade, Func<st
         }
         catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
         {
-            return Resultado.Falhou("pendrive.gravacao", $"Falha ao gravar {nome} em {letra}: {erro.Message}");
+            return Resultado.Falhou("pendrive.gravacao", Textos.PendriveFalhaAoGravar(nome, letra, erro.Message));
         }
     }
 
@@ -171,5 +171,5 @@ public sealed class ArquivosDoPendrive(Func<char, string> raizDaUnidade, Func<st
     }
 
     private static Resultado NomeRecusado(string nome) =>
-        Resultado.Falhou("pendrive.nome-recusado", $"O app não grava \"{nome}\" no pendrive.");
+        Resultado.Falhou("pendrive.nome-recusado", Textos.PendriveNomeRecusado(nome));
 }

@@ -46,12 +46,11 @@ public sealed partial class PendriveViewModel : ObservableObject
 
     private string LetraEscolhida => Selecionado?.Disco.Letra?.ToString() ?? "?";
 
-    public string TituloDoAviso => $"Tudo em {LetraEscolhida}: será apagado";
+    public string TituloDoAviso => Textos.AvisoTitulo(LetraEscolhida);
 
-    public string TextoDoAviso =>
-        $"O Ventoy será instalado e o pendrive {LetraEscolhida}: formatado em exFAT. Tudo o que está nele será perdido.";
+    public string TextoDoAviso => Textos.AvisoTexto(LetraEscolhida);
 
-    public string TextoDoBotao => PodeAvancar ? "Avançar" : $"Digite {LetraEscolhida} para avançar";
+    public string TextoDoBotao => PodeAvancar ? Textos.Avancar : Textos.DigiteParaAvancar(LetraEscolhida);
 
     public bool PodeAvancar => Selecionado?.Disco is { } disco && RegrasDoDisco.ConfirmacaoConfere(disco, Confirmacao);
 

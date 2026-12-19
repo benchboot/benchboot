@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Português (Brasil, Portugal e demais). -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LoginNegado" xml:space="preserve">
+    <value>A autorização foi recusada no navegador.</value>
+  </data>
+  <data name="LoginExpirou" xml:space="preserve">
+    <value>O código venceu antes da autorização. Comece de novo.</value>
+  </data>
+  <data name="LoginNecessario" xml:space="preserve">
+    <value>Entre com sua conta do GitHub para baixar as ISOs.</value>
+  </data>
+  <data name="CatalogoSemReleases" xml:space="preserve">
+    <value>Ainda não há versão publicada nos Releases do BenchBoot.</value>
+  </data>
+  <data name="AvisoBbLiveSemAcesso" xml:space="preserve">
+    <value>BB Live (WinPE) fica de fora: entre com uma conta do GitHub que tenha acesso a ele.</value>
+  </data>
+  <data name="AvisoBbLiveFalhou" xml:space="preserve">
+    <value>BB Live (WinPE) fica de fora: {0}</value>
+    <comment>{0}: mensagem do erro</comment>
+  </data>
+  <data name="AvisoBbLiveNaoPublicado" xml:space="preserve">
+    <value>BB Live (WinPE) ainda não foi publicado na versão {0}.</value>
+    <comment>{0}: versão</comment>
+  </data>
+  <data name="AvisoIsoSemHash" xml:space="preserve">
+    <value>{0} ({1}) fica de fora: não tem SHA-256 publicado.</value>
+    <comment>{0}: arquivo; {1}: tag do Release</comment>
+  </data>
+  <data name="AvisoIsoInvalida" xml:space="preserve">
+    <value>{0} ({1}) fica de fora: {2}</value>
+    <comment>{0}: arquivo; {1}: tag; {2}: mensagem do erro</comment>
+  </data>
+  <data name="AvisoListaIlegivel" xml:space="preserve">
+    <value>Não foi possível ler {0} ({1}): {2}</value>
+    <comment>{0}: lista de hashes; {1}: tag; {2}: mensagem do erro</comment>
+  </data>
+  <data name="SemVersao" xml:space="preserve">
+    <value>sem versão</value>
+  </data>
+  <data name="IsoBbLiveDescricao" xml:space="preserve">
+    <value>BenchBoot · diagnóstico no Windows</value>
+  </data>
+  <data name="IsoBbDiagNome" xml:space="preserve">
+    <value>BB Diag (Linux): GPU, bateria e fonte</value>
+  </data>
+  <data name="IsoBbDiagDescricao" xml:space="preserve">
+    <value>BenchBoot · diagnóstico no Linux</value>
+  </data>
+  <data name="IsoRescuezillaDescricao" xml:space="preserve">
+    <value>GPL-3.0 · backup e clone</value>
+  </data>
+  <data name="IsoMemtestDescricao" xml:space="preserve">
+    <value>GPL-2.0 · teste de memória</value>
+  </data>
+  <data name="IsoClonezillaDescricao" xml:space="preserve">
+    <value>GPL-2.0 · clonagem de disco</value>
+  </data>
+  <data name="IsoGpartedDescricao" xml:space="preserve">
+    <value>GPL-2.0 · partições</value>
+  </data>
+  <data name="ConfirmacaoErrada" xml:space="preserve">
+    <value>A letra digitada não é a do pendrive escolhido. Nada foi apagado.</value>
+  </data>
+  <data name="PendriveDesconectado" xml:space="preserve">
+    <value>O pendrive não está mais conectado.</value>
+  </data>
+  <data name="DiscosMudaram" xml:space="preserve">
+    <value>Os discos mudaram desde a escolha. Escolha o pendrive de novo.</value>
+  </data>
+  <data name="DownloadSemHttps" xml:space="preserve">
+    <value>A origem de {0} não usa HTTPS.</value>
+    <comment>{0}: nome da ISO</comment>
+  </data>
+  <data name="DownloadHashDivergente" xml:space="preserve">
+    <value>{0} chegou diferente do publicado e foi descartada. Tente de novo.</value>
+    <comment>{0}: nome da ISO</comment>
+  </data>
+  <data name="VentoyInstalado" xml:space="preserve">
+    <value>Ventoy instalado em \\.\PhysicalDrive{0} ({1})</value>
+    <comment>{0}: número do disco; {1}: GPT ou MBR</comment>
+  </data>
+  <data name="VentoyInstaladoComSecureBoot" xml:space="preserve">
+    <value>Ventoy instalado em \\.\PhysicalDrive{0} ({1}, Secure Boot)</value>
+    <comment>{0}: número do disco; {1}: GPT ou MBR</comment>
+  </data>
+  <data name="UnidadeSumiu" xml:space="preserve">
+    <value>O Ventoy foi instalado, mas o Windows não montou o pendrive. Reconecte e use Atualizar.</value>
+  </data>
+  <data name="SemLetra" xml:space="preserve">
+    <value>O pendrive está sem letra de unidade no Windows.</value>
+  </data>
+  <data name="SemVentoy" xml:space="preserve">
+    <value>Este pendrive ainda não tem o Ventoy. Use Preparar pendrive novo.</value>
+  </data>
+  <data name="RegistroInvalido" xml:space="preserve">
+    <value>O benchboot.json do pendrive está danificado. Monte o pendrive do zero.</value>
+  </data>
+  <data name="IsoRemovida" xml:space="preserve">
+    <value>{0}: removida (saiu da seleção ou mudou de versão)</value>
+    <comment>{0}: arquivo</comment>
+  </data>
+  <data name="HashConfere" xml:space="preserve">
+    <value>{0}: SHA-256 confere com o publicado no Release</value>
+    <comment>{0}: arquivo</comment>
+  </data>
+  <data name="IsoCopiada" xml:space="preserve">
+    <value>{0}: copiada para {1}:</value>
+    <comment>{0}: arquivo; {1}: letra da unidade</comment>
+  </data>
+  <data name="MenuGravado" xml:space="preserve">
+    <value>Menu BenchBoot gravado em {0}:\ventoy\ventoy.json</value>
+    <comment>{0}: letra da unidade</comment>
+  </data>
+  <data name="SemEspaco" xml:space="preserve">
+    <value>Faltam {0} MB no pendrive. Desmarque alguma ISO ou use um pendrive maior.</value>
+    <comment>{0}: megabytes</comment>
+  </data>
+</root>

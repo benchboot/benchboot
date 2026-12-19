@@ -14,6 +14,11 @@
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="Shouldly" />
   </ItemGroup>
+  <!-- Os testes descrevem o app em português (pt-BR); os de idioma trocam com Comum/Idioma.cs. -->
+  <ItemGroup>
+    <Content Include="$(MSBuildThisFileDirectory)xunit.runner.json" Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="$(MSBuildThisFileDirectory)Comum/Idioma.cs" Link="Comum/Idioma.cs" />
+  </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="Shouldly" />

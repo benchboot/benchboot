@@ -3,16 +3,16 @@ namespace BenchBoot.Aplicacao.Catalogo;
 /// <summary>Nome e descrição que o técnico vê na tela e no menu de boot, a partir do nome do arquivo.</summary>
 public static class NomesDasIsos
 {
-    // Do prefixo mais específico para o mais geral.
-    private static readonly (string Prefixo, string Nome, string Descricao)[] Conhecidas =
+    // Do prefixo mais específico para o mais geral. Textos lidos a cada chamada: seguem o idioma do Windows.
+    private static (string Prefixo, string Nome, string Descricao)[] Conhecidas =>
     [
-        ("BB-Live", "BB Live: Windows Live (WinPE)", "BenchBoot · diagnóstico no Windows"),
-        ("BB-Diag", "BB Diag (Linux): GPU, bateria e fonte", "BenchBoot · diagnóstico no Linux"),
-        ("rescuezilla", "Rescuezilla", "GPL-3.0 · backup e clone"),
-        ("mt86plus", "Memtest86+", "GPL-2.0 · teste de memória"),
-        ("memtest", "Memtest86+", "GPL-2.0 · teste de memória"),
-        ("clonezilla", "Clonezilla Live", "GPL-2.0 · clonagem de disco"),
-        ("gparted", "GParted Live", "GPL-2.0 · partições"),
+        ("BB-Live", "BB Live: Windows Live (WinPE)", Textos.IsoBbLiveDescricao),
+        ("BB-Diag", Textos.IsoBbDiagNome, Textos.IsoBbDiagDescricao),
+        ("rescuezilla", "Rescuezilla", Textos.IsoRescuezillaDescricao),
+        ("mt86plus", "Memtest86+", Textos.IsoMemtestDescricao),
+        ("memtest", "Memtest86+", Textos.IsoMemtestDescricao),
+        ("clonezilla", "Clonezilla Live", Textos.IsoClonezillaDescricao),
+        ("gparted", "GParted Live", Textos.IsoGpartedDescricao),
     ];
 
     public static string Nome(string arquivo) => Buscar(arquivo)?.Nome ?? SemExtensao(arquivo);

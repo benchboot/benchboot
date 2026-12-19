@@ -30,7 +30,7 @@ internal static class Camadas
     private static string NomeDoProjeto(string? include) =>
         Path.GetFileNameWithoutExtension((include ?? string.Empty).Replace('\\', '/'));
 
-    private static string PastaSrc()
+    public static string PastaSrc()
     {
         var pasta = new DirectoryInfo(AppContext.BaseDirectory);
         while (pasta is not null && !File.Exists(Path.Join(pasta.FullName, "BenchBoot.slnx")))

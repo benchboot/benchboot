@@ -28,7 +28,7 @@ public sealed class ExecutorDeProcessos(bool comoAdministrador = false) : IExecu
         }
 
         using var processo = Process.Start(inicio)
-            ?? throw new InvalidOperationException($"O Windows não iniciou {Path.GetFileName(programa)}.");
+            ?? throw new InvalidOperationException(Textos.ProgramaNaoIniciou(Path.GetFileName(programa)));
         await processo.WaitForExitAsync();
         return processo.ExitCode;
     }

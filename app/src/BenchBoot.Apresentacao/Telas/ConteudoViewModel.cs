@@ -68,12 +68,11 @@ public sealed partial class ConteudoViewModel : ObservableObject
 
     public ObservableCollection<string> Avisos { get; }
 
-    public string Subtitulo =>
-        $"Versão {_catalogo.NomeDaVersao} dos Releases. Cada ISO tem o SHA-256 conferido antes de ir para o pendrive.";
+    public string Subtitulo => Textos.ConteudoSubtitulo(_catalogo.NomeDaVersao);
 
-    public string TituloDoEspaco => $"Espaço no pendrive {_pendrive.Letra}";
+    public string TituloDoEspaco => Textos.EspacoNoPendrive(_pendrive.Letra);
 
-    public string TextoDoBotao => _modo == ModoDeMontagem.DoZero ? "Montar pendrive" : $"Atualizar {_pendrive.Letra}";
+    public string TextoDoBotao => _modo == ModoDeMontagem.DoZero ? Textos.MontarPendrive : Textos.AtualizarUnidade(_pendrive.Letra);
 
     [ObservableProperty]
     public partial string EspacoUsado { get; private set; } = string.Empty;
@@ -109,17 +108,17 @@ public sealed partial class ConteudoViewModel : ObservableObject
         var marcadas = BenchBoot.Concat(Terceiros).Where(i => i.Marcada).ToList();
         var plano = Plano([.. marcadas.Select(i => i.Iso)]);
         EspacoUsado = Formatar.Tamanho(plano.EspacoNecessario);
-        EspacoTotal = $"de {Formatar.Tamanho(plano.EspacoDisponivel)}";
+        EspacoTotal = Textos.EspacoDe(Formatar.Tamanho(plano.EspacoDisponivel));
         FracaoUsada = plano.EspacoDisponivel.Bytes == 0 ? 1 : Math.Min(1, (double)plano.EspacoNecessario.Bytes / plano.EspacoDisponivel.Bytes);
         Cabe = plano.Cabe;
         TextoDaSobra = plano.Cabe
-            ? $"Sobram {Formatar.Tamanho(plano.EspacoDisponivel.SubtrairAteZero(plano.EspacoNecessario))} livres"
-            : $"Faltam {Formatar.Tamanho(plano.Falta)}: desmarque alguma ISO";
+            ? Textos.Sobram(Formatar.Tamanho(plano.EspacoDisponivel.SubtrairAteZero(plano.EspacoNecessario)))
+            : Textos.Faltam(Formatar.Tamanho(plano.Falta));
         var copiar = plano.Copiar.ToHashSet();
         var aCopiar = marcadas.Where(i => copiar.Contains(i.Iso)).ToList();
         JaNoCache = Formatar.Tamanho(Tamanho.Somar(aCopiar.Where(i => i.NoCache).Select(i => i.Iso.Tamanho)));
         BaixarAgora = Formatar.Tamanho(Tamanho.Somar(aCopiar.Where(i => !i.NoCache).Select(i => i.Iso.Tamanho)));
-        Selecionadas = marcadas.Count == 1 ? "1 ISO selecionada" : $"{marcadas.Count} ISOs selecionadas";
+        Selecionadas = marcadas.Count == 1 ? Textos.UmaIsoSelecionada : Textos.IsosSelecionadas(marcadas.Count);
         MontarCommand.NotifyCanExecuteChanged();
     }
 

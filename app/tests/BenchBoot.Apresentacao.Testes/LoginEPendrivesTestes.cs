@@ -171,7 +171,7 @@ public class LoginEPendrivesTestes
     {
         var quando = new DateTimeOffset(2026, 12, 15, 17, 42, 5, TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 12, 15)));
 
-        Formatar.Data(quando).ShouldBe("15/12 · 17:42");
+        Formatar.Data(quando).ShouldBe("15/12/2026 · 17:42");
         Formatar.Hora(quando).ShouldBe("17:42:05");
     }
 }
