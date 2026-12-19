@@ -13,7 +13,9 @@ internal static class Textos
 {
     private static readonly ResourceManager Recursos = new("BenchBoot.Aplicacao.Textos", typeof(Textos).Assembly);
 
-    private static string Obter(string chave) => Recursos.GetString(chave, CultureInfo.CurrentUICulture) ?? chave;
+    // Sem fallback para a própria chave: o teste TextosTestes garante que toda chave existe.
+    private static string Obter(string chave) => Recursos.GetString(chave, CultureInfo.CurrentUICulture)
+        ?? throw new MissingManifestResourceException($"Texto '{chave}' não está em {Recursos.BaseName}.");
 
     /// <summary>Authorization was denied in the browser.</summary>
     public static string LoginNegado => Obter("LoginNegado");

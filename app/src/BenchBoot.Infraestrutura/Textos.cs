@@ -13,7 +13,9 @@ internal static class Textos
 {
     private static readonly ResourceManager Recursos = new("BenchBoot.Infraestrutura.Textos", typeof(Textos).Assembly);
 
-    private static string Obter(string chave) => Recursos.GetString(chave, CultureInfo.CurrentUICulture) ?? chave;
+    // Sem fallback para a própria chave: o teste TextosTestes garante que toda chave existe.
+    private static string Obter(string chave) => Recursos.GetString(chave, CultureInfo.CurrentUICulture)
+        ?? throw new MissingManifestResourceException($"Texto '{chave}' não está em {Recursos.BaseName}.");
 
     /// <summary>GitHub answered {0}. Try again later.</summary>
     public static string GitHubRespondeu(object? arg0) =>
