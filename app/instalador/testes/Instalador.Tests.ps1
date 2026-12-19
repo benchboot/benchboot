@@ -208,4 +208,13 @@ Describe 'Atualização por cima (modo <_>)' -ForEach @($modo) -Skip:(-not $temA
         }
         finally { Remove-Item $iso -ErrorAction SilentlyContinue }
     }
+
+    It 'lembra a escolha do atalho na área de trabalho na próxima atualização' {
+        Install-BBMaker $Setup @('/ATALHO=1')
+        (Get-ItemProperty $ChaveArp).'Inno Setup CodeFile: AtalhoNaMesa' | Should -Be '1'
+        Remove-Item $AtalhoMesa
+        Install-BBMaker $Setup
+        (Get-ItemProperty $ChaveArp).'Inno Setup CodeFile: AtalhoNaMesa' | Should -Be '1'
+        $AtalhoMesa | Should -Exist
+    }
 }
