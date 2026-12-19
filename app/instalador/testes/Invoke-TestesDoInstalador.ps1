@@ -21,9 +21,14 @@ $ErrorActionPreference = 'Stop'
 # Start-Process -Credential repassa as variáveis de ambiente de quem chamou (o runneradmin).
 # Refaz as pastas do perfil a partir da conta que está rodando de fato, senão TEMP e
 # LOCALAPPDATA apontam para o perfil do administrador, onde esta conta não pode gravar.
-$env:USERPROFILE = [Environment]::GetFolderPath('UserProfile')
-$env:LOCALAPPDATA = [Environment]::GetFolderPath('LocalApplicationData')
-$env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
+# O perfil vem do registro (ProfileList), pelo SID da conta: as pastas conhecidas do Windows
+# são expandidas a partir de %USERPROFILE%, que também chegou errado.
+$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$env:USERPROFILE = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid").ProfileImagePath
+$env:HOMEDRIVE = Split-Path $env:USERPROFILE -Qualifier
+$env:HOMEPATH = Split-Path $env:USERPROFILE -NoQualifier
+$env:LOCALAPPDATA = Join-Path $env:USERPROFILE 'AppData\Local'
+$env:APPDATA = Join-Path $env:USERPROFILE 'AppData\Roaming'
 $env:TEMP = Join-Path $env:LOCALAPPDATA 'Temp'
 $env:TMP = $env:TEMP
 New-Item -ItemType Directory -Force $env:TEMP | Out-Null
