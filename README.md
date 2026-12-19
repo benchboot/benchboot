@@ -46,6 +46,16 @@ Junto com eles, o pendrive leva:
 - **[Ventoy](ventoy/)** como motor de boot, sem modificações: um menu único para todas as
   imagens, com Secure Boot.
 
+## O que é aberto e o que é à parte
+
+**Aberto e gratuito, inclusive para uso comercial:** BB Maker, BB Live, BB Diag e tudo o que
+vai no pendrive, sob a [licença MIT](LICENSE). Não pede conta, não envia dados e os testes
+rodam sem internet. Os laudos ficam na pasta `Laudos` do próprio pendrive.
+
+**BenchBoot Cloud *(em preparação)*:** um serviço online e pago da Fabrintek, separado deste
+repositório e fora da licença MIT. Ele vai reunir os laudos com a marca da loja, o histórico
+de cada equipamento e o envio do laudo ao cliente. O núcleo aberto não depende dele.
+
 ## BB Maker: prévia do design
 
 O técnico escolhe o pendrive, marca o que vai nele e o BB Maker faz o resto: instala o
