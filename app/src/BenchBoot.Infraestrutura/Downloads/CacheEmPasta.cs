@@ -36,6 +36,6 @@ public sealed class CacheEmPasta : ICacheDeIsos
         var pasta = Path.GetDirectoryName(completo);
         return string.Equals(pasta, _raiz, StringComparison.OrdinalIgnoreCase)
             ? completo
-            : throw new InvalidOperationException($"Caminho fora do cache: {caminho}");
+            : throw new InvalidOperationException(Textos.CaminhoForaDoCache(caminho));
     }
 }

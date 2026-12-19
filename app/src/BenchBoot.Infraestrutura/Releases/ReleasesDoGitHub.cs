@@ -38,7 +38,7 @@ public sealed class ReleasesDoGitHub(HttpClient cliente) : IFonteDeReleases
         }
         catch (Exception erro) when (erro is JsonException or InvalidOperationException or KeyNotFoundException or UriFormatException)
         {
-            return Resultado.Falhou<IReadOnlyList<ReleasePublicado>>("releases.invalido", "O GitHub respondeu num formato inesperado.");
+            return Resultado.Falhou<IReadOnlyList<ReleasePublicado>>("releases.invalido", Textos.ReleasesFormatoInesperado);
         }
     }
 
@@ -46,7 +46,7 @@ public sealed class ReleasesDoGitHub(HttpClient cliente) : IFonteDeReleases
     {
         if (arquivo.Bytes > TamanhoMaximoDoTexto)
         {
-            return Resultado.Falhou<string>("releases.texto-grande", $"{arquivo.Nome} é grande demais para ser uma lista de hashes.");
+            return Resultado.Falhou<string>("releases.texto-grande", Textos.ReleasesListaGrande(arquivo.Nome));
         }
 
         var resposta = await PedirAsync(arquivo.Endereco, TipoBinario, cancelamento);
@@ -69,7 +69,7 @@ public sealed class ReleasesDoGitHub(HttpClient cliente) : IFonteDeReleases
     {
         if (endereco is not { Scheme: "https", Host: AcessoAoGitHub.HostDaApi })
         {
-            return Resultado.Falhou<byte[]>("releases.endereco", "Endereço fora da API do GitHub recusado.");
+            return Resultado.Falhou<byte[]>("releases.endereco", Textos.ReleasesEnderecoRecusado);
         }
 
         try
@@ -87,15 +87,15 @@ public sealed class ReleasesDoGitHub(HttpClient cliente) : IFonteDeReleases
         }
         catch (HttpRequestException)
         {
-            return Resultado.Falhou<byte[]>("releases.rede", "Sem conexão com o GitHub. Confira a internet.");
+            return Resultado.Falhou<byte[]>("releases.rede", Textos.GitHubSemConexao);
         }
         catch (TaskCanceledException) when (!cancelamento.IsCancellationRequested)
         {
-            return Resultado.Falhou<byte[]>("releases.rede", "O GitHub demorou demais para responder.");
+            return Resultado.Falhou<byte[]>("releases.rede", Textos.GitHubDemorou);
         }
         catch (InvalidDataException)
         {
-            return Resultado.Falhou<byte[]>("releases.texto-grande", "A resposta do GitHub veio grande demais.");
+            return Resultado.Falhou<byte[]>("releases.texto-grande", Textos.ReleasesRespostaGrande);
         }
     }
 
@@ -124,9 +124,9 @@ public sealed class ReleasesDoGitHub(HttpClient cliente) : IFonteDeReleases
     {
         HttpStatusCode.OK => null,
         HttpStatusCode.NotFound or HttpStatusCode.Unauthorized =>
-            new Erro("releases.sem-acesso", "Repositório não encontrado ou sem acesso para esta conta."),
+            new Erro("releases.sem-acesso", Textos.ReleasesSemAcesso),
         HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests =>
-            new Erro("releases.limite", "O GitHub limitou os acessos deste PC. Entre com o GitHub ou tente mais tarde."),
-        _ => new Erro("releases.servidor", $"O GitHub respondeu {(int)status}. Tente de novo mais tarde."),
+            new Erro("releases.limite", Textos.ReleasesLimite),
+        _ => new Erro("releases.servidor", Textos.GitHubRespondeu((int)status)),
     };
 }

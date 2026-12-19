@@ -16,14 +16,14 @@ public sealed class CatalogoDeIsos
         var idRepetido = Repetido(lista.Select(i => i.Id), StringComparer.Ordinal);
         if (idRepetido is not null)
         {
-            return Resultado.Falhou<CatalogoDeIsos>("catalogo.id-repetido", $"A ISO \"{idRepetido}\" aparece duas vezes.");
+            return Resultado.Falhou<CatalogoDeIsos>("catalogo.id-repetido", Textos.CatalogoIdRepetido(idRepetido));
         }
 
         var arquivoRepetido = Repetido(lista.Select(i => i.Arquivo), StringComparer.OrdinalIgnoreCase);
         if (arquivoRepetido is not null)
         {
             return Resultado.Falhou<CatalogoDeIsos>(
-                "catalogo.arquivo-repetido", $"O arquivo \"{arquivoRepetido}\" aparece duas vezes.");
+                "catalogo.arquivo-repetido", Textos.CatalogoArquivoRepetido(arquivoRepetido));
         }
 
         return Resultado.Sucedeu<CatalogoDeIsos>(new CatalogoDeIsos(lista));

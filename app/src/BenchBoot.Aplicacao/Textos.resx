@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inglês: idioma neutro, usado também quando o Windows está num idioma sem tradução. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LoginNegado" xml:space="preserve">
+    <value>Authorization was denied in the browser.</value>
+  </data>
+  <data name="LoginExpirou" xml:space="preserve">
+    <value>The code expired before authorization. Start again.</value>
+  </data>
+  <data name="LoginNecessario" xml:space="preserve">
+    <value>Sign in with your GitHub account to download the ISOs.</value>
+  </data>
+  <data name="CatalogoSemReleases" xml:space="preserve">
+    <value>There is no version published in the BenchBoot Releases yet.</value>
+  </data>
+  <data name="AvisoBbLiveSemAcesso" xml:space="preserve">
+    <value>BB Live (WinPE) is left out: sign in with a GitHub account that has access to it.</value>
+  </data>
+  <data name="AvisoBbLiveFalhou" xml:space="preserve">
+    <value>BB Live (WinPE) is left out: {0}</value>
+    <comment>{0}: mensagem do erro</comment>
+  </data>
+  <data name="AvisoBbLiveNaoPublicado" xml:space="preserve">
+    <value>BB Live (WinPE) has not been published in version {0} yet.</value>
+    <comment>{0}: versão</comment>
+  </data>
+  <data name="AvisoIsoSemHash" xml:space="preserve">
+    <value>{0} ({1}) is left out: it has no published SHA-256.</value>
+    <comment>{0}: arquivo; {1}: tag do Release</comment>
+  </data>
+  <data name="AvisoIsoInvalida" xml:space="preserve">
+    <value>{0} ({1}) is left out: {2}</value>
+    <comment>{0}: arquivo; {1}: tag; {2}: mensagem do erro</comment>
+  </data>
+  <data name="AvisoListaIlegivel" xml:space="preserve">
+    <value>Could not read {0} ({1}): {2}</value>
+    <comment>{0}: lista de hashes; {1}: tag; {2}: mensagem do erro</comment>
+  </data>
+  <data name="SemVersao" xml:space="preserve">
+    <value>no version</value>
+  </data>
+  <data name="IsoBbLiveDescricao" xml:space="preserve">
+    <value>BenchBoot · diagnostics on Windows</value>
+  </data>
+  <data name="IsoBbDiagNome" xml:space="preserve">
+    <value>BB Diag (Linux): GPU, battery and power supply</value>
+  </data>
+  <data name="IsoBbDiagDescricao" xml:space="preserve">
+    <value>BenchBoot · diagnostics on Linux</value>
+  </data>
+  <data name="IsoRescuezillaDescricao" xml:space="preserve">
+    <value>GPL-3.0 · backup and clone</value>
+  </data>
+  <data name="IsoMemtestDescricao" xml:space="preserve">
+    <value>GPL-2.0 · memory test</value>
+  </data>
+  <data name="IsoClonezillaDescricao" xml:space="preserve">
+    <value>GPL-2.0 · disk cloning</value>
+  </data>
+  <data name="IsoGpartedDescricao" xml:space="preserve">
+    <value>GPL-2.0 · partitions</value>
+  </data>
+  <data name="ConfirmacaoErrada" xml:space="preserve">
+    <value>The letter you typed is not the one of the chosen USB drive. Nothing was erased.</value>
+  </data>
+  <data name="PendriveDesconectado" xml:space="preserve">
+    <value>The USB drive is no longer connected.</value>
+  </data>
+  <data name="DiscosMudaram" xml:space="preserve">
+    <value>The disks changed since you chose. Choose the USB drive again.</value>
+  </data>
+  <data name="DownloadSemHttps" xml:space="preserve">
+    <value>The source of {0} does not use HTTPS.</value>
+    <comment>{0}: nome da ISO</comment>
+  </data>
+  <data name="DownloadHashDivergente" xml:space="preserve">
+    <value>{0} arrived different from the published file and was discarded. Try again.</value>
+    <comment>{0}: nome da ISO</comment>
+  </data>
+  <data name="VentoyInstalado" xml:space="preserve">
+    <value>Ventoy installed on \\.\PhysicalDrive{0} ({1})</value>
+    <comment>{0}: número do disco; {1}: GPT ou MBR</comment>
+  </data>
+  <data name="VentoyInstaladoComSecureBoot" xml:space="preserve">
+    <value>Ventoy installed on \\.\PhysicalDrive{0} ({1}, Secure Boot)</value>
+    <comment>{0}: número do disco; {1}: GPT ou MBR</comment>
+  </data>
+  <data name="UnidadeSumiu" xml:space="preserve">
+    <value>Ventoy was installed, but Windows did not mount the USB drive. Reconnect it and use Update.</value>
+  </data>
+  <data name="SemLetra" xml:space="preserve">
+    <value>The USB drive has no drive letter in Windows.</value>
+  </data>
+  <data name="SemVentoy" xml:space="preserve">
+    <value>This USB drive does not have Ventoy yet. Use Prepare new USB drive.</value>
+  </data>
+  <data name="RegistroInvalido" xml:space="preserve">
+    <value>The benchboot.json on the USB drive is damaged. Build the USB drive from scratch.</value>
+  </data>
+  <data name="IsoRemovida" xml:space="preserve">
+    <value>{0}: removed (left the selection or changed version)</value>
+    <comment>{0}: arquivo</comment>
+  </data>
+  <data name="HashConfere" xml:space="preserve">
+    <value>{0}: SHA-256 matches the one published in the Release</value>
+    <comment>{0}: arquivo</comment>
+  </data>
+  <data name="IsoCopiada" xml:space="preserve">
+    <value>{0}: copied to {1}:</value>
+    <comment>{0}: arquivo; {1}: letra da unidade</comment>
+  </data>
+  <data name="MenuGravado" xml:space="preserve">
+    <value>BenchBoot menu written to {0}:\ventoy\ventoy.json</value>
+    <comment>{0}: letra da unidade</comment>
+  </data>
+  <data name="SemEspaco" xml:space="preserve">
+    <value>{0} MB missing on the USB drive. Uncheck some ISO or use a bigger USB drive.</value>
+    <comment>{0}: megabytes</comment>
+  </data>
+</root>

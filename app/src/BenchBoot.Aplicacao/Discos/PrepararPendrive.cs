@@ -18,7 +18,7 @@ public sealed class PrepararPendrive(IListaDeDiscos lista, IVentoy ventoy)
         if (!RegrasDoDisco.ConfirmacaoConfere(pedido.Escolhido, pedido.Confirmacao))
         {
             return Resultado.Falhou(
-                "disco.confirmacao-errada", "A letra digitada não é a do pendrive escolhido. Nada foi apagado.");
+                "disco.confirmacao-errada", Textos.ConfirmacaoErrada);
         }
 
         var conferencia = await ConferirAsync(pedido.Escolhido, cancelamento);
@@ -51,11 +51,11 @@ public sealed class PrepararPendrive(IListaDeDiscos lista, IVentoy ventoy)
         var atual = discos.Valor!.FirstOrDefault(d => d.Numero == escolhido.Numero);
         if (atual is null)
         {
-            return Resultado.Falhou("disco.nao-encontrado", "O pendrive não está mais conectado.");
+            return Resultado.Falhou("disco.nao-encontrado", Textos.PendriveDesconectado);
         }
 
         return atual == escolhido
             ? Resultado.Sucedeu()
-            : Resultado.Falhou("disco.mudou", "Os discos mudaram desde a escolha. Escolha o pendrive de novo.");
+            : Resultado.Falhou("disco.mudou", Textos.DiscosMudaram);
     }
 }

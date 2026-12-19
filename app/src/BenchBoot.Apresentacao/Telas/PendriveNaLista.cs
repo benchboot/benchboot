@@ -9,7 +9,7 @@ namespace BenchBoot.Apresentacao.Telas;
 /// <param name="VersaoPublicada">Versão dos Releases, para dizer se há atualização.</param>
 public sealed record PendriveNaLista(Disco Disco, EstadoDoPendrive? Estado, string? VersaoPublicada)
 {
-    public string Letra => Disco.Letra is { } letra ? $"{letra}:" : "Sem letra";
+    public string Letra => Disco.Letra is { } letra ? $"{letra}:" : Textos.SemLetra;
 
     public string Titulo => $"{Letra} {Disco.Modelo} · {Formatar.Tamanho(Disco.Capacidade)}";
 
@@ -23,17 +23,17 @@ public sealed record PendriveNaLista(Disco Disco, EstadoDoPendrive? Estado, stri
 
     public string Detalhe => Estado switch
     {
-        null => "Não foi possível ler o conteúdo",
-        { Registro: { } registro } => $"Ventoy · BenchBoot {registro.Versao} · {Formatar.Tamanho(Estado.EspacoLivre)} livres",
-        { TemVentoy: true } => $"Ventoy · {Formatar.Tamanho(Estado.EspacoLivre)} livres",
-        _ => $"Sem Ventoy · {Formatar.Tamanho(Estado.EspacoLivre)} livres",
+        null => Textos.ConteudoIlegivel,
+        { Registro: { } registro } => Textos.DetalheBenchBoot(registro.Versao, Formatar.Tamanho(Estado.EspacoLivre)),
+        { TemVentoy: true } => Textos.DetalheVentoy(Formatar.Tamanho(Estado.EspacoLivre)),
+        _ => Textos.DetalheSemVentoy(Formatar.Tamanho(Estado.EspacoLivre)),
     };
 
     public string Selo => this switch
     {
-        { AtualizacaoDisponivel: true } => $"Atualização disponível: {VersaoPublicada}",
-        { TemBenchBoot: true } => "Em dia",
-        { Estado.RegistroDanificado: true } => "Registro danificado",
-        _ => "Pendrive novo",
+        { AtualizacaoDisponivel: true } => Textos.SeloAtualizacao(VersaoPublicada),
+        { TemBenchBoot: true } => Textos.SeloEmDia,
+        { Estado.RegistroDanificado: true } => Textos.SeloRegistroDanificado,
+        _ => Textos.SeloNovo,
     };
 }

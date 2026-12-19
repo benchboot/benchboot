@@ -13,7 +13,7 @@ public sealed record CatalogoCarregado(
     IReadOnlyList<string> Avisos)
 {
     /// <summary>A versão que vai no benchboot.json e no cabeçalho do app.</summary>
-    public string NomeDaVersao => Versao?.Nome ?? Terceiros?.Nome ?? "sem versão";
+    public string NomeDaVersao => Versao?.Nome ?? Terceiros?.Nome ?? Textos.SemVersao;
 
     public Uri Origem(IsoDoCatalogo iso) => Origens[iso.Id];
 }

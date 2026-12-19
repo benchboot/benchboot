@@ -16,22 +16,22 @@ public static class RegrasDoDisco
     {
         if (disco.EhDiscoDoSistema)
         {
-            return Resultado.Falhou("disco.do-sistema", "Este é o disco do Windows deste PC e nunca pode ser usado.");
+            return Resultado.Falhou("disco.do-sistema", Textos.DiscoDoSistema);
         }
 
         if (disco.Barramento != Barramento.Usb)
         {
-            return Resultado.Falhou("disco.nao-usb", "Só pendrives USB podem ser usados.");
+            return Resultado.Falhou("disco.nao-usb", Textos.DiscoNaoUsb);
         }
 
         if (!disco.EhRemovivel)
         {
-            return Resultado.Falhou("disco.nao-removivel", "Este disco USB não é removível (parece um HD externo).");
+            return Resultado.Falhou("disco.nao-removivel", Textos.DiscoNaoRemovivel);
         }
 
         if (disco.Capacidade < CapacidadeMinima)
         {
-            return Resultado.Falhou("disco.pequeno-demais", "O pendrive precisa ter pelo menos 8 GB.");
+            return Resultado.Falhou("disco.pequeno-demais", Textos.DiscoPequenoDemais);
         }
 
         return Resultado.Sucedeu();

@@ -34,23 +34,23 @@ public sealed record IsoDoCatalogo
     {
         if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(nome))
         {
-            return Resultado.Falhou<IsoDoCatalogo>("iso.identificacao-vazia", "A ISO precisa de identificador e nome.");
+            return Resultado.Falhou<IsoDoCatalogo>("iso.identificacao-vazia", Textos.IsoIdentificacaoVazia);
         }
 
         if (!NomeDeArquivoSeguro(arquivo))
         {
             return Resultado.Falhou<IsoDoCatalogo>(
-                "iso.arquivo-invalido", $"O nome de arquivo \"{arquivo}\" não é uma ISO válida na raiz do pendrive.");
+                "iso.arquivo-invalido", Textos.IsoArquivoInvalido(arquivo));
         }
 
         if (!Sha256Valido(sha256))
         {
-            return Resultado.Falhou<IsoDoCatalogo>("iso.hash-invalido", $"A ISO {nome} está sem um SHA-256 válido.");
+            return Resultado.Falhou<IsoDoCatalogo>("iso.hash-invalido", Textos.IsoHashInvalido(nome));
         }
 
         if (tamanho == Tamanho.Zero)
         {
-            return Resultado.Falhou<IsoDoCatalogo>("iso.tamanho-zero", $"A ISO {nome} está com tamanho zero.");
+            return Resultado.Falhou<IsoDoCatalogo>("iso.tamanho-zero", Textos.IsoTamanhoZero(nome));
         }
 
         return Resultado.Sucedeu<IsoDoCatalogo>(

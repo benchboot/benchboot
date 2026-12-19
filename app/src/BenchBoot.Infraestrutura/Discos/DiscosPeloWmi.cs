@@ -36,7 +36,7 @@ public sealed class DiscosPeloWmi : IListaDeDiscos
         }
         catch (Exception erro) when (erro is ManagementException or COMException or UnauthorizedAccessException)
         {
-            return Resultado.Falhou<IReadOnlyList<Disco>>("discos.leitura", $"Não foi possível ler os discos: {erro.Message}");
+            return Resultado.Falhou<IReadOnlyList<Disco>>("discos.leitura", Textos.DiscosIlegiveis(erro.Message));
         }
     }
 

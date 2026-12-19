@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
+using BenchBoot.Apresentacao;
 using BenchBoot.Apresentacao.Comum;
 using BenchBoot.Dominio.Comum;
 
@@ -49,7 +50,7 @@ internal sealed class EjetorDoWindows : IEjetorDeUnidade
             var tipo = Type.GetTypeFromProgID("Shell.Application");
             if (tipo is null)
             {
-                return Resultado.Falhou("ejetar.falhou", "O Windows não ofereceu a ação de ejetar. Use \"Remover hardware com segurança\".");
+                return Resultado.Falhou("ejetar.falhou", Textos.EjetarSemAcao);
             }
 
             var shell = Activator.CreateInstance(tipo)!;
@@ -57,7 +58,7 @@ internal sealed class EjetorDoWindows : IEjetorDeUnidade
             var unidade = computador is null ? null : Chamar(computador, "ParseName", $"{char.ToUpperInvariant(letra)}:");
             if (unidade is null)
             {
-                return Resultado.Falhou("ejetar.nao-encontrado", $"A unidade {letra}: não está mais conectada.");
+                return Resultado.Falhou("ejetar.nao-encontrado", Textos.EjetarUnidadeSumiu(letra));
             }
 
             Chamar(unidade, "InvokeVerb", "Eject");
@@ -65,7 +66,7 @@ internal sealed class EjetorDoWindows : IEjetorDeUnidade
         }
         catch (Exception erro) when (erro is COMException or InvalidOperationException or MissingMethodException or TargetInvocationException)
         {
-            return Resultado.Falhou("ejetar.falhou", $"Não deu para ejetar {letra}:. Use \"Remover hardware com segurança\". ({erro.Message})");
+            return Resultado.Falhou("ejetar.falhou", Textos.EjetarFalhou(letra, erro.Message));
         }
     }
 

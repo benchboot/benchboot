@@ -99,7 +99,9 @@ public sealed class MontarPendrive(
 
         progresso?.Report(new AvisoDeProgresso(
             EtapaDaMontagem.Ventoy, Feito: 100, Total: 100,
-            Linha: $"Ventoy instalado em \\\\.\\PhysicalDrive{pedido.Pendrive.Numero} ({(pedido.Ventoy.Gpt ? "GPT" : "MBR")}{(pedido.Ventoy.SecureBoot ? ", Secure Boot" : string.Empty)})"));
+            Linha: pedido.Ventoy.SecureBoot
+                ? Textos.VentoyInstaladoComSecureBoot(pedido.Pendrive.Numero, pedido.Ventoy.Gpt ? "GPT" : "MBR")
+                : Textos.VentoyInstalado(pedido.Pendrive.Numero, pedido.Ventoy.Gpt ? "GPT" : "MBR")));
         return await AguardarUnidadeAsync(pedido.Pendrive.Numero, cancelamento);
     }
 
@@ -124,7 +126,7 @@ public sealed class MontarPendrive(
         }
 
         return Resultado.Falhou<(char, EstadoDoPendrive)>(
-            "montagem.unidade-sumiu", "O Ventoy foi instalado, mas o Windows não montou o pendrive. Reconecte e use Atualizar.");
+            "montagem.unidade-sumiu", Textos.UnidadeSumiu);
     }
 
     private async Task<Resultado<(char Letra, EstadoDoPendrive Estado)>> AbrirPendriveAsync(
@@ -138,7 +140,7 @@ public sealed class MontarPendrive(
 
         if (pendrive.Letra is not { } letra)
         {
-            return Resultado.Falhou<(char, EstadoDoPendrive)>("montagem.sem-letra", "O pendrive está sem letra de unidade no Windows.");
+            return Resultado.Falhou<(char, EstadoDoPendrive)>("montagem.sem-letra", Textos.SemLetra);
         }
 
         var estado = await arquivos.LerAsync(letra, cancelamento);
@@ -150,12 +152,12 @@ public sealed class MontarPendrive(
         if (!estado.Valor!.TemVentoy)
         {
             return Resultado.Falhou<(char, EstadoDoPendrive)>(
-                "montagem.sem-ventoy", "Este pendrive ainda não tem o Ventoy. Use Preparar pendrive novo.");
+                "montagem.sem-ventoy", Textos.SemVentoy);
         }
 
         return estado.Valor.RegistroDanificado
             ? Resultado.Falhou<(char, EstadoDoPendrive)>(
-                "registro.invalido", "O benchboot.json do pendrive está danificado. Monte o pendrive do zero.")
+                "registro.invalido", Textos.RegistroInvalido)
             : Resultado.Sucedeu((letra, estado.Valor));
     }
 
@@ -184,7 +186,7 @@ public sealed class MontarPendrive(
                     return apagado;
                 }
 
-                progresso?.Report(new AvisoDeProgresso(EtapaDaMontagem.Isos, antigo.Nome, SituacaoDoArquivo.Removido, Linha: $"{antigo.Nome}: removida (saiu da seleção ou mudou de versão)"));
+                progresso?.Report(new AvisoDeProgresso(EtapaDaMontagem.Isos, antigo.Nome, SituacaoDoArquivo.Removido, Linha: Textos.IsoRemovida(antigo.Nome)));
             }
 
             foreach (var iso in plano.Copiar)
@@ -222,12 +224,12 @@ public sealed class MontarPendrive(
             return Resultado.Falhou(local.Erro!.Codigo, local.Erro.Mensagem);
         }
 
-        progresso?.Report(new AvisoDeProgresso(EtapaDaMontagem.Isos, iso.Arquivo, SituacaoDoArquivo.Copiando, 0, total, $"{iso.Arquivo}: SHA-256 confere com o publicado no Release"));
+        progresso?.Report(new AvisoDeProgresso(EtapaDaMontagem.Isos, iso.Arquivo, SituacaoDoArquivo.Copiando, 0, total, Textos.HashConfere(iso.Arquivo)));
         var copiando = new Progresso<long>(b => progresso?.Report(new AvisoDeProgresso(EtapaDaMontagem.Isos, iso.Arquivo, SituacaoDoArquivo.Copiando, b, total)));
         var copia = await arquivos.CopiarAsync(local.Valor!, letra, iso.Arquivo, copiando, cancelamento);
         if (copia.Sucesso)
         {
-            progresso?.Report(new AvisoDeProgresso(EtapaDaMontagem.Isos, iso.Arquivo, SituacaoDoArquivo.Copiado, total, total, $"{iso.Arquivo}: copiada para {letra}:"));
+            progresso?.Report(new AvisoDeProgresso(EtapaDaMontagem.Isos, iso.Arquivo, SituacaoDoArquivo.Copiado, total, total, Textos.IsoCopiada(iso.Arquivo, letra)));
         }
 
         return copia;
@@ -244,7 +246,7 @@ public sealed class MontarPendrive(
         var laudos = arquivos.CriarPasta(letra, PastaDeLaudos);
         if (laudos.Sucesso)
         {
-            progresso?.Report(new AvisoDeProgresso(EtapaDaMontagem.Menu, Feito: 1, Total: 1, Linha: $"Menu BenchBoot gravado em {letra}:\\ventoy\\ventoy.json"));
+            progresso?.Report(new AvisoDeProgresso(EtapaDaMontagem.Menu, Feito: 1, Total: 1, Linha: Textos.MenuGravado(letra)));
         }
 
         return laudos;
@@ -254,7 +256,7 @@ public sealed class MontarPendrive(
 
     private static Erro SemEspaco(PlanoDeMontagem plano) => new(
         "montagem.sem-espaco",
-        $"Faltam {plano.Falta.Bytes / (1024 * 1024)} MB no pendrive. Desmarque alguma ISO ou use um pendrive maior.");
+        Textos.SemEspaco(plano.Falta.Bytes / (1024 * 1024)));
 
     private static Resultado<ResumoDaMontagem> Falhou(Erro erro) => Resultado.Falhou<ResumoDaMontagem>(erro.Codigo, erro.Mensagem);
 

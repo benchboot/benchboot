@@ -45,5 +45,5 @@ public sealed class ObterSessaoDoGitHub(IServicoDeLoginDoGitHub servico, ICofreD
     }
 
     private static Resultado<SessaoDoGitHub> LoginNecessario() =>
-        Resultado.Falhou<SessaoDoGitHub>("login.necessario", "Entre com sua conta do GitHub para baixar as ISOs.");
+        Resultado.Falhou<SessaoDoGitHub>("login.necessario", Textos.LoginNecessario);
 }

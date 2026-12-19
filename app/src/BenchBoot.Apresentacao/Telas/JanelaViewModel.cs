@@ -40,7 +40,7 @@ public sealed partial class JanelaViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(TextoDoGitHub))]
     public partial bool Conectado { get; private set; }
 
-    public string TextoDoGitHub => Conectado ? "GitHub: conectado" : "GitHub: não conectado";
+    public string TextoDoGitHub => Conectado ? Textos.GitHubConectado : Textos.GitHubNaoConectado;
 
     [ObservableProperty]
     public partial LoginViewModel? Login { get; private set; }

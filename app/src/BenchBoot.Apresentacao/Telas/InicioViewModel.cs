@@ -44,8 +44,8 @@ public sealed partial class InicioViewModel(ServicosDoApp servicos, JanelaViewMo
     public partial PendriveNaLista? Selecionado { get; set; }
 
     public string TextoDeAtualizar => Selecionado is { PodeAtualizar: true } p
-        ? $"Atualizar {p.Letra} para {Catalogo?.NomeDaVersao}"
-        : "Atualizar pendrive";
+        ? Textos.AtualizarParaVersao(p.Letra, Catalogo?.NomeDaVersao)
+        : Textos.AtualizarPendrive;
 
     public bool SemPendrive => Pendrives.Count == 0;
 
@@ -71,7 +71,7 @@ public sealed partial class InicioViewModel(ServicosDoApp servicos, JanelaViewMo
     {
         Catalogo = catalogo;
         Erro = erro;
-        VersaoPublicada = catalogo?.NomeDaVersao ?? "indisponível";
+        VersaoPublicada = catalogo?.NomeDaVersao ?? Textos.Indisponivel;
         ItensDaVersao.Clear();
         Avisos.Clear();
         if (catalogo is null)
@@ -87,7 +87,7 @@ public sealed partial class InicioViewModel(ServicosDoApp servicos, JanelaViewMo
         var terceiros = catalogo.Catalogo.Isos.Count(i => i.Grupo == GrupoDeIso.Terceiros);
         if (terceiros > 0)
         {
-            ItensDaVersao.Add(new LinhaComValor("Ferramentas de terceiros", $"{terceiros} ISOs"));
+            ItensDaVersao.Add(new LinhaComValor(Textos.FerramentasDeTerceiros, Textos.QuantasIsos(terceiros)));
         }
 
         foreach (var aviso in catalogo.Avisos)
@@ -120,13 +120,13 @@ public sealed partial class InicioViewModel(ServicosDoApp servicos, JanelaViewMo
 
     private void MostrarCacheEHistorico()
     {
-        TextoDoCache = $"{Formatar.Tamanho(servicos.Cache.Ocupado())} já baixados em {servicos.Cache.Pasta}";
+        TextoDoCache = Textos.CacheJaBaixado(Formatar.Tamanho(servicos.Cache.Ocupado()), servicos.Cache.Pasta);
         Historico.Clear();
         foreach (var montagem in servicos.Historico.Ler().Take(5))
         {
             Historico.Add(new LinhaComValor(
-                $"{Formatar.Data(montagem.Quando)}   {montagem.Pendrive} · {montagem.Isos} ISOs",
-                montagem.Concluida ? $"{montagem.Versao} · OK" : "incompleto",
+                Textos.HistoricoLinha(Formatar.Data(montagem.Quando), montagem.Pendrive, montagem.Isos),
+                montagem.Concluida ? Textos.HistoricoOk(montagem.Versao) : Textos.HistoricoIncompleto,
                 !montagem.Concluida));
         }
     }

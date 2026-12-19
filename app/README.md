@@ -26,6 +26,23 @@ Fontes: Manrope e JetBrains Mono (SIL OFL 1.1, licenças em `src/BenchBoot.App/F
 A regra de dependência é verificada em `tests/BenchBoot.Arquitetura.Testes`:
 se alguém fizer o Domínio usar disco, rede ou WPF, o build quebra.
 
+## Idioma
+
+O app segue o idioma de exibição do Windows: português em Windows em português (Brasil ou Portugal) e
+inglês nos demais, inclusive nos idiomas ainda sem tradução. Números, datas e horas seguem o formato
+regional do Windows (`3,1 GB` ou `3.1 GB`). O instalador faz o mesmo.
+
+- Os textos de cada camada ficam em `src/<Camada>/Textos.resx` (inglês, o idioma neutro) e
+  `Textos.pt.resx` (português). Os códigos de erro (`disco.nao-usb`...) não mudam com o idioma.
+- A classe `Textos` de cada camada é gerada: depois de mudar um `.resx`, rode
+  `python3 build/gerar_textos.py` (`--conferir` só verifica). No XAML: `{x:Static t:Textos.Chave}`.
+- Nova tradução: copie `Textos.resx` para `Textos.<idioma>.resx` em cada camada, traduza os valores
+  sem mexer nos `{0}`, acrescente o idioma em `SatelliteResourceLanguages` (`src/Directory.Build.props`)
+  e em `Idiomas` no teste `TextosTestes`.
+- `tests/BenchBoot.Arquitetura.Testes/TextosTestes.cs` reprova o build se surgir texto visível fora
+  dos recursos, se faltar chave num idioma ou se a classe `Textos` estiver desatualizada. Os demais
+  testes rodam em pt-BR (`tests/xunit.runner.json`); os de idioma trocam com `Idioma.Usar("en-US")`.
+
 ## Rodar localmente
 
 Requer o SDK do .NET 11 (`winget install Microsoft.DotNet.SDK.11`).

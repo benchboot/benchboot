@@ -46,7 +46,7 @@ public sealed class VentoyPelaLinhaDeComando(
     {
         if (!File.Exists(ventoy.Executavel))
         {
-            return Resultado.Falhou("ventoy.ausente", "O Ventoy2Disk.exe não está na pasta do app. Reinstale o app.");
+            return Resultado.Falhou("ventoy.ausente", Textos.VentoyAusente);
         }
 
         // O executável fica travado contra escrita desde a conferência do hash até o Ventoy
@@ -78,11 +78,11 @@ public sealed class VentoyPelaLinhaDeComando(
         }
         catch (Win32Exception erro) when (erro.NativeErrorCode == ElevacaoCancelada)
         {
-            return Resultado.Falhou("ventoy.cancelado", "A gravação precisa da permissão de administrador, e ela foi recusada. Tente de novo e clique em Sim.");
+            return Resultado.Falhou("ventoy.cancelado", Textos.VentoyCancelado);
         }
         catch (Win32Exception erro)
         {
-            return Resultado.Falhou("ventoy.nao-abriu", $"O Windows não abriu o Ventoy: {erro.Message}");
+            return Resultado.Falhou("ventoy.nao-abriu", Textos.VentoyNaoAbriu(erro.Message));
         }
 
         InformarProgresso(progresso);
@@ -94,7 +94,7 @@ public sealed class VentoyPelaLinhaDeComando(
         var atual = await hash.Sha256Async(ventoy.Executavel, CancellationToken.None);
         return string.Equals(atual, ventoy.Sha256DoExecutavel, StringComparison.OrdinalIgnoreCase)
             ? Resultado.Sucedeu()
-            : Resultado.Falhou("ventoy.adulterado", "O Ventoy2Disk.exe foi alterado e não será usado. Reinstale o app.");
+            : Resultado.Falhou("ventoy.adulterado", Textos.VentoyAdulterado);
     }
 
     private void ApagarResultadosAntigos()
@@ -115,7 +115,7 @@ public sealed class VentoyPelaLinhaDeComando(
     private Resultado LerConclusao() => LerTexto(ArquivoDeConclusao) switch
     {
         "0" => Resultado.Sucedeu(),
-        null => Resultado.Falhou("ventoy.sem-resultado", "O Ventoy fechou sem dizer se terminou. Veja o registro."),
+        null => Resultado.Falhou("ventoy.sem-resultado", Textos.VentoySemResultado),
         _ => MotivoDaFalha(),
     };
 
@@ -125,14 +125,12 @@ public sealed class VentoyPelaLinhaDeComando(
         var linhas = LinhasDaUltimaExecucao();
         if (linhas.Any(l => l.EndsWith(AcessoNegado, StringComparison.Ordinal) || l.Contains(AcessoNegado + " ", StringComparison.Ordinal)))
         {
-            return Resultado.Falhou("ventoy.sem-admin",
-                "O Ventoy rodou sem permissão de administrador e não conseguiu abrir o pendrive. "
-                + "Se o Controle de Conta de Usuário (UAC) estiver desligado neste PC, feche o BB Maker e abra com \"Executar como administrador\".");
+            return Resultado.Falhou("ventoy.sem-admin", Textos.VentoySemAdmin);
         }
 
         var motivo = linhas.FirstOrDefault(l => l.Contains("[ERROR]", StringComparison.Ordinal) && !l.Contains("CLI FAILED", StringComparison.Ordinal))
             ?? linhas.LastOrDefault() ?? string.Empty;
-        return Resultado.Falhou("ventoy.falhou", $"O Ventoy não conseguiu gravar o pendrive. {motivo}".TrimEnd());
+        return Resultado.Falhou("ventoy.falhou", Textos.VentoyFalhou(motivo).TrimEnd());
     }
 
     private List<string> LinhasDaUltimaExecucao()

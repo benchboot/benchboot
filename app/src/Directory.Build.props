@@ -7,4 +7,13 @@
   <PropertyGroup>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
   </PropertyGroup>
+  <!--
+    Idioma: o app segue o idioma de exibição do Windows. Textos.resx de cada camada é o inglês
+    (neutro, usado também nos idiomas sem tradução); Textos.pt.resx vira o satélite pt\.
+    SatelliteResourceLanguages deixa de fora os satélites de outros idiomas das bibliotecas.
+  -->
+  <PropertyGroup>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>pt</SatelliteResourceLanguages>
+  </PropertyGroup>
 </Project>

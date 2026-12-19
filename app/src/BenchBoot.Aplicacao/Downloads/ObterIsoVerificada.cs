@@ -14,7 +14,7 @@ public sealed class ObterIsoVerificada(ICacheDeIsos cache, IBaixadorDeArquivos b
     {
         if (origem.Scheme != Uri.UriSchemeHttps)
         {
-            return Resultado.Falhou<string>("download.sem-https", $"A origem de {iso.Nome} não usa HTTPS.");
+            return Resultado.Falhou<string>("download.sem-https", Textos.DownloadSemHttps(iso.Nome));
         }
 
         var final = cache.CaminhoFinal(iso);
@@ -45,7 +45,7 @@ public sealed class ObterIsoVerificada(ICacheDeIsos cache, IBaixadorDeArquivos b
         {
             cache.Apagar(parcial);
             return Resultado.Falhou<string>(
-                "download.hash-divergente", $"{iso.Nome} chegou diferente do publicado e foi descartada. Tente de novo.");
+                "download.hash-divergente", Textos.DownloadHashDivergente(iso.Nome));
         }
 
         cache.Promover(parcial, final);

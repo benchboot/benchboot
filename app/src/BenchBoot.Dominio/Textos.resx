@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inglês: idioma neutro, usado também quando o Windows está num idioma sem tradução. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CatalogoIdRepetido" xml:space="preserve">
+    <value>The ISO "{0}" appears twice.</value>
+    <comment>{0}: id da ISO</comment>
+  </data>
+  <data name="CatalogoArquivoRepetido" xml:space="preserve">
+    <value>The file "{0}" appears twice.</value>
+    <comment>{0}: nome do arquivo</comment>
+  </data>
+  <data name="IsoIdentificacaoVazia" xml:space="preserve">
+    <value>The ISO needs an identifier and a name.</value>
+  </data>
+  <data name="IsoArquivoInvalido" xml:space="preserve">
+    <value>The file name "{0}" is not a valid ISO at the root of the USB drive.</value>
+    <comment>{0}: nome do arquivo</comment>
+  </data>
+  <data name="IsoHashInvalido" xml:space="preserve">
+    <value>The ISO {0} has no valid SHA-256.</value>
+    <comment>{0}: nome da ISO</comment>
+  </data>
+  <data name="IsoTamanhoZero" xml:space="preserve">
+    <value>The ISO {0} has zero size.</value>
+    <comment>{0}: nome da ISO</comment>
+  </data>
+  <data name="MenuVazio" xml:space="preserve">
+    <value>Choose at least one ISO for the menu.</value>
+  </data>
+  <data name="MenuTempoInvalido" xml:space="preserve">
+    <value>The menu timeout goes from 0 to 3600 seconds.</value>
+  </data>
+  <data name="MenuPadraoForaDoMenu" xml:space="preserve">
+    <value>The default ISO "{0}" is not in the menu.</value>
+    <comment>{0}: ISO padrão</comment>
+  </data>
+  <data name="RegistroInvalido" xml:space="preserve">
+    <value>The benchboot.json on the USB drive is damaged. Build the USB drive from scratch.</value>
+  </data>
+  <data name="DiscoDoSistema" xml:space="preserve">
+    <value>This is the Windows disk of this PC and can never be used.</value>
+  </data>
+  <data name="DiscoNaoUsb" xml:space="preserve">
+    <value>Only USB drives can be used.</value>
+  </data>
+  <data name="DiscoNaoRemovivel" xml:space="preserve">
+    <value>This USB disk is not removable (it looks like an external hard drive).</value>
+  </data>
+  <data name="DiscoPequenoDemais" xml:space="preserve">
+    <value>The USB drive must have at least 8 GB.</value>
+  </data>
+</root>

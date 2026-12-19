@@ -25,19 +25,19 @@ public static class MenuDoVentoy
     {
         if (itens.Count == 0)
         {
-            return Resultado.Falhou<string>("menu.vazio", "Escolha pelo menos uma ISO para o menu.");
+            return Resultado.Falhou<string>("menu.vazio", Textos.MenuVazio);
         }
 
         if (opcoes.TempoEmSegundos is < 0 or > TempoMaximoEmSegundos)
         {
-            return Resultado.Falhou<string>("menu.tempo-invalido", "O tempo do menu vai de 0 a 3600 segundos.");
+            return Resultado.Falhou<string>("menu.tempo-invalido", Textos.MenuTempoInvalido);
         }
 
         var ordenados = itens.OrderBy(i => OrdemDoGrupo(i.Iso.Grupo)).ToList();
         var padrao = opcoes.ArquivoPadrao ?? ordenados[0].Iso.Arquivo;
         if (!ordenados.Any(i => string.Equals(i.Iso.Arquivo, padrao, StringComparison.OrdinalIgnoreCase)))
         {
-            return Resultado.Falhou<string>("menu.padrao-fora-do-menu", $"A ISO padrão \"{padrao}\" não está no menu.");
+            return Resultado.Falhou<string>("menu.padrao-fora-do-menu", Textos.MenuPadraoForaDoMenu(padrao));
         }
 
         var json = new JsonObject

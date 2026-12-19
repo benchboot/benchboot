@@ -51,7 +51,7 @@ public sealed class EntrarComGitHub(IServicoDeLoginDoGitHub servico, ICofreDeCre
                     cofre.Salvar(resposta.Sessao!);
                     return Resultado.Sucedeu(resposta.Sessao!);
                 case EstadoDaAutorizacao.Negado:
-                    return Resultado.Falhou<SessaoDoGitHub>("login.negado", "A autorização foi recusada no navegador.");
+                    return Resultado.Falhou<SessaoDoGitHub>("login.negado", Textos.LoginNegado);
                 case EstadoDaAutorizacao.Expirou:
                     return Expirou();
                 case EstadoDaAutorizacao.Devagar:
@@ -64,5 +64,5 @@ public sealed class EntrarComGitHub(IServicoDeLoginDoGitHub servico, ICofreDeCre
     }
 
     private static Resultado<SessaoDoGitHub> Expirou() =>
-        Resultado.Falhou<SessaoDoGitHub>("login.expirou", "O código venceu antes da autorização. Comece de novo.");
+        Resultado.Falhou<SessaoDoGitHub>("login.expirou", Textos.LoginExpirou);
 }

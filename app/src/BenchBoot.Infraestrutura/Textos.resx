@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inglês: idioma neutro, usado também quando o Windows está num idioma sem tradução. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="GitHubRespondeu" xml:space="preserve">
+    <value>GitHub answered {0}. Try again later.</value>
+    <comment>{0}: código HTTP</comment>
+  </data>
+  <data name="GitHubSemConexao" xml:space="preserve">
+    <value>No connection to GitHub. Check the internet.</value>
+  </data>
+  <data name="GitHubDemorou" xml:space="preserve">
+    <value>GitHub took too long to answer.</value>
+  </data>
+  <data name="LoginDesativado" xml:space="preserve">
+    <value>Browser sign-in is turned off in the GitHub App.</value>
+  </data>
+  <data name="LoginRenovacaoRecusada" xml:space="preserve">
+    <value>GitHub no longer accepts the saved session. Sign in again.</value>
+  </data>
+  <data name="LoginRecusado" xml:space="preserve">
+    <value>GitHub refused the request ({0}).</value>
+    <comment>{0}: código de erro do GitHub</comment>
+  </data>
+  <data name="LoginRespostaInvalida" xml:space="preserve">
+    <value>GitHub sent an unexpected answer. Try again.</value>
+  </data>
+  <data name="ReleasesFormatoInesperado" xml:space="preserve">
+    <value>GitHub answered in an unexpected format.</value>
+  </data>
+  <data name="ReleasesListaGrande" xml:space="preserve">
+    <value>{0} is too big to be a hash list.</value>
+    <comment>{0}: arquivo</comment>
+  </data>
+  <data name="ReleasesEnderecoRecusado" xml:space="preserve">
+    <value>Address outside the GitHub API refused.</value>
+  </data>
+  <data name="ReleasesRespostaGrande" xml:space="preserve">
+    <value>The GitHub answer was too big.</value>
+  </data>
+  <data name="ReleasesSemAcesso" xml:space="preserve">
+    <value>Repository not found or no access for this account.</value>
+  </data>
+  <data name="ReleasesLimite" xml:space="preserve">
+    <value>GitHub limited the requests from this PC. Sign in with GitHub or try later.</value>
+  </data>
+  <data name="PendriveIlegivel" xml:space="preserve">
+    <value>Could not read the USB drive {0}: {1}</value>
+    <comment>{0}: letra; {1}: mensagem do Windows</comment>
+  </data>
+  <data name="PendriveFalhaAoCopiar" xml:space="preserve">
+    <value>Failed to copy {0} to {1}: {2}</value>
+    <comment>{0}: arquivo; {1}: letra; {2}: mensagem do Windows</comment>
+  </data>
+  <data name="PendriveFalhaAoGravar" xml:space="preserve">
+    <value>Failed to write {0} to {1}: {2}</value>
+    <comment>{0}: arquivo; {1}: letra; {2}: mensagem do Windows</comment>
+  </data>
+  <data name="PendriveNomeRecusado" xml:space="preserve">
+    <value>The app does not write "{0}" to the USB drive.</value>
+    <comment>{0}: nome do arquivo</comment>
+  </data>
+  <data name="DownloadSoHttps" xml:space="preserve">
+    <value>Downloads only happen over HTTPS.</value>
+  </data>
+  <data name="DownloadFalhaDeRede" xml:space="preserve">
+    <value>Network failure while downloading: {0}</value>
+    <comment>{0}: mensagem do Windows</comment>
+  </data>
+  <data name="DownloadFalhaNoDisco" xml:space="preserve">
+    <value>Failed to save the download: {0}</value>
+    <comment>{0}: mensagem do Windows</comment>
+  </data>
+  <data name="DownloadNaoEncontrado" xml:space="preserve">
+    <value>The file is no longer in the Release.</value>
+  </data>
+  <data name="DownloadSemPermissao" xml:space="preserve">
+    <value>Your GitHub account has no access to this file.</value>
+  </data>
+  <data name="DownloadServidor" xml:space="preserve">
+    <value>The server answered {0}. Try again later.</value>
+    <comment>{0}: código HTTP</comment>
+  </data>
+  <data name="DiscosIlegiveis" xml:space="preserve">
+    <value>Could not read the disks: {0}</value>
+    <comment>{0}: mensagem do Windows</comment>
+  </data>
+  <data name="ProgramaNaoIniciou" xml:space="preserve">
+    <value>Windows did not start {0}.</value>
+    <comment>{0}: programa</comment>
+  </data>
+  <data name="CaminhoForaDoCache" xml:space="preserve">
+    <value>Path outside the cache: {0}</value>
+    <comment>{0}: caminho</comment>
+  </data>
+  <data name="VentoyAusente" xml:space="preserve">
+    <value>Ventoy2Disk.exe is not in the app folder. Reinstall the app.</value>
+  </data>
+  <data name="VentoyCancelado" xml:space="preserve">
+    <value>Writing needs administrator permission, and it was refused. Try again and click Yes.</value>
+  </data>
+  <data name="VentoyNaoAbriu" xml:space="preserve">
+    <value>Windows did not open Ventoy: {0}</value>
+    <comment>{0}: mensagem do Windows</comment>
+  </data>
+  <data name="VentoyAdulterado" xml:space="preserve">
+    <value>Ventoy2Disk.exe was changed and will not be used. Reinstall the app.</value>
+  </data>
+  <data name="VentoySemResultado" xml:space="preserve">
+    <value>Ventoy closed without saying whether it finished. See the log.</value>
+  </data>
+  <data name="VentoySemAdmin" xml:space="preserve">
+    <value>Ventoy ran without administrator permission and could not open the USB drive. If User Account Control (UAC) is turned off on this PC, close BB Maker and open it with "Run as administrator".</value>
+  </data>
+  <data name="VentoyFalhou" xml:space="preserve">
+    <value>Ventoy could not write the USB drive. {0}</value>
+    <comment>{0}: linha de erro do log do Ventoy</comment>
+  </data>
+</root>

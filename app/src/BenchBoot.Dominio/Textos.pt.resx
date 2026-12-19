@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Português (Brasil, Portugal e demais). -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CatalogoIdRepetido" xml:space="preserve">
+    <value>A ISO "{0}" aparece duas vezes.</value>
+    <comment>{0}: id da ISO</comment>
+  </data>
+  <data name="CatalogoArquivoRepetido" xml:space="preserve">
+    <value>O arquivo "{0}" aparece duas vezes.</value>
+    <comment>{0}: nome do arquivo</comment>
+  </data>
+  <data name="IsoIdentificacaoVazia" xml:space="preserve">
+    <value>A ISO precisa de identificador e nome.</value>
+  </data>
+  <data name="IsoArquivoInvalido" xml:space="preserve">
+    <value>O nome de arquivo "{0}" não é uma ISO válida na raiz do pendrive.</value>
+    <comment>{0}: nome do arquivo</comment>
+  </data>
+  <data name="IsoHashInvalido" xml:space="preserve">
+    <value>A ISO {0} está sem um SHA-256 válido.</value>
+    <comment>{0}: nome da ISO</comment>
+  </data>
+  <data name="IsoTamanhoZero" xml:space="preserve">
+    <value>A ISO {0} está com tamanho zero.</value>
+    <comment>{0}: nome da ISO</comment>
+  </data>
+  <data name="MenuVazio" xml:space="preserve">
+    <value>Escolha pelo menos uma ISO para o menu.</value>
+  </data>
+  <data name="MenuTempoInvalido" xml:space="preserve">
+    <value>O tempo do menu vai de 0 a 3600 segundos.</value>
+  </data>
+  <data name="MenuPadraoForaDoMenu" xml:space="preserve">
+    <value>A ISO padrão "{0}" não está no menu.</value>
+    <comment>{0}: ISO padrão</comment>
+  </data>
+  <data name="RegistroInvalido" xml:space="preserve">
+    <value>O benchboot.json do pendrive está danificado. Monte o pendrive do zero.</value>
+  </data>
+  <data name="DiscoDoSistema" xml:space="preserve">
+    <value>Este é o disco do Windows deste PC e nunca pode ser usado.</value>
+  </data>
+  <data name="DiscoNaoUsb" xml:space="preserve">
+    <value>Só pendrives USB podem ser usados.</value>
+  </data>
+  <data name="DiscoNaoRemovivel" xml:space="preserve">
+    <value>Este disco USB não é removível (parece um HD externo).</value>
+  </data>
+  <data name="DiscoPequenoDemais" xml:space="preserve">
+    <value>O pendrive precisa ter pelo menos 8 GB.</value>
+  </data>
+</root>
