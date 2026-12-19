@@ -36,7 +36,7 @@ Microsoft pelo Fido, que vem sem as atualizações do mês (`-Fonte Microsoft` f
 Em **Actions > Release do BB Maker > Run workflow**, na `main`, informe a versão sem o
 prefixo (`0.1.0`; com sufixo, como `0.2.0-beta.1`, sai como *pre-release*). O workflow
 roda os testes, baixa o Ventoy fixado em `app/build/ventoy.json` e confere o SHA-256,
-embute no app o hash do `Ventoy2Disk.exe`, gera um `BenchBoot.exe` autocontido, o SBOM
+embute no app o hash do `Ventoy2Disk.exe`, gera o app autocontido (pasta com o `BenchBoot.exe` e o runtime do .NET), testa se ele abre, gera o SBOM
 e a procedência, e só então cria a tag e o Release. Para trocar a versão do Ventoy,
 atualize `versao`, `arquivo`, `endereco`, `pasta`, `codigoFonte` e `sha256` (o publicado
 em `sha256.txt` do Release oficial do Ventoy) num PR.
