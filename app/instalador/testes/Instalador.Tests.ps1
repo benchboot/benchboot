@@ -73,6 +73,20 @@ BeforeAll {
         while ((Test-Path $Pasta) -and (Get-Date) -lt $limite) { Start-Sleep -Milliseconds 500 }
     }
 
+    # Mostra onde as coisas foram parar, para entender uma falha sem baixar o artefato.
+    function Write-Diagnostico {
+        Write-Host "Conta: $([Security.Principal.WindowsIdentity]::GetCurrent().Name); admin: $EhAdmin"
+        Write-Host "USERPROFILE=$env:USERPROFILE LOCALAPPDATA=$env:LOCALAPPDATA APPDATA=$env:APPDATA"
+        Write-Host "Programs=$([Environment]::GetFolderPath('Programs', 'DoNotVerify')) Desktop=$([Environment]::GetFolderPath('DesktopDirectory', 'DoNotVerify'))"
+        Write-Host "Pasta esperada: $Pasta (existe: $(Test-Path $Pasta)); atalho: $Atalho (existe: $(Test-Path $Atalho))"
+        foreach ($raiz in 'HKCU:\Software', 'HKLM:\Software', 'HKLM:\Software\WOW6432Node') {
+            Get-ChildItem "$raiz\Microsoft\Windows\CurrentVersion\Uninstall" -ErrorAction SilentlyContinue |
+                Where-Object { $_.PSChildName -like '*AE7231C5*' } | ForEach-Object { Write-Host "Registro: $($_.Name)" }
+        }
+        $log = Join-Path $Logs "instalar-$Modo.log"
+        if (Test-Path $log) { Get-Content $log | Select-String -Pattern 'registry|Registry|uninstall|Uninstall|Creating shortcut|Directory for uninstall|admin|Admin' | Select-Object -Last 40 | ForEach-Object { Write-Host "log: $_" } }
+    }
+
     $script:Versao = $env:BB_VERSAO
     if (-not $Versao) { throw 'BB_VERSAO é obrigatória.' }
 }
@@ -85,6 +99,7 @@ Describe 'Instalador do BB Maker (modo <_>)' -ForEach @($modo) {
         }
         if (Test-Path $ChaveArp) { throw "Já existe um BB Maker instalado ($ChaveArp). Desinstale antes do teste." }
         Install-BBMaker $Setup
+        Write-Diagnostico
     }
 
     AfterAll {
