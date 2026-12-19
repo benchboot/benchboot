@@ -88,7 +88,8 @@ ptbr.TituloAtualizar=Atualizar o BB Maker
 ptbr.SubtituloAtualizar=Instala a versão %1 por cima da %2, na mesma pasta. Seus dados ficam.
 ptbr.ElevacaoNegada=O Windows não deu permissão de administrador. Escolha "Só para mim" ou tente de novo.
 ptbr.AbrirAgora=Abrir o BB Maker agora
-ptbr.ApagarDados=Apagar também os dados do BB Maker desta conta (sessão, histórico e ISOs baixadas)?%n%n%1
+ptbr.ApagarDados=Apagar também a sessão, o histórico e os registros do BB Maker desta conta?%nAs ISOs já baixadas ficam guardadas para a próxima instalação.%n%n%1
+ptbr.ApagarCache=Apagar também as ISOs já baixadas?%nSe for reinstalar o BB Maker, deixe-as: assim ele não baixa tudo de novo.%n%n%1
 en.TituloEscolha=Install BB Maker
 en.SubtituloEscolha=Builds the service USB drive with Ventoy and the BenchBoot ISOs.
 en.SoParaMim=Just for me (recommended)
@@ -104,7 +105,8 @@ en.TituloAtualizar=Update BB Maker
 en.SubtituloAtualizar=Installs version %1 over %2, in the same folder. Your data stays.
 en.ElevacaoNegada=Windows did not grant administrator permission. Choose "Just for me" or try again.
 en.AbrirAgora=Open BB Maker now
-en.ApagarDados=Also delete BB Maker data for this account (session, history and downloaded ISOs)?%n%n%1
+en.ApagarDados=Also delete BB Maker session, history and logs for this account?%nDownloaded ISOs are kept for the next installation.%n%n%1
+en.ApagarCache=Also delete the downloaded ISOs?%nIf you will reinstall BB Maker, keep them: it will not download everything again.%n%n%1
 
 [Files]
 Source: "{#PastaApp}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -329,16 +331,45 @@ begin
     Confirm := False;
 end;
 
+{ Apaga tudo em Dados menos a pasta Cache (as ISOs baixadas). }
+procedure ApagarMenosOCache(const Dados: String);
+var
+  Busca: TFindRec;
+  Caminho: String;
+begin
+  if not FindFirst(Dados + '\*', Busca) then
+    Exit;
+  try
+    repeat
+      if (Busca.Name <> '.') and (Busca.Name <> '..') and (CompareText(Busca.Name, 'Cache') <> 0) then
+      begin
+        Caminho := Dados + '\' + Busca.Name;
+        if Busca.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0 then
+          DelTree(Caminho, True, True, True)
+        else
+          DeleteFile(Caminho);
+      end;
+    until not FindNext(Busca);
+  finally
+    FindClose(Busca);
+  end;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
-  Dados: String;
+  Dados, Cache: String;
 begin
-  { Os dados do usuário só saem se ele pedir; no modo silencioso ficam. }
+  { Os dados do usuário só saem se ele pedir; no modo silencioso ficam.
+    As ISOs baixadas (Cache) têm pergunta própria: por padrão ficam, para a reinstalação não baixar de novo. }
   if CurUninstallStep <> usPostUninstall then
     Exit;
   Dados := ExpandConstant('{localappdata}\BenchBoot');
   if UninstallSilent or not DirExists(Dados) then
     Exit;
   if MsgBox(FmtMessage(CustomMessage('ApagarDados'), [Dados]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-    DelTree(Dados, True, True, True);
+    ApagarMenosOCache(Dados);
+  Cache := Dados + '\Cache';
+  if DirExists(Cache) and
+     (MsgBox(FmtMessage(CustomMessage('ApagarCache'), [Cache]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
+    DelTree(Cache, True, True, True);
 end;

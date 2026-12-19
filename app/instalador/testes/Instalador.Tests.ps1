@@ -165,10 +165,12 @@ Describe 'Instalador do BB Maker (modo <_>)' -ForEach @($modo) {
             Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -eq 'BB Maker' }).Count | Should -Be 1
     }
 
-    It 'desinstala sem deixar pasta, atalhos nem registro, e mantém os dados do usuário' {
-        New-Item -ItemType Directory -Force $Dados | Out-Null
+    It 'desinstala sem deixar pasta, atalhos nem registro, e mantém os dados e as ISOs baixadas' {
+        New-Item -ItemType Directory -Force (Join-Path $Dados 'Cache') | Out-Null
         $marca = Join-Path $Dados 'teste-instalador.txt'
+        $iso = Join-Path $Dados 'Cache\teste-instalador.iso'
         Set-Content $marca 'fica'
+        Set-Content $iso 'fica'
         try {
             Uninstall-BBMaker
             $Pasta | Should -Not -Exist
@@ -176,8 +178,9 @@ Describe 'Instalador do BB Maker (modo <_>)' -ForEach @($modo) {
             $AtalhoMesa | Should -Not -Exist
             $ChaveArp | Should -Not -Exist
             $marca | Should -Exist
+            $iso | Should -Exist
         }
-        finally { Remove-Item $marca -ErrorAction SilentlyContinue }
+        finally { Remove-Item $marca, $iso -ErrorAction SilentlyContinue }
     }
 }
 
@@ -191,11 +194,18 @@ Describe 'Atualização por cima (modo <_>)' -ForEach @($modo) -Skip:(-not $temA
         if (Test-Path $ChaveArp) { Uninstall-BBMaker }
     }
 
-    It 'a versão nova vai para a mesma pasta e troca a versão registrada' {
-        (Get-ItemProperty $ChaveArp).DisplayVersion | Should -Be $env:BB_VERSAO_ANTERIOR
-        Install-BBMaker $Setup
-        (Get-ItemProperty $ChaveArp).DisplayVersion | Should -Be $Versao
-        (Get-ItemProperty $ChaveArp).InstallLocation.TrimEnd('\') | Should -Be $Pasta
-        $ChaveArpOutra | Should -Not -Exist
+    It 'a versão nova vai para a mesma pasta, troca a versão registrada e mantém as ISOs baixadas' {
+        New-Item -ItemType Directory -Force (Join-Path $Dados 'Cache') | Out-Null
+        $iso = Join-Path $Dados 'Cache\teste-atualizacao.iso'
+        Set-Content $iso 'fica'
+        try {
+            (Get-ItemProperty $ChaveArp).DisplayVersion | Should -Be $env:BB_VERSAO_ANTERIOR
+            Install-BBMaker $Setup
+            (Get-ItemProperty $ChaveArp).DisplayVersion | Should -Be $Versao
+            (Get-ItemProperty $ChaveArp).InstallLocation.TrimEnd('\') | Should -Be $Pasta
+            $ChaveArpOutra | Should -Not -Exist
+            $iso | Should -Exist
+        }
+        finally { Remove-Item $iso -ErrorAction SilentlyContinue }
     }
 }
