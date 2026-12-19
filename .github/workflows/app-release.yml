@@ -1,6 +1,6 @@
 # Publica o BB Maker num Release "app-vX.Y.Z" (regras de versão em CONTRIBUTING.md).
 # Roda só a pedido, a partir da main: testa, empacota o app com o Ventoy fixado em
-# app/build/ventoy.json, gera o SBOM e a procedência, cria a tag e o Release.
+# app/build/ventoy.json e o instalador, gera o SBOM e a procedência, cria a tag e o Release.
 # Toda ação de terceiros é fixada por SHA do commit; o comentário mostra a versão.
 name: Release do BB Maker
 
@@ -80,61 +80,43 @@ jobs:
 
       # O Ventoy vai junto do app, sem modificação. O zip é conferido pelo SHA-256 fixado
       # e o hash do Ventoy2Disk.exe extraído vai embutido no app, que se recusa a rodar
-      # um Ventoy2Disk.exe diferente.
+      # um Ventoy2Disk.exe diferente. Os mesmos scripts rodam em todo PR (job instalador do app.yml).
       - name: Baixar o Ventoy fixado e conferir o hash
         id: ventoy
         run: |
-          $v = Get-Content app/build/ventoy.json -Raw | ConvertFrom-Json
-          $zip = Join-Path $env:RUNNER_TEMP $v.arquivo
-          Invoke-WebRequest -Uri $v.endereco -OutFile $zip
-          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($hash -ne $v.sha256) {
-            Write-Output "::error::SHA-256 do $($v.arquivo) não confere: $hash (esperado $($v.sha256))."
-            exit 1
-          }
-          $destino = Join-Path $env:RUNNER_TEMP 'ventoy-extraido'
-          Expand-Archive $zip -DestinationPath $destino
-          $pasta = Join-Path $destino $v.pasta
-          $exe = (Get-FileHash (Join-Path $pasta 'Ventoy2Disk.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
-          Write-Output "Ventoy $($v.versao) conferido; Ventoy2Disk.exe = $exe"
-          "pasta=$pasta" >> $env:GITHUB_OUTPUT
-          "exe=$exe" >> $env:GITHUB_OUTPUT
-          "versao=$($v.versao)" >> $env:GITHUB_OUTPUT
-          "fonte=$($v.codigoFonte)" >> $env:GITHUB_OUTPUT
+          $v = ./app/build/Obter-Ventoy.ps1 -Destino (Join-Path $env:RUNNER_TEMP 'ventoy-extraido')
+          "pasta=$($v.Pasta)" >> $env:GITHUB_OUTPUT
+          "exe=$($v.Sha256Exe)" >> $env:GITHUB_OUTPUT
+          "versao=$($v.Versao)" >> $env:GITHUB_OUTPUT
+          "fonte=$($v.CodigoFonte)" >> $env:GITHUB_OUTPUT
 
-      # Pasta autocontida (o técnico não precisa instalar o .NET). Sem arquivo único: o WPF
-      # não carrega o DirectWriteForwarder.dll de dentro do bundle, e extrair DLLs para o Temp
-      # do usuário a cada execução abriria espaço para trocá-las.
-      - name: Publicar o app (win-x64, pasta autocontida)
-        working-directory: app
+      - name: Publicar o app (win-x64, pasta autocontida, com Ventoy e licenças)
         env:
           VERSAO: ${{ inputs.versao }}
           SHA_VENTOY: ${{ steps.ventoy.outputs.exe }}
+          VENTOY: ${{ steps.ventoy.outputs.pasta }}
           SAIDA: ${{ runner.temp }}/pacote/${{ steps.versao.outputs.nome }}
-        # Restore separado, travado no lock file (que já tem a seção win-x64), e publish sem restore.
-        run: |
-          dotnet restore src/BenchBoot.App/BenchBoot.App.csproj -r win-x64 --locked-mode
-          dotnet publish src/BenchBoot.App/BenchBoot.App.csproj -c Release -r win-x64 --self-contained --no-restore `
-            -p:DebugType=embedded "-p:Version=$env:VERSAO" "-p:Sha256DoVentoy=$env:SHA_VENTOY" -o $env:SAIDA
+        run: ./app/build/Publicar-App.ps1 -Versao $env:VERSAO -Saida $env:SAIDA -PastaVentoy $env:VENTOY -Sha256Ventoy $env:SHA_VENTOY
 
-      - name: Montar o pacote (app, Ventoy, licenças)
+      - name: Montar o zip portátil e o instalador
         id: pacote
         env:
           NOME: ${{ steps.versao.outputs.nome }}
-          VENTOY: ${{ steps.ventoy.outputs.pasta }}
+          VERSAO: ${{ inputs.versao }}
         run: |
-          $raiz = Join-Path $env:RUNNER_TEMP 'pacote'
-          $app = Join-Path $raiz $env:NOME
-          Copy-Item $env:VENTOY (Join-Path $app 'ventoy') -Recurse
-          Copy-Item LICENSE, THIRD-PARTY-NOTICES.md $app
+          $app = Join-Path $env:RUNNER_TEMP "pacote/$env:NOME"
           $saida = Join-Path $env:RUNNER_TEMP 'release'
           New-Item -ItemType Directory $saida | Out-Null
-          $zip = Join-Path $saida "$env:NOME.zip"
-          Compress-Archive -Path $app -DestinationPath $zip -CompressionLevel Optimal
-          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  $env:NOME.zip" | Set-Content -NoNewline -Encoding ascii "$zip.sha256"
+          Compress-Archive -Path $app -DestinationPath (Join-Path $saida "$env:NOME.zip") -CompressionLevel Optimal
+          $iscc = ./app/build/Obter-InnoSetup.ps1 -Destino (Join-Path $env:RUNNER_TEMP 'inno')
+          $setup = ./app/instalador/Construir-Instalador.ps1 -Iscc $iscc -Versao $env:VERSAO -PastaApp $app -Saida $saida
+          foreach ($arquivo in (Join-Path $saida "$env:NOME.zip"), $setup) {
+            $hash = (Get-FileHash $arquivo -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $(Split-Path $arquivo -Leaf)" | Set-Content -NoNewline -Encoding ascii "$arquivo.sha256"
+          }
           "saida=$saida" >> $env:GITHUB_OUTPUT
           "exe=$(Join-Path $app 'BenchBoot.exe')" >> $env:GITHUB_OUTPUT
+          "setup=$setup" >> $env:GITHUB_OUTPUT
 
       # O pacote precisa abrir de verdade: o app sobe a janela e fica vivo por 15 s, sem
       # exceção não tratada no log de eventos do Windows.
@@ -165,6 +147,8 @@ jobs:
           dotnet CycloneDX src/BenchBoot.App/BenchBoot.App.csproj `
             --output $env:SAIDA --filename "BB-Maker-$env:VERSAO.cdx.json" --output-format Json `
             --set-name 'BB Maker' --set-version $env:VERSAO --disable-package-restore
+          # O SBOM do .NET não vê o que vai junto no pacote: Ventoy e o runtime do Inno Setup.
+          ./build/Completar-Sbom.ps1 -Sbom (Join-Path $env:SAIDA "BB-Maker-$env:VERSAO.cdx.json")
 
       - name: Gerar a attestation de procedência
         id: procedencia
@@ -172,6 +156,7 @@ jobs:
         with:
           subject-path: |
             ${{ steps.pacote.outputs.saida }}/*.zip
+            ${{ steps.pacote.outputs.setup }}
             ${{ steps.pacote.outputs.exe }}
 
       - name: Escrever as notas do Release
@@ -185,21 +170,30 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           $hash = (Get-Content "$env:SAIDA/$env:NOME.zip.sha256").Split(' ')[0]
+          $hashSetup = (Get-Content "$env:SAIDA/$env:NOME-setup.exe.sha256").Split(' ')[0]
           @"
-          BB Maker $env:VERSAO para Windows 10 e 11 (x64). Descompacte e rode ``BenchBoot.exe``: o Windows só pede administrador na hora de gravar o pendrive.
+          BB Maker $env:VERSAO para Windows 10 e 11 (x64).
+
+          **Instalador (recomendado):** rode ``$env:NOME-setup.exe``. Por padrão instala só para você, sem pedir administrador; escolha "Para todos os usuários" se quiser em Arquivos de Programas. Desinstale por Configurações › Aplicativos instalados.
+          Instalação silenciosa: ``$env:NOME-setup.exe /VERYSILENT /CURRENTUSER`` (ou ``/ALLUSERS``; ``/ATALHO=1`` cria o atalho na área de trabalho).
+
+          **Portátil:** descompacte o zip e rode ``BenchBoot.exe``.
+
+          Nos dois casos o app roda como usuário comum: o Windows só pede administrador na hora de gravar o pendrive.
 
           | Arquivo | SHA-256 |
           | --- | --- |
+          | ``$env:NOME-setup.exe`` | ``$hashSetup`` |
           | ``$env:NOME.zip`` | ``$hash`` |
 
-          **Conferir a origem:** ``gh attestation verify $env:NOME.zip -R $env:REPO``
+          **Conferir a origem:** ``gh attestation verify $env:NOME-setup.exe -R $env:REPO`` (ou o ``.zip``)
           (ou use ``procedencia.intoto.jsonl`` deste Release). O SBOM CycloneDX está em ``BB-Maker-$env:VERSAO.cdx.json``.
 
           **Ainda sem assinatura de código:** o Windows SmartScreen pode avisar na primeira execução.
 
           **Ventoy $env:VENTOY** (GPL-3.0) vai junto, sem modificação, na pasta ``ventoy``
           (``Ventoy2Disk.exe`` SHA-256 ``$env:VENTOY_EXE``). Código-fonte: $env:VENTOY_FONTE.
-          Licenças de terceiros em ``THIRD-PARTY-NOTICES.md``.
+          Licenças de terceiros em ``THIRD-PARTY-NOTICES.md``. O instalador é feito com o Inno Setup (licença própria, permissiva).
           "@ | Set-Content -Encoding utf8 (Join-Path $env:RUNNER_TEMP 'NOTAS.md')
 
       - name: Criar a tag e o Release

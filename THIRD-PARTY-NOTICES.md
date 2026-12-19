@@ -73,9 +73,14 @@ O app também usa o [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/
 
 ## 6. BB Maker nos Releases (`app-vX.Y.Z`)
 
-O pacote `BB-Maker-X.Y.Z-win-x64.zip` leva o app (código MIT deste repositório), o runtime
+O pacote `BB-Maker-X.Y.Z-win-x64.zip` e o instalador `BB-Maker-X.Y.Z-win-x64-setup.exe` levam o app (código MIT deste repositório), o runtime
 do .NET embutido (MIT, da .NET Foundation) e, na pasta `ventoy/`, o
 [Ventoy](https://www.ventoy.net) (GPL-3.0) **sem nenhuma alteração**. A versão e o SHA-256
 do Ventoy ficam fixados em [`app/build/ventoy.json`](app/build/ventoy.json); o código-fonte
 correspondente está no endereço `codigoFonte` desse arquivo e vale a oferta da seção 3.
 A lista completa de pacotes do app vai em cada Release, no SBOM `BB-Maker-X.Y.Z.cdx.json`.
+
+O instalador é gerado com o [Inno Setup](https://jrsoftware.org/isinfo.php), de Jordan Russell
+e Martijn Laan, sob a [licença do Inno Setup](https://jrsoftware.org/files/is/license.txt)
+(permissiva, permite uso comercial). O código do instalador e do desinstalador vem do Inno
+Setup; a versão e o SHA-256 ficam fixados em [`app/build/inno.json`](app/build/inno.json).
