@@ -123,7 +123,7 @@ public sealed class VentoyPelaLinhaDeComando(
     private Resultado MotivoDaFalha()
     {
         var linhas = LinhasDaUltimaExecucao();
-        if (linhas.Any(l => l.Contains(AcessoNegado, StringComparison.Ordinal)))
+        if (linhas.Any(l => l.EndsWith(AcessoNegado, StringComparison.Ordinal) || l.Contains(AcessoNegado + " ", StringComparison.Ordinal)))
         {
             return Resultado.Falhou("ventoy.sem-admin",
                 "O Ventoy rodou sem permissão de administrador e não conseguiu abrir o pendrive. "

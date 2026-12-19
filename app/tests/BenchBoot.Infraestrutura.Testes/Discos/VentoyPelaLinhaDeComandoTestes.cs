@@ -132,7 +132,8 @@ public sealed class VentoyPelaLinhaDeComandoTestes : IDisposable
             "[1] Ventoy CLI install PhyDrive:1",
             "[2] Create file status:5",
             "[3] Ventoy CLI update PhyDrive:1",
-            "[4] [ERROR] Disk is not USB"));
+            "[4] Create file status:50",
+            "[5] [ERROR] Disk is not USB"));
 
         (await Ventoy.AtualizarAsync(Pendrive, new OpcoesDoVentoy(true, true), null)).Erro!.Codigo.ShouldBe("ventoy.falhou");
     }
