@@ -18,6 +18,17 @@ Portuguese ([README.md](README.md)); this page is a short English overview.
 No cracked or "activated" software: only free/open-source tools, freeware allowed for
 commercial use, or licensed tools.
 
+## What is open and what is separate
+
+**Open and free, including for commercial use:** BB Maker, BB Live, BB Diag and everything on
+the drive, under the [MIT License](LICENSE). No account, no data sent anywhere, and the tests
+run offline. Reports are saved in the `Laudos` folder on the drive itself.
+
+**BenchBoot Cloud *(coming later)*:** a paid online service by Fabrintek, separate from this
+repository and not covered by the MIT License. It will bring together reports with the
+shop's own branding, the history of each device and sending the report to the customer. The
+open core does not depend on it.
+
 ## Use and build
 
 - Download images from the [Releases](https://github.com/benchboot/benchboot/releases);
