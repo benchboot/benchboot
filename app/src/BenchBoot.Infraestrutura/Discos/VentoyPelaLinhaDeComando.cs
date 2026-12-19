@@ -25,6 +25,9 @@ public sealed class VentoyPelaLinhaDeComando(
     private const string ArquivoDeProgresso = "cli_percent.txt";
     private const string ArquivoDeLog = "cli_log.txt";
 
+    /// <summary>O Windows recusou abrir o disco (ERROR_ACCESS_DENIED): o Ventoy rodou sem administrador.</summary>
+    private const string AcessoNegado = "status:5";
+
     // ERROR_CANCELLED: o técnico clicou em "Não" no pedido de elevação do Windows.
     private const int ElevacaoCancelada = 1223;
 
@@ -113,12 +116,32 @@ public sealed class VentoyPelaLinhaDeComando(
     {
         "0" => Resultado.Sucedeu(),
         null => Resultado.Falhou("ventoy.sem-resultado", "O Ventoy fechou sem dizer se terminou. Veja o registro."),
-        _ => Resultado.Falhou("ventoy.falhou", $"O Ventoy não conseguiu gravar o pendrive. {UltimaLinhaDoLog()}".TrimEnd()),
+        _ => MotivoDaFalha(),
     };
 
-    private string UltimaLinhaDoLog() =>
-        LerTexto(ArquivoDeLog)?.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .LastOrDefault() ?? string.Empty;
+    /// <summary>Explica a falha pelo log desta execução (o Ventoy acrescenta ao mesmo cli_log.txt a cada vez).</summary>
+    private Resultado MotivoDaFalha()
+    {
+        var linhas = LinhasDaUltimaExecucao();
+        if (linhas.Any(l => l.EndsWith(AcessoNegado, StringComparison.Ordinal) || l.Contains(AcessoNegado + " ", StringComparison.Ordinal)))
+        {
+            return Resultado.Falhou("ventoy.sem-admin",
+                "O Ventoy rodou sem permissão de administrador e não conseguiu abrir o pendrive. "
+                + "Se o Controle de Conta de Usuário (UAC) estiver desligado neste PC, feche o BB Maker e abra com \"Executar como administrador\".");
+        }
+
+        var motivo = linhas.FirstOrDefault(l => l.Contains("[ERROR]", StringComparison.Ordinal) && !l.Contains("CLI FAILED", StringComparison.Ordinal))
+            ?? linhas.LastOrDefault() ?? string.Empty;
+        return Resultado.Falhou("ventoy.falhou", $"O Ventoy não conseguiu gravar o pendrive. {motivo}".TrimEnd());
+    }
+
+    private List<string> LinhasDaUltimaExecucao()
+    {
+        var linhas = LerTexto(ArquivoDeLog)?.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+        var inicio = Array.FindLastIndex(linhas, l => l.Contains("] Ventoy CLI install", StringComparison.Ordinal)
+            || l.Contains("] Ventoy CLI update", StringComparison.Ordinal));
+        return [.. linhas.Skip(Math.Max(0, inicio))];
+    }
 
     private string? LerTexto(string arquivo)
     {

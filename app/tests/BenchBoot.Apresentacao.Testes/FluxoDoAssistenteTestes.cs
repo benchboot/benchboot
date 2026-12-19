@@ -297,6 +297,28 @@ public class FluxoDoAssistenteTestes
     }
 
     [Fact]
+    public async Task Montagem_VentoyChegaA100EFalha_EtapaFicaComoFalhou()
+    {
+        _ambiente.Ventoy.InstalarAsync(default!, default!, default).ReturnsForAnyArgs(c =>
+        {
+            c.Arg<IProgress<int>?>()!.Report(100);
+            return Task.FromResult(Resultado.Falhou("ventoy.falhou", "O Ventoy não conseguiu gravar o pendrive."));
+        });
+        var janela = await _ambiente.JanelaIniciadaAsync();
+        janela.Inicio.PrepararNovoCommand.Execute(null);
+        var pendrive = (PendriveViewModel)janela.TelaAtual;
+        pendrive.Confirmacao = "F";
+        pendrive.AvancarCommand.Execute(null);
+        ((ConteudoViewModel)janela.TelaAtual).MontarCommand.Execute(null);
+
+        var montagem = janela.TelaAtual.ShouldBeOfType<MontagemViewModel>();
+        montagem.Erro!.ShouldStartWith("O Ventoy não conseguiu gravar");
+        montagem.Etapas[0].Estado.ShouldBe(EstadoNaTela.Falhou);
+        montagem.Etapas[0].Situacao.ShouldBe("Interrompido");
+        montagem.TextoDoAndamento.ShouldBe("0% concluído");
+    }
+
+    [Fact]
     public async Task Montagem_AcompanhaVentoyArquivosEEtapas()
     {
         var porta = new TaskCompletionSource<Resultado>();

@@ -158,7 +158,9 @@ public sealed partial class MontagemViewModel : ObservableObject, IDisposable
         switch (aviso.Etapa)
         {
             case EtapaDaMontagem.Ventoy when _ventoy is not null:
-                Andar(_ventoy, aviso.Feito >= 100 ? null : $"{aviso.Feito}%");
+                // Só o aviso final da montagem (com a linha "Ventoy instalado") conclui a etapa:
+                // o Ventoy chega a 100% mesmo quando falha no fim.
+                Andar(_ventoy, aviso.Linha is not null ? null : $"{aviso.Feito}%");
                 break;
             case EtapaDaMontagem.Isos:
                 Concluir(_ventoy);
