@@ -149,8 +149,8 @@ jobs:
 
   codeql:
     name: Análise estática de segurança (CodeQL)
-    needs: escopo
-    if: needs.escopo.outputs.rodar == 'true'
+    # Roda em todo PR, mesmo sem mudança em app/: a regra da main exige um resultado
+    # do CodeQL de C# para cada commit, senão o merge fica travado.
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -217,12 +217,16 @@ jobs:
             echo "::error::Falha ao detectar alterações em app/ (status: $ESCOPO)."
             exit 1
           fi
+          if [ "$CODEQL" != "success" ]; then
+            echo "::error::Job 'codeql' não passou (status: $CODEQL)."
+            exit 1
+          fi
           if [ "$RODAR" != "true" ]; then
-            echo "Nenhuma alteração em app/: verificação do app dispensada."
+            echo "Nenhuma alteração em app/: build, testes e dependências dispensados."
             exit 0
           fi
           falha=0
-          for par in "build-e-testes:$BUILD" "dependencias:$DEPS" "codeql:$CODEQL"; do
+          for par in "build-e-testes:$BUILD" "dependencias:$DEPS"; do
             nome="${par%%:*}"
             res="${par#*:}"
             if [ "$res" != "success" ]; then
