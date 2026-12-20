@@ -195,6 +195,7 @@ end;
 
 procedure CriarPaginaEscolha;
 var
+  EscolhaDoAtalho: String;
   Topo, Recuo: Integer;
   PastaDoUsuario, PastaDeTodos: String;
 begin
@@ -220,8 +221,12 @@ begin
   AtalhoNaMesa.Width := PaginaEscolha.SurfaceWidth div 2;
   AtalhoNaMesa.Height := ScaleY(20);
   AtalhoNaMesa.Caption := CustomMessage('AtalhoNaMesa');
-  { Na instalação silenciosa (e na reaberta com administrador) a escolha vem por /ATALHO=1. }
-  AtalhoNaMesa.Checked := ExpandConstant('{param:ATALHO|0}') = '1';
+  { A escolha vem por /ATALHO=1 (instalação silenciosa e a reaberta com administrador); sem ele,
+    vale a escolha da instalação anterior, guardada no registro de desinstalação. }
+  EscolhaDoAtalho := ExpandConstant('{param:ATALHO|}');
+  if EscolhaDoAtalho = '' then
+    EscolhaDoAtalho := GetPreviousData('AtalhoNaMesa', '0');
+  AtalhoNaMesa.Checked := EscolhaDoAtalho = '1';
 
   LinkOutraPasta := TNewStaticText.Create(PaginaEscolha);
   LinkOutraPasta.Parent := PaginaEscolha.Surface;
@@ -268,6 +273,14 @@ begin
   WizardForm.FinishedLabel.Width := WizardForm.FinishedHeadingLabel.Width;
   WizardForm.RunList.Left := WizardForm.FinishedHeadingLabel.Left;
   WizardForm.RunList.Width := WizardForm.FinishedHeadingLabel.Width;
+end;
+
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  if AtalhoNaMesa.Checked then
+    SetPreviousData(PreviousDataKey, 'AtalhoNaMesa', '1')
+  else
+    SetPreviousData(PreviousDataKey, 'AtalhoNaMesa', '0');
 end;
 
 function InitializeSetup: Boolean;
