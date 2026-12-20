@@ -43,6 +43,7 @@ open core does not depend on it.
   [issues](https://github.com/benchboot/benchboot/issues). Contribution rules:
   [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese).
 - Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+- See [PRIVACY.md](PRIVACY.md) and [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for privacy and code signing policies.
 
 ## License
 
