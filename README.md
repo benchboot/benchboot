@@ -16,6 +16,8 @@ dia. Nada pirata: só software livre, gratuito para uso comercial ou licenciado.
 [Arquitetura](docs/arquitetura.md) ·
 [Roteiro de testes](docs/roteiro-de-testes.md) ·
 [Como contribuir](CONTRIBUTING.md) ·
+[Privacidade](PRIVACY.md) ·
+[Assinatura de código](CODE_SIGNING_POLICY.md) ·
 [English](README.en.md)
 
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
