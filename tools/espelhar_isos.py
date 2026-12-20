@@ -46,6 +46,16 @@ def asset_github(repo: str, padrao: str) -> tuple[str, str, str]:
     raise SystemExit(f"Nenhum asset em {repo} {dados['tagName']} casa com {padrao!r}")
 
 
+def formatar_nota(iso: dict, versao: str, nome_arquivo: str) -> str:
+    linha = f"- **{iso['nome']}** {versao} ({iso['licenca']}): `{nome_arquivo}`"
+    codigo_fonte = iso.get("codigoFonte", "")
+    if codigo_fonte:
+        if not codigo_fonte.startswith("https://"):
+            raise SystemExit(f"codigoFonte inválido para {iso['nome']}: {codigo_fonte!r} (use https://)")
+        linha += f" — [código-fonte]({codigo_fonte})"
+    return linha
+
+
 def main() -> None:
     cfg = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     saida = Path(sys.argv[2])
@@ -64,7 +74,8 @@ def main() -> None:
 
     (saida / "SHA256SUMS").write_text("\n".join(linhas) + "\n", encoding="utf-8")
     texto = ("ISOs de terceiros espelhadas das fontes oficiais. Confira com `SHA256SUMS`.\n\n"
-             + "\n".join(notas) + "\n")
+             + "\n".join(notas) + "\n\n"
+             "Oferta de código-fonte (GPL) e avisos completos em `THIRD-PARTY-NOTICES.md`.\n")
     if falhas:
         texto += "\n**Não espelhadas nesta execução:**\n\n" + "\n".join(falhas) + "\n"
         (saida / "FALHAS").write_text("\n".join(falhas) + "\n", encoding="utf-8")
@@ -111,7 +122,7 @@ def processar(iso: dict, saida: Path) -> tuple[str, str]:
 
     print(f"  ok {arquivo.name} {tamanho / 1024**2:.0f} MB {soma}")
     return (f"{soma}  {arquivo.name}",
-            f"- **{iso['nome']}** {versao} ({iso['licenca']}): `{arquivo.name}`")
+            formatar_nota(iso, versao, arquivo.name))
 
 
 if __name__ == "__main__":

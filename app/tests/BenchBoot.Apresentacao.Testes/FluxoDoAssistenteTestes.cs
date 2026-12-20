@@ -45,6 +45,20 @@ public class FluxoDoAssistenteTestes
     }
 
     [Fact]
+    public async Task Inicio_PendriveEmDia_NaoOfereceAtualizar()
+    {
+        _ambiente.Estado('E', new EstadoDoPendrive(Tamanho.DeGiB(40), TemVentoy: true, new Dominio.Montagem.RegistroDoPendrive("v0.1.0", _ambiente.Relogio.Agora, [])));
+
+        var inicio = (await _ambiente.JanelaIniciadaAsync()).Inicio;
+
+        inicio.Selecionado!.Disco.ShouldBe(Ambiente.Antigo);
+        inicio.Selecionado.Selo.ShouldBe("Em dia");
+        inicio.TextoDeAtualizar.ShouldBe("E: já está em v0.1.0");
+        inicio.AtualizarPendriveCommand.CanExecute(null).ShouldBeFalse();
+        inicio.PrepararNovoCommand.CanExecute(null).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Inicio_ComHistorico_MostraAsUltimas()
     {
         _ambiente.Historico.Ler().Returns([

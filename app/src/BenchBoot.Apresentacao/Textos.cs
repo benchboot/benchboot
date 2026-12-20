@@ -92,6 +92,10 @@ public static class Textos
     /// <summary>The next USB drive is built without downloading again.</summary>
     public static string CacheExplicacao => Obter("CacheExplicacao");
 
+    /// <summary>{0} is already on {1}</summary>
+    public static string PendriveJaEmDia(object? arg0, object? arg1) =>
+        string.Format(CultureInfo.CurrentCulture, Obter("PendriveJaEmDia"), arg0, arg1);
+
     /// <summary>Update USB drive</summary>
     public static string AtualizarPendrive => Obter("AtualizarPendrive");
 
