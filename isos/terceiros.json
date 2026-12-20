@@ -7,7 +7,8 @@
       "licenca": "GPL-3.0",
       "tipo": "github",
       "repo": "rescuezilla/rescuezilla",
-      "padrao": "64bit.*\\.iso$"
+      "padrao": "64bit.*\\.iso$",
+      "codigoFonte": "https://github.com/rescuezilla/rescuezilla"
     },
     {
       "id": "memtest86plus",
@@ -17,7 +18,8 @@
       "versao": "9.10",
       "arquivo": "mt86plus_9.10_x86_64.iso.zip",
       "url": "https://memtest.org/download/v9.10/mt86plus_9.10_x86_64.iso.zip",
-      "sha256": ""
+      "sha256": "",
+      "codigoFonte": "https://github.com/memtest86plus/memtest86plus"
     },
     {
       "id": "clonezilla",
@@ -27,7 +29,8 @@
       "versao": "3.3.3-37",
       "arquivo": "clonezilla-live-3.3.3-37-amd64.iso",
       "url": "https://sourceforge.net/projects/clonezilla/files/clonezilla_live_stable/3.3.3-37/clonezilla-live-3.3.3-37-amd64.iso/download",
-      "sha256": ""
+      "sha256": "",
+      "codigoFonte": "https://sourceforge.net/projects/clonezilla/files/"
     },
     {
       "id": "gparted",
@@ -37,7 +40,8 @@
       "versao": "1.8.0-2",
       "arquivo": "gparted-live-1.8.0-2-amd64.iso",
       "url": "https://sourceforge.net/projects/gparted/files/gparted-live-stable/1.8.0-2/gparted-live-1.8.0-2-amd64.iso/download",
-      "sha256": ""
+      "sha256": "",
+      "codigoFonte": "https://sourceforge.net/projects/gparted/files/"
     }
   ]
 }
