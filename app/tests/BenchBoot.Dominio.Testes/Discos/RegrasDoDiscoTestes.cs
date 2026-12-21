@@ -26,10 +26,26 @@ public class RegrasDoDiscoTestes
         RegrasDoDisco.PodeSerUsado(Exemplos.Pendrive(sistema: true)).Erro!.Codigo.ShouldBe("disco.do-sistema");
     }
 
-    [Fact]
-    public void PodeSerUsado_HdExternoUsbNaoRemovivel_Recusa()
+    [Theory]
+    [InlineData(32)]
+    [InlineData(256)] // pendrives rápidos (SanDisk Extreme, Kingston DataTraveler Max) se anunciam como disco fixo
+    public void PodeSerUsado_PendriveRapidoQueSeAnunciaComoFixo_Aceita(int gib)
     {
-        RegrasDoDisco.PodeSerUsado(Exemplos.Pendrive(removivel: false)).Erro!.Codigo.ShouldBe("disco.nao-removivel");
+        RegrasDoDisco.PodeSerUsado(Exemplos.Pendrive(removivel: false, gib: gib)).Sucesso.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(257)]
+    [InlineData(1000)]
+    public void PodeSerUsado_HdExternoUsbNaoRemovivelGrande_Recusa(int gib)
+    {
+        RegrasDoDisco.PodeSerUsado(Exemplos.Pendrive(removivel: false, gib: gib)).Erro!.Codigo.ShouldBe("disco.nao-removivel");
+    }
+
+    [Fact]
+    public void PodeSerUsado_PendriveRemovivelGrande_Aceita()
+    {
+        RegrasDoDisco.PodeSerUsado(Exemplos.Pendrive(gib: 1000)).Sucesso.ShouldBeTrue();
     }
 
     [Fact]

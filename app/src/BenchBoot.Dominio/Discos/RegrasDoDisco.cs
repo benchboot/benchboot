@@ -12,6 +12,12 @@ public static class RegrasDoDisco
     /// </summary>
     public static readonly Tamanho CapacidadeMinima = Tamanho.DeMiB(7 * 1024);
 
+    /// <summary>
+    /// Muitos pendrives rápidos se anunciam ao Windows como disco fixo, não como mídia removível. USB "fixo"
+    /// só é aceito até este tamanho; acima disso parece HD/SSD externo com dados.
+    /// </summary>
+    public static readonly Tamanho CapacidadeMaximaSeNaoRemovivel = Tamanho.DeGiB(256);
+
     public static Resultado PodeSerUsado(Disco disco)
     {
         if (disco.EhDiscoDoSistema)
@@ -24,7 +30,7 @@ public static class RegrasDoDisco
             return Resultado.Falhou("disco.nao-usb", Textos.DiscoNaoUsb);
         }
 
-        if (!disco.EhRemovivel)
+        if (!disco.EhRemovivel && disco.Capacidade > CapacidadeMaximaSeNaoRemovivel)
         {
             return Resultado.Falhou("disco.nao-removivel", Textos.DiscoNaoRemovivel);
         }

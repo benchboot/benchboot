@@ -4,8 +4,13 @@ using BenchBoot.Dominio.Discos;
 
 namespace BenchBoot.Infraestrutura.Discos;
 
-/// <summary>Disco como o Win32_DiskDrive descreve.</summary>
-internal sealed record DiscoDoWindows(int Numero, string Nome, long Bytes, string? Interface, string? TipoDeMidia);
+/// <summary>
+/// Disco como o Win32_DiskDrive descreve. <paramref name="IdPnp"/> é o PNPDeviceID e
+/// <paramref name="UsbPeloStorage"/> diz se o MSFT_Disk (BusType) reportou USB.
+/// </summary>
+internal sealed record DiscoDoWindows(
+    int Numero, string Nome, long Bytes, string? Interface, string? TipoDeMidia,
+    string? IdPnp = null, bool UsbPeloStorage = false);
 
 /// <summary>Partição de um disco: letra (ou '\0' sem letra) e se é a partição de boot.</summary>
 internal sealed record ParticaoDoWindows(int Disco, char Letra, bool EhBoot = false);
@@ -40,7 +45,7 @@ internal static class MapeadorDeDiscos
                 letras.TryGetValue(d.Numero, out var letra) ? letra : null,
                 d.Nome.Trim(),
                 Tamanho.DeBytes(d.Bytes),
-                Barramento(d.Interface),
+                Barramento(d),
                 string.Equals(d.TipoDeMidia, MidiaRemovivel, StringComparison.OrdinalIgnoreCase),
                 doSistema.Contains(d.Numero)))];
     }
@@ -66,12 +71,16 @@ internal static class MapeadorDeDiscos
             : null;
     }
 
-    // InterfaceType do Win32_DiskDrive. NVMe e SATA modernos aparecem como "SCSI": ficam como Outro,
-    // o que basta porque só USB pode virar pendrive.
-    private static Barramento Barramento(string? interfaceDoDisco) => interfaceDoDisco?.ToUpperInvariant() switch
-    {
-        "USB" => Dominio.Discos.Barramento.Usb,
-        "IDE" => Dominio.Discos.Barramento.Sata,
-        _ => Dominio.Discos.Barramento.Outro,
-    };
+    // O InterfaceType do Win32_DiskDrive sozinho não basta: pendrives e SSDs USB com UASP (comuns em
+    // PCs reais, USB 3) aparecem como "SCSI". Por isso também valem o BusType do MSFT_Disk e o prefixo
+    // USBSTOR do PNPDeviceID. NVMe e SATA modernos seguem como Outro, o que basta porque só USB vira pendrive.
+    private static Barramento Barramento(DiscoDoWindows disco) =>
+        EhUsb(disco) ? Dominio.Discos.Barramento.Usb
+        : string.Equals(disco.Interface, "IDE", StringComparison.OrdinalIgnoreCase) ? Dominio.Discos.Barramento.Sata
+        : Dominio.Discos.Barramento.Outro;
+
+    private static bool EhUsb(DiscoDoWindows disco) =>
+        disco.UsbPeloStorage
+        || string.Equals(disco.Interface, "USB", StringComparison.OrdinalIgnoreCase)
+        || (disco.IdPnp?.StartsWith(@"USBSTOR\", StringComparison.OrdinalIgnoreCase) ?? false);
 }

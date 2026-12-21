@@ -68,6 +68,33 @@ public class MapeadorDeDiscosTestes
             .ShouldHaveSingleItem().Barramento.ShouldBe(esperado);
     }
 
+    [Fact]
+    public void PendriveUasp_InterfaceScsiMasBarramentoUsbNoStorage_EhUsb()
+    {
+        MapeadorDeDiscos.Montar(
+                [new DiscoDoWindows(2, "x", Gib64, "SCSI", "Removable Media", UsbPeloStorage: true)], [], 'C')
+            .ShouldHaveSingleItem().Barramento.ShouldBe(Barramento.Usb);
+    }
+
+    [Theory]
+    [InlineData(@"USBSTOR\DISK&VEN_SANDISK&PROD_ULTRA&REV_1.00\0401")]
+    [InlineData(@"usbstor\disk&ven_kingston&prod_dt&rev_1.00\0401")]
+    public void InterfaceNaoUsbMasIdPnpDoUsbStor_EhUsb(string idPnp)
+    {
+        MapeadorDeDiscos.Montar(
+                [new DiscoDoWindows(2, "x", Gib64, "SCSI", null, idPnp)], [], 'C')
+            .ShouldHaveSingleItem().Barramento.ShouldBe(Barramento.Usb);
+    }
+
+    [Fact]
+    public void DiscoInternoSemSinalDeUsb_ContinuaOutro()
+    {
+        MapeadorDeDiscos.Montar(
+                [new DiscoDoWindows(0, "NVMe", Gib64, "SCSI", "Fixed hard disk media", @"SCSI\DISK&VEN_NVME\4&1", UsbPeloStorage: false)],
+                [], 'C')
+            .ShouldHaveSingleItem().Barramento.ShouldBe(Barramento.Outro);
+    }
+
     [Theory]
     [InlineData("External hard disk media")]
     [InlineData(null)]

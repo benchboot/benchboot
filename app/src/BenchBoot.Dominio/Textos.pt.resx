@@ -56,7 +56,7 @@
     <value>Só pendrives USB podem ser usados.</value>
   </data>
   <data name="DiscoNaoRemovivel" xml:space="preserve">
-    <value>Este disco USB não é removível (parece um HD externo).</value>
+    <value>Este disco USB não é removível (parece um HD externo, grande demais para um pendrive).</value>
   </data>
   <data name="DiscoPequenoDemais" xml:space="preserve">
     <value>O pendrive precisa ter pelo menos 8 GB.</value>
