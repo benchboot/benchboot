@@ -56,7 +56,7 @@
     <value>Only USB drives can be used.</value>
   </data>
   <data name="DiscoNaoRemovivel" xml:space="preserve">
-    <value>This USB disk is not removable (it looks like an external hard drive).</value>
+    <value>This USB disk is not removable (it looks like an external hard drive, too large for a USB flash drive).</value>
   </data>
   <data name="DiscoPequenoDemais" xml:space="preserve">
     <value>The USB drive must have at least 8 GB.</value>

@@ -24,9 +24,10 @@ public sealed class DiscosPeloWmi : IListaDeDiscos
     {
         try
         {
-            var discos = Consultar("SELECT Index, Model, Size, InterfaceType, MediaType FROM Win32_DiskDrive")
+            var usb = DiscosUsbPeloStorage();
+            var discos = Consultar("SELECT Index, Model, Size, InterfaceType, MediaType, PNPDeviceID FROM Win32_DiskDrive")
                 .Where(d => d["Index"] is not null)
-                .Select(LerDisco);
+                .Select(d => LerDisco(d, usb));
             var unidades = Consultar("SELECT Antecedent, Dependent FROM Win32_LogicalDiskToPartition")
                 .Select(u => MapeadorDeDiscos.LerUnidade(u["Antecedent"] as string ?? string.Empty, u["Dependent"] as string ?? string.Empty))
                 .OfType<ParticaoDoWindows>();
@@ -43,12 +44,33 @@ public sealed class DiscosPeloWmi : IListaDeDiscos
     private static char? LetraDoWindows() =>
         Path.GetPathRoot(Environment.SystemDirectory) is [var letra, ':', ..] ? letra : null;
 
-    private static DiscoDoWindows LerDisco(ManagementBaseObject d) => new(
+    // BusType 7 = USB no MSFT_Disk (Get-Disk), certo mesmo com UASP. Se o Storage Management não
+    // responder, os outros sinais do Win32_DiskDrive seguem valendo.
+    private static HashSet<int> DiscosUsbPeloStorage()
+    {
+        try
+        {
+            using var buscador = new ManagementObjectSearcher(
+                @"root\Microsoft\Windows\Storage", "SELECT Number, BusType FROM MSFT_Disk");
+            using var resultados = buscador.Get();
+            return [.. resultados.Cast<ManagementBaseObject>()
+                .Where(d => d["Number"] is not null && Convert.ToInt32(d["BusType"] ?? 0, CultureInfo.InvariantCulture) == 7)
+                .Select(d => Convert.ToInt32(d["Number"], CultureInfo.InvariantCulture))];
+        }
+        catch (Exception erro) when (erro is ManagementException or COMException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
+    private static DiscoDoWindows LerDisco(ManagementBaseObject d, HashSet<int> usb) => new(
         Convert.ToInt32(d["Index"], CultureInfo.InvariantCulture),
         d["Model"] as string ?? string.Empty,
         Convert.ToInt64(d["Size"] ?? 0UL, CultureInfo.InvariantCulture),
         d["InterfaceType"] as string,
-        d["MediaType"] as string);
+        d["MediaType"] as string,
+        d["PNPDeviceID"] as string,
+        usb.Contains(Convert.ToInt32(d["Index"], CultureInfo.InvariantCulture)));
 
     private static List<ManagementBaseObject> Consultar(string consulta)
     {
