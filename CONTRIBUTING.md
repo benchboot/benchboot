@@ -94,6 +94,7 @@ o teste que falha vem antes do código.
 | --- | --- |
 | App BB Maker (`app/`) | `dotnet test app/BenchBoot.slnx` (xUnit) |
 | Painel do site (`tools/painel/`) | `python3 -m unittest` dentro de `tools/painel` |
+| Laudo de disco do BB Diag (`linux/testes/`) | `python3 -m unittest discover -s linux/testes` (precisa de `jq`) |
 | Sistema Live (BB Live e BB Diag) | Roteiro manual de bancada em [`docs/roteiro-de-testes.md`](docs/roteiro-de-testes.md) |
 
 Os testes rodam no GitHub Actions em todo PR e em todo push na `main`.

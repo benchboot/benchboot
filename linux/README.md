@@ -17,9 +17,50 @@ NVIDIA) e leitura de bateria e sensores.
 | CPU e RAM | stress-ng com verificação | erros de memória/cálculo, temperaturas |
 | Fonte | stress-ng + glmark2 juntos, sensores a cada 5 s com `sync` | log de tensões; se a máquina desligar, o log fica no pendrive |
 | Sensores ao vivo | s-tui | — |
+| Disco: laudo de saúde | smartctl | HD, SSD SATA e NVMe: BOM / ATENÇÃO / TROCAR, com o motivo |
 
 Os laudos são gravados na pasta `Laudos` do pendrive (partição exFAT do Ventoy) ou, se não
 houver, em `/tmp/Laudos`.
+
+## Como o laudo classifica o disco
+
+Vale o pior sinal encontrado. O laudo sempre mostra o motivo.
+
+| Sinal | ATENÇÃO | TROCAR |
+| --- | --- | --- |
+| Autoavaliação do disco | — | reprovada |
+| Atributo abaixo do limite do fabricante | já ficou abaixo, ou não indica falha próxima | está abaixo e indica falha próxima |
+| Setores realocados | 1 ou mais | 50 ou mais, só em HD |
+| Setores pendentes | 1 ou mais | 10 ou mais |
+| Setores que não puderam ser lidos | 1 ou mais | 10 ou mais |
+| Erros que o disco não corrigiu | 1 ou mais | — |
+| Último autoteste | falhou | — |
+| Vida útil de gravação usada (SSD) | 80% ou mais | 100% ou mais |
+| Temperatura na hora da leitura | HD: 60 °C · SSD SATA: 70 °C · NVMe: aviso do próprio disco | — |
+| Outros avisos críticos do NVMe | aviso não reconhecido | reserva de blocos no fim, confiabilidade perdida, somente leitura, falha na proteção contra queda de energia |
+
+- **BOM** exige a autoavaliação aprovada e ao menos um indicador de setores ou de desgaste.
+  Sem isso, o laudo diz **NÃO FOI POSSÍVEL AVALIAR**.
+- Os limites de 1, 10, 50, 80%, 60 °C e 70 °C são critérios do BenchBoot para a bancada, não
+  da norma nem do fabricante. Estão no começo de `saude-disco.jq`.
+- **ATENÇÃO** quer dizer copiar os dados e acompanhar o disco.
+- Um disco pode falhar sem aviso, mesmo com resultado BOM.
+
+O teste só consulta o disco: não grava nele, não liga o SMART e não inicia autoteste.
+
+Em adaptador ou case USB, o BB Diag tenta os modos `auto`, `sat` e `sat,12` do `smartctl`. Os
+modos próprios de JMicron, ASMedia, Realtek, Prolific e Sunplus só são usados quando o
+adaptador é do mesmo fabricante, porque outro adaptador pode interpretar mal esses comandos.
+O modo `usbcypress` não é usado: o manual do `smartctl` avisa de risco para os dados.
+
+Discos SAS, volumes RAID, eMMC, cartões e a maioria dos pendrives não podem ser avaliados.
+
+## Testes automatizados
+
+```bash
+sudo apt install jq
+python3 -m unittest discover -s linux/testes -v
+```
 
 ## Gerar a ISO
 
