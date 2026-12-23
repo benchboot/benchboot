@@ -1,0 +1,40 @@
+#!/bin/sh
+# Configura contagem regressiva de 5 s no menu de boot da ISO (UEFI/GRUB e BIOS/syslinux).
+set -eu
+
+BINARY_DIR="${1:-binary}"
+TIMEOUT_SEGUNDOS=5
+TIMEOUT_DECIMOS=$((TIMEOUT_SEGUNDOS * 10))
+ATUALIZADOS=0
+
+# UEFI (GRUB): usa segundos.
+grub_cfg="$BINARY_DIR/boot/grub/grub.cfg"
+if [ -f "$grub_cfg" ]; then
+    if grep -qE '^[[:space:]]*set[[:space:]]+timeout=' "$grub_cfg"; then
+        sed -i -E "s/^[[:space:]]*set[[:space:]]+timeout=.*/set timeout=${TIMEOUT_SEGUNDOS}/" "$grub_cfg"
+    else
+        tmp="$(mktemp)"
+        printf 'set timeout=%s\n' "$TIMEOUT_SEGUNDOS" > "$tmp"
+        cat "$grub_cfg" >> "$tmp"
+        mv "$tmp" "$grub_cfg"
+    fi
+    echo "Timeout do GRUB ajustado para ${TIMEOUT_SEGUNDOS}s em $grub_cfg"
+    ATUALIZADOS=$((ATUALIZADOS + 1))
+fi
+
+# BIOS (syslinux/isolinux): usa décimos de segundo (50 = 5 s).
+isolinux_cfg="$BINARY_DIR/isolinux/isolinux.cfg"
+if [ -f "$isolinux_cfg" ]; then
+    if grep -qE '^[[:space:]]*timeout[[:space:]]+' "$isolinux_cfg"; then
+        sed -i -E "s/^[[:space:]]*timeout[[:space:]]+.*/timeout ${TIMEOUT_DECIMOS}/" "$isolinux_cfg"
+    else
+        printf '\ntimeout %s\n' "$TIMEOUT_DECIMOS" >> "$isolinux_cfg"
+    fi
+    echo "Timeout do syslinux ajustado para ${TIMEOUT_DECIMOS} (${TIMEOUT_SEGUNDOS}s) em $isolinux_cfg"
+    ATUALIZADOS=$((ATUALIZADOS + 1))
+fi
+
+if [ "$ATUALIZADOS" -eq 0 ]; then
+    echo "Erro: nenhum menu de boot encontrado em $BINARY_DIR" >&2
+    exit 1
+fi
