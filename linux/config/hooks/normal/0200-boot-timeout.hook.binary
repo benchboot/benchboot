@@ -2,7 +2,7 @@
 # Configura contagem regressiva de 5 s no menu de boot da ISO (UEFI/GRUB e BIOS/syslinux).
 set -eu
 
-BINARY_DIR="${1:-binary}"
+BINARY_DIR="${1:-.}"
 TIMEOUT_SEGUNDOS=5
 TIMEOUT_DECIMOS=$((TIMEOUT_SEGUNDOS * 10))
 ATUALIZADOS=0

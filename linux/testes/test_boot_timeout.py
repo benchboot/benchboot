@@ -79,6 +79,23 @@ class TestBootTimeout(unittest.TestCase):
             texto = iso_cfg.read_text(encoding="utf-8")
             self.assertIn("timeout 50\n", texto)
 
+    def test_sem_argumento_usa_diretorio_atual(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp)
+            grub = binary / "boot/grub/grub.cfg"
+            grub.parent.mkdir(parents=True)
+            grub.write_text("set default=0\nset timeout=-1\n", encoding="utf-8")
+
+            res = subprocess.run(
+                ["sh", str(HOOK)],
+                cwd=str(binary),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn("set timeout=5\n", grub.read_text(encoding="utf-8"))
+
     def test_falha_se_nao_encontrar_nenhum_menu(self):
         with tempfile.TemporaryDirectory() as tmp:
             res = self._rodar(Path(tmp))
