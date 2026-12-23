@@ -28,15 +28,15 @@ Vale o pior sinal encontrado. O laudo sempre mostra o motivo.
 
 | Sinal | ATENÇÃO | TROCAR |
 | --- | --- | --- |
-| Autoavaliação do disco | — | reprovada |
+| Autoavaliação do disco | não se aplica | reprovada |
 | Atributo abaixo do limite do fabricante | já ficou abaixo, ou não indica falha próxima | está abaixo e indica falha próxima |
 | Setores realocados | 1 ou mais | 50 ou mais, só em HD |
 | Setores pendentes | 1 ou mais | 10 ou mais |
 | Setores que não puderam ser lidos | 1 ou mais | 10 ou mais |
-| Erros que o disco não corrigiu | 1 ou mais | — |
-| Último autoteste | falhou | — |
+| Erros que o disco não corrigiu | 1 ou mais | não chega a TROCAR |
+| Último autoteste | falhou | não chega a TROCAR |
 | Vida útil de gravação usada (SSD) | 80% ou mais | 100% ou mais |
-| Temperatura na hora da leitura | HD: 60 °C · SSD SATA: 70 °C · NVMe: aviso do próprio disco | — |
+| Temperatura na hora da leitura | HD: 60 °C · SSD SATA: 70 °C · NVMe: aviso do próprio disco | não chega a TROCAR |
 | Outros avisos críticos do NVMe | aviso não reconhecido | reserva de blocos no fim, confiabilidade perdida, somente leitura, falha na proteção contra queda de energia |
 
 - **BOM** exige a autoavaliação aprovada e ao menos um indicador de setores ou de desgaste.
