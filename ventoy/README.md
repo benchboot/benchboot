@@ -12,7 +12,8 @@ com Secure Boot. Baixe sempre do [GitHub oficial](https://github.com/ventoy/Vent
    `.\tools\baixar-windows.ps1 -Destino E:\ -Windows 11`.
    Detalhes em [`docs/releases.md`](../docs/releases.md).
 3. Copie a pasta `ventoy/ventoy/` deste repositório para `/ventoy/` do pendrive.
-4. Crie a pasta `Laudos` na raiz do pendrive.
+4. Crie a pasta `Laudos` na raiz do pendrive e, dentro dela, um arquivo vazio chamado
+   `.ventoyignore` (para o Ventoy não procurar ISOs nessa pasta).
 
 Na primeira inicialização com Secure Boot, o Ventoy pede para registrar a chave
 (*Enroll key*): é uma vez por máquina.

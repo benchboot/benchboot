@@ -158,10 +158,19 @@ public sealed class ArquivosDoPendriveTestes : IDisposable
     }
 
     [Fact]
-    public void CriarPasta_SoLaudos()
+    public void CriarPasta_SoLaudosEGravaVentoyIgnoreVazio()
     {
         Arquivos.CriarPasta('F', "Laudos").Sucesso.ShouldBeTrue();
         Directory.Exists(_pendrive.Arquivo("Laudos")).ShouldBeTrue();
+        var ignorar = Path.Join(_pendrive.Caminho, "Laudos", ArquivosDoPendrive.ArquivoIgnorarDoVentoy);
+        File.Exists(ignorar).ShouldBeTrue();
+        File.ReadAllText(ignorar).ShouldBeEmpty();
+
+        var laudo = Path.Join(_pendrive.Caminho, "Laudos", "laudo.txt");
+        File.WriteAllText(laudo, "ok");
+        Arquivos.CriarPasta('F', "Laudos").Sucesso.ShouldBeTrue();
+        File.ReadAllText(laudo).ShouldBe("ok");
+        File.Exists(ignorar).ShouldBeTrue();
 
         Arquivos.CriarPasta('F', "Outra").Erro!.Codigo.ShouldBe("pendrive.nome-recusado");
     }
