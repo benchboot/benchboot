@@ -18,6 +18,9 @@ public sealed class ArquivosDoPendrive(Func<char, string> raizDaUnidade, Func<st
     /// <summary>Rótulo que o Ventoy dá à partição de dados.</summary>
     public const string RotuloDoVentoy = "Ventoy";
 
+    /// <summary>Arquivo vazio que faz o Ventoy ignorar pastas de dados ao procurar imagens.</summary>
+    public const string ArquivoIgnorarDoVentoy = ".ventoyignore";
+
     private const string SufixoParcial = ".parcial";
     private const int TamanhoDoBloco = 4 * 1024 * 1024;
 
@@ -25,6 +28,11 @@ public sealed class ArquivosDoPendrive(Func<char, string> raizDaUnidade, Func<st
     {
         "ventoy/ventoy.json",
         RegistroDoPendrive.NomeDoArquivo,
+    };
+
+    private static readonly HashSet<string> PastasPermitidas = new(StringComparer.Ordinal)
+    {
+        "Laudos",
     };
 
     /// <summary>Unidades do Windows: <c>F:\</c> e o espaço lido pelo <see cref="DriveInfo"/>.</summary>
@@ -110,12 +118,21 @@ public sealed class ArquivosDoPendrive(Func<char, string> raizDaUnidade, Func<st
 
     public Resultado CriarPasta(char letra, string pasta)
     {
-        if (!string.Equals(pasta, "Laudos", StringComparison.Ordinal))
+        if (!PastasPermitidas.Contains(pasta))
         {
             return NomeRecusado(pasta);
         }
 
-        return Gravar(letra, pasta, () => Directory.CreateDirectory(Path.Join(raizDaUnidade(letra), pasta)));
+        return Gravar(letra, pasta, () =>
+        {
+            var destino = Path.Join(raizDaUnidade(letra), pasta);
+            Directory.CreateDirectory(destino);
+            var ignorar = Path.Join(destino, ArquivoIgnorarDoVentoy);
+            if (!File.Exists(ignorar))
+            {
+                File.WriteAllBytes(ignorar, []);
+            }
+        });
     }
 
     private static async Task<Resultado<RegistroDoPendrive>?> LerRegistroAsync(string raiz, CancellationToken cancelamento)
