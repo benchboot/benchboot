@@ -49,10 +49,29 @@ jobs:
             echo "rodar=false" >> "$GITHUB_OUTPUT"
           fi
 
+  testes:
+    name: Testes do BB Diag
+    needs: escopo
+    if: needs.escopo.outputs.rodar == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Conferir os scripts (shellcheck)
+        run: |
+          shellcheck linux/config/includes.chroot/usr/local/lib/bb-diag/*.sh
+          bash -n linux/config/includes.chroot/usr/local/bin/bb-diag
+      - name: Testar o laudo de saúde do disco
+        run: python3 -m unittest discover -s linux/testes -v
+
   # Só leitura: o build roda o código do PR (live-build num container privilegiado).
   build:
     name: Gerar a ISO do BB Diag
-    needs: escopo
+    needs: [escopo, testes]
     if: needs.escopo.outputs.rodar == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -178,12 +197,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     if: always()
-    needs: [escopo, build]
+    needs: [escopo, testes, build]
     steps:
       - name: Conferir resultado do build do BB Diag
         env:
           ESCOPO: ${{ needs.escopo.result }}
           RODAR: ${{ needs.escopo.outputs.rodar }}
+          TESTES: ${{ needs.testes.result }}
           BUILD: ${{ needs.build.result }}
         run: |
           set -euo pipefail
@@ -194,6 +214,10 @@ jobs:
           if [ "$RODAR" != "true" ]; then
             echo "Nenhuma alteração no BB Diag: verificação dispensada."
             exit 0
+          fi
+          if [ "$TESTES" != "success" ]; then
+            echo "::error::Os testes do BB Diag não passaram (status: $TESTES)."
+            exit 1
           fi
           if [ "$BUILD" != "success" ]; then
             echo "::error::O build do BB Diag não passou (status: $BUILD)."

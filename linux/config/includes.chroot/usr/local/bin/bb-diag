@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # BB Diag (Linux Live)
-# Testes de GPU, bateria, fonte (carga + sensores), CPU/RAM e laudo do equipamento.
+# Testes de GPU, bateria, fonte (carga + sensores), CPU/RAM, saúde do disco e laudo do equipamento.
 # Os laudos vão para <pendrive>/Laudos quando há partição gravável, senão para /tmp/Laudos.
 set -uo pipefail
 
@@ -8,6 +8,9 @@ VERDE=$'\e[32m'; AMARELO=$'\e[33m'; VERMELHO=$'\e[31m'; NEGRITO=$'\e[1m'; FIM=$'
 
 # -E mantém DISPLAY/XAUTHORITY para os testes gráficos rodarem como root
 [[ $EUID -eq 0 ]] || exec sudo -E "$0" "$@"
+
+# shellcheck source=../lib/bb-diag/saude-disco.sh
+source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/saude-disco.sh"
 
 pasta_laudos() {
   local alvo="" part fstype disco tran mp
@@ -32,7 +35,8 @@ pasta_laudos() {
 
 LAUDOS="$(pasta_laudos)"
 MODELO="$(cat /sys/class/dmi/id/product_name 2>/dev/null | tr -c '[:alnum:]-' '_' | sed 's/_*$//')"
-CARIMBO() { date +%Y%m%d_%H%M; }
+# Com segundos: dois laudos feitos no mesmo minuto não podem ter o mesmo nome.
+CARIMBO() { date +%Y%m%d_%H%M%S; }
 
 pausa() { echo; read -rp "Enter para voltar ao menu..." _; }
 
@@ -116,6 +120,18 @@ bateria_descarga() {
   echo "${VERDE}Dados salvos em $f${FIM}"
 }
 
+# ---------------------------------------------------------------- disco
+disco_saude() {
+  local f; f="$LAUDOS/Disco_${MODELO}_$(CARIMBO).txt"
+  echo "Lendo os discos. Pode levar alguns minutos em adaptador USB..."
+  # As cores são só da tela: o arquivo fica em texto puro.
+  { cabecalho | sed 's/\x1b\[[0-9;]*m//g'; discos_laudo; } > "$f"
+  sed -e "s/Resultado: BOM$/Resultado: ${VERDE}BOM${FIM}/" \
+      -e "s/Resultado: TROCAR$/Resultado: ${VERMELHO}TROCAR${FIM}/" \
+      -e "s/Resultado: \(ATENÇÃO\|NÃO FOI POSSÍVEL AVALIAR\)$/Resultado: ${AMARELO}\1${FIM}/" "$f"
+  echo "${VERDE}Salvo em $f${FIM}"
+}
+
 # ---------------------------------------------------------------- GPU
 gpu_info() {
   echo "${NEGRITO}Placas de vídeo:${FIM}"; lspci -nnk | grep -A3 -Ei 'vga|3d|display'
@@ -192,6 +208,7 @@ while true; do
   7) Fonte: teste de carga CPU + GPU com registro de tensões
   8) Monitor de sensores em tempo real (s-tui)
   9) Abrir pasta de laudos
+ 10) Disco: laudo de saúde (HD, SSD e NVMe)
   0) Sair
 MENU
   read -rp "Opção: " op
@@ -205,6 +222,7 @@ MENU
     7) fonte_teste; pausa ;;
     8) s-tui ;;
     9) sudo -u "${SUDO_USER:-tecnico}" xdg-open "$LAUDOS" >/dev/null 2>&1 & ;;
+    10) disco_saude; pausa ;;
     0) exit 0 ;;
   esac
 done
