@@ -13,6 +13,11 @@ fonte**, e decidir o que fica no WinPE e o que vai para o Linux Live.
 | 4 | Notebook com bateria visivelmente gasta | Confirmar que o laudo acusa desgaste |
 | 5 | Máquina com Secure Boot ligado | Boot pelo Ventoy com a chave registrada |
 
+## Antes da bancada: VM
+
+Inicie a ISO na [VM de testes](../tools/vm-testes/README.md), em UEFI e em BIOS. Ela mostra cedo
+se a ISO inicia e se os menus funcionam, mas não substitui os testes abaixo.
+
 ## Checklist por máquina
 
 Anotar ✓ / ✗ e observações. Laudos ficam na pasta `Laudos` do pendrive.

@@ -1,0 +1,16 @@
+# Imagem da VM de testes: QEMU, firmware UEFI e a tela no navegador (noVNC).
+# A imagem base é a mesma do build do BB Diag, fixada por digest.
+ARG IMAGEM_BASE=docker.io/library/debian:trixie@sha256:a6a49c76a9f57125e5351d1fabd20e68b6ee5a0d4a2346dc95e793f240f081c9
+FROM ${IMAGEM_BASE}
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      dosfstools fdisk mtools novnc ovmf python3 qemu-system-x86 qemu-utils socat websockify \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY dentro-do-conteiner.sh /usr/local/bin/vm
+RUN chmod 0755 /usr/local/bin/vm
+
+USER 1000
+EXPOSE 6080
+ENTRYPOINT ["/usr/local/bin/vm"]
