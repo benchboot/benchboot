@@ -26,7 +26,8 @@ Anotar ✓ / ✗ e observações. Laudos ficam na pasta `Laudos` do pendrive.
 - [ ] Menu do Ventoy aparece com os nomes BenchBoot (BIOS e UEFI)
 - [ ] Boot com Secure Boot ligado (após *Enroll key*)
 - [ ] WinPE abre com Explorer, menu Iniciar e rede funcionando
-- [ ] Linux Live abre na área de trabalho com o atalho *BB Diag*
+- [ ] Linux Live inicia sozinho em 5 segundos e abre na área de trabalho com o atalho *BB Diag*
+- [ ] Linux: depois de 30 minutos parado, a tela não pede senha
 
 ### GPU
 - [ ] WinPE: `Info-Sistema.ps1` mostra o nome real da GPU (não "Basic Display")

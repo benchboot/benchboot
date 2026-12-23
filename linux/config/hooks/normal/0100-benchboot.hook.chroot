@@ -8,3 +8,5 @@ chmod 0755 /usr/local/bin/bb-diag
 chmod 0755 /usr/local/lib/bb-diag/confiar-atalho.sh
 # Atalho na área de trabalho de todo usuário novo (o live cria o usuário "tecnico")
 chmod 0755 /etc/skel/Desktop/*.desktop 2>/dev/null || true
+# Sem bloqueio automático da tela: num teste longo, o técnico ficaria diante de um pedido de senha.
+rm -f /etc/xdg/autostart/light-locker.desktop
