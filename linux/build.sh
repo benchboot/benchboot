@@ -32,6 +32,7 @@ lb config \
 
 cp -a "$HERE/config/." "$WORK/config/"
 chmod +x "$WORK"/config/hooks/normal/*.hook.chroot \
+         "$WORK"/config/hooks/normal/*.hook.binary \
          "$WORK"/config/includes.chroot/usr/local/bin/* || true
 
 lb build
