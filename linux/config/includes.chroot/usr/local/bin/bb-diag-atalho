@@ -1,0 +1,12 @@
+#!/bin/sh
+# Marca o atalho do BB Diag como confiável, para o XFCE abrir sem o aviso. Roda no início da
+# sessão, porque a marca fica nos metadados do usuário e não pode vir pronta na ISO.
+# Só vale para o atalho idêntico ao da ISO: qualquer outro continua mostrando o aviso.
+set -eu
+
+original=${BB_DIAG_ATALHO:-/etc/skel/Desktop/bb-diag.desktop}
+atalho="$(xdg-user-dir DESKTOP)/bb-diag.desktop"
+
+cmp -s "$original" "$atalho" || exit 0
+soma=$(sha256sum "$atalho" | cut -d' ' -f1)
+gio set -t string "$atalho" metadata::xfce-exe-checksum "$soma"

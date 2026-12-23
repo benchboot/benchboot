@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Atalho do BB Diag
+Exec=/usr/local/bin/bb-diag-atalho
+OnlyShowIn=XFCE;
+NoDisplay=true
