@@ -35,6 +35,10 @@ Inclui firmwares das seções `non-free-firmware` e `non-free` do Debian (por ex
 `firmware-amd-graphics`, `firmware-iwlwifi`, `firmware-realtek`), redistribuídos nos
 termos que o Debian publica para cada um.
 
+Os testes do BB Diag usam saídas do `smartctl` copiadas de dois projetos de código aberto. Elas
+ficam só no repositório, não vão na ISO. Origem e licenças em
+[`linux/testes/saidas-smartctl/`](linux/testes/saidas-smartctl/LEIAME.md).
+
 ## 3. Oferta de código-fonte (GPL)
 
 Para os programas sob GPL ou LGPL distribuídos nos Releases deste repositório
