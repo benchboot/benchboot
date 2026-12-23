@@ -70,9 +70,11 @@ SignedUninstaller=yes
 
 [Languages]
 ; Segue o idioma de exibição do Windows (LanguageDetectionMethod=uilanguage, o padrão). Num idioma sem
-; tradução vale o primeiro da lista: inglês, como no app. Português do Brasil e de Portugal caem no ptbr.
+; tradução vale o primeiro da lista: inglês, como no app. Português do Brasil e de Portugal caem no ptbr;
+; qualquer espanhol (América Latina ou Espanha) cai no es, com os textos próprios em espanhol da América Latina.
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [CustomMessages]
 ptbr.TituloEscolha=Instalar o BB Maker
@@ -109,6 +111,23 @@ en.ElevacaoNegada=Windows did not grant administrator permission. Choose "Just f
 en.AbrirAgora=Open BB Maker now
 en.ApagarDados=Also delete BB Maker session, history and logs for this account?%nDownloaded ISOs are kept for the next installation.%n%n%1
 en.ApagarCache=Also delete the downloaded ISOs?%nIf you will reinstall BB Maker, keep them: it will not download everything again.%n%n%1
+es.TituloEscolha=Instalar BB Maker
+es.SubtituloEscolha=Prepara la memoria USB de servicio técnico con Ventoy y las ISO de BenchBoot.
+es.SoParaMim=Solo para mí (recomendado)
+es.SoParaMimDescricao=No pide administrador. Solo tu cuenta ve el acceso directo.
+es.ParaTodos=Para todos los usuarios
+es.ParaTodosDescricao=Windows pide administrador una vez, para instalar.
+es.AtalhoNaMesa=Acceso directo en el escritorio
+es.OutraPasta=Elegir otra carpeta
+es.PromptPasta=Elige la carpeta donde se instalará BB Maker:
+es.Licenca=Al instalar, aceptas la licencia MIT y los avisos de terceros que vienen en la carpeta de la app.
+es.BotaoInstalar=Instalar
+es.TituloAtualizar=Actualizar BB Maker
+es.SubtituloAtualizar=Instala la versión %1 sobre la %2, en la misma carpeta. Tus datos se conservan.
+es.ElevacaoNegada=Windows no dio permiso de administrador. Elige "Solo para mí" o inténtalo de nuevo.
+es.AbrirAgora=Abrir BB Maker ahora
+es.ApagarDados=¿Borrar también la sesión, el historial y los registros de BB Maker de esta cuenta?%nLas ISO ya descargadas se conservan para la próxima instalación.%n%n%1
+es.ApagarCache=¿Borrar también las ISO ya descargadas?%nSi vas a reinstalar BB Maker, consérvalas: así no vuelve a descargar todo.%n%n%1
 
 [Files]
 Source: "{#PastaApp}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

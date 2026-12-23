@@ -28,12 +28,14 @@ se alguém fizer o Domínio usar disco, rede ou WPF, o build quebra.
 
 ## Idioma
 
-O app segue o idioma de exibição do Windows: português em Windows em português (Brasil ou Portugal) e
-inglês nos demais, inclusive nos idiomas ainda sem tradução. Números, datas e horas seguem o formato
+O app segue o idioma de exibição do Windows: português em Windows em português (Brasil ou Portugal),
+espanhol da América Latina em Windows em qualquer espanhol (inclusive o da Espanha) e inglês nos
+demais, inclusive nos idiomas ainda sem tradução. Números, datas e horas seguem o formato
 regional do Windows (`3,1 GB` ou `3.1 GB`). O instalador faz o mesmo.
 
-- Os textos de cada camada ficam em `src/<Camada>/Textos.resx` (inglês, o idioma neutro) e
-  `Textos.pt.resx` (português). Os códigos de erro (`disco.nao-usb`...) não mudam com o idioma.
+- Os textos de cada camada ficam em `src/<Camada>/Textos.resx` (inglês, o idioma neutro),
+  `Textos.pt.resx` (português) e `Textos.es.resx` (espanhol da América Latina). Os códigos de erro
+  (`disco.nao-usb`...) não mudam com o idioma.
 - A classe `Textos` de cada camada é gerada: depois de mudar um `.resx`, rode
   `python3 build/gerar_textos.py` (`--conferir` só verifica). No XAML: `{x:Static t:Textos.Chave}`.
 - Nova tradução: copie `Textos.resx` para `Textos.<idioma>.resx` em cada camada, traduza os valores

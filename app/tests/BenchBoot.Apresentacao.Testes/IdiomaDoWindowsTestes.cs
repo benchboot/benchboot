@@ -46,6 +46,33 @@ public class IdiomaDoWindowsTestes
         conteudo.Selecionadas.ShouldBe("1 ISO selected");
     }
 
+    [Theory]
+    [InlineData("es-MX")]
+    [InlineData("es-419")]
+    [InlineData("es-ES")]
+    public async Task WindowsEmEspanhol_AppEmEspanholDaAmericaLatina(string cultura)
+    {
+        using var _ = Idioma.Usar(cultura);
+
+        var janela = await _ambiente.JanelaIniciadaAsync();
+        var inicio = janela.Inicio;
+        janela.TextoDoGitHub.ShouldBe("GitHub: no conectado");
+        inicio.ItensDaVersao.Select(i => i.Texto).ShouldBe(["BB Diag (Linux): GPU, batería y fuente de poder", "Herramientas de terceros"]);
+        inicio.Pendrives[0].Selo.ShouldBe("Memoria USB nueva");
+
+        inicio.PrepararNovoCommand.Execute(null);
+        var pendrive = janela.TelaAtual.ShouldBeOfType<PendriveViewModel>();
+        pendrive.TituloDoAviso.ShouldBe("Todo lo que hay en F: se borrará");
+        pendrive.TextoDoBotao.ShouldBe("Escribe F para continuar");
+        pendrive.Confirmacao = "F";
+        pendrive.TextoDoBotao.ShouldBe("Continuar");
+        pendrive.AvancarCommand.Execute(null);
+
+        var conteudo = janela.TelaAtual.ShouldBeOfType<ConteudoViewModel>();
+        conteudo.TextoDoBotao.ShouldBe("Preparar memoria USB");
+        conteudo.Selecionadas.ShouldBe("3 ISO seleccionadas");
+    }
+
     [Fact]
     public async Task WindowsEmPortugues_AppEmPortugues()
     {
