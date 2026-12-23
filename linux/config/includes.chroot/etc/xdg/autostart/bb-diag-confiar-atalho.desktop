@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=BB Diag — Confiar atalho
+Exec=/usr/local/lib/bb-diag/confiar-atalho.sh
+OnlyShowIn=XFCE;
+NoDisplay=true
+Terminal=false
