@@ -44,6 +44,21 @@ no_conteiner() {
     --volume "$PASTA:/dados" "$@"
 }
 
+# Só mostra o endereço quando a página da tela já responde.
+esperar_tela() {
+  local i resposta
+  for ((i = 0; i < 30; i++)); do
+    ligada || erro "A VM desligou ao iniciar. Confira a memória livre e as opções usadas."
+    resposta=""
+    { exec 3<>"/dev/tcp/127.0.0.1/$PORTA" && printf 'GET /vnc.html HTTP/1.0\r\n\r\n' >&3 && read -r -t 2 resposta <&3; } 2>/dev/null || true
+    { exec 3>&-; } 2>/dev/null || true
+    sleep 1
+    # Confere de novo se está ligada: a página responde antes de o QEMU recusar alguma opção.
+    if [[ "$resposta" == *" 200 "* ]] && ligada; then return 0; fi
+  done
+  erro "A tela da VM não respondeu em $PORTA. Veja: podman logs $NOME"
+}
+
 preparar_pastas() { mkdir -p "$PASTA"/{discos,pendrives,isos,laudos}; }
 
 criar() {
@@ -91,8 +106,7 @@ iniciar() {
   no_conteiner --rm --detach --name "$NOME" --publish "127.0.0.1:$PORTA:6080" \
     --env VM_FIRMWARE="$firmware" --env VM_BOOT="$boot" --env VM_MEMORIA="$memoria" \
     --env VM_CPUS="$cpus" --env VM_PENDRIVES="${pendrives[*]}" "${extras[@]}" "$IMAGEM" ligar >/dev/null
-  sleep 3
-  ligada || erro "A VM não ligou. Rode de novo e veja: podman logs $NOME"
+  esperar_tela
   echo "Tela da VM: http://127.0.0.1:$PORTA/vnc.html?autoconnect=1&resize=scale"
 }
 
