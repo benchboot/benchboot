@@ -13,3 +13,6 @@ app/** text eol=lf
 *.ico    binary
 *.png    binary
 *.webp   binary
+
+tools/vm-testes/*.sh        text eol=lf
+tools/vm-testes/Containerfile text eol=lf

@@ -2,10 +2,10 @@ name: Testes dos scripts
 
 on:
   pull_request:
-    paths: ['tools/**.ps1', '.github/workflows/tools.yml']
+    paths: ['tools/**.ps1', 'tools/vm-testes/**', '.github/workflows/tools.yml']
   push:
     branches: [main]
-    paths: ['tools/**.ps1', '.github/workflows/tools.yml']
+    paths: ['tools/**.ps1', 'tools/vm-testes/**', '.github/workflows/tools.yml']
 
 permissions:
   contents: read
@@ -27,3 +27,23 @@ jobs:
           $config.Run.Exit = $true
           $config.Output.Verbosity = 'Detailed'
           Invoke-Pester -Configuration $config
+
+  vm-testes:
+    name: VM de testes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Conferir os scripts (shellcheck)
+        run: shellcheck tools/vm-testes/*.sh
+      - name: Criar a VM e os discos virtuais
+        env:
+          BB_VM_PASTA: ${{ runner.temp }}/vm
+        run: |
+          tools/vm-testes/vm-testes.sh criar
+          tools/vm-testes/vm-testes.sh pendrive vazio 64M --vazio
+          for arquivo in discos/hd.qcow2 discos/ssd.qcow2 discos/nvme.qcow2 pendrives/laudos.img pendrives/vazio.img; do
+            test -s "$BB_VM_PASTA/$arquivo"
+          done
