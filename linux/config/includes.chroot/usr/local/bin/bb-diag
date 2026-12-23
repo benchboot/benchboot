@@ -11,6 +11,8 @@ VERDE=$'\e[32m'; AMARELO=$'\e[33m'; VERMELHO=$'\e[31m'; NEGRITO=$'\e[1m'; FIM=$'
 
 # shellcheck source=../lib/bb-diag/saude-disco.sh
 source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/saude-disco.sh"
+# shellcheck source=../lib/bb-diag/laudo.sh
+source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/laudo.sh"
 
 pasta_laudos() {
   local alvo="" part fstype disco tran mp
@@ -50,7 +52,7 @@ cabecalho() {
 # ---------------------------------------------------------------- inventário
 inventario() {
   local f="$LAUDOS/Inventario_${MODELO}_$(CARIMBO).txt"
-  { cabecalho; inxi -Fxxz --no-host 2>/dev/null || true; echo; smartctl --scan 2>/dev/null; } | tee "$f"
+  { cabecalho; inxi -Fxxz --no-host 2>/dev/null || true; echo; smartctl --scan 2>/dev/null; } | salvar "$f"
   echo; echo "${VERDE}Salvo em $f${FIM}"
 }
 
@@ -78,7 +80,7 @@ bateria_laudo() {
       echo
     done
     [[ $achou -eq 1 ]] || echo "Nenhuma bateria encontrada (normal em desktop)."
-  } | tee "$f"
+  } | salvar "$f"
   echo "${VERDE}Salvo em $f${FIM}"
 }
 
@@ -113,7 +115,7 @@ bateria_descarga() {
     local consumo autonomia
     consumo=$(echo "scale=2; ($e0-$e1)*60/$minutos" | bc)
     autonomia=$(echo "scale=1; $full/$consumo" | bc)
-    echo; echo "${NEGRITO}Consumo médio: ${consumo} W  |  Autonomia estimada com carga cheia: ${autonomia} h${FIM}" | tee -a "$f.txt"
+    echo; echo "${NEGRITO}Consumo médio: ${consumo} W  |  Autonomia estimada com carga cheia: ${autonomia} h${FIM}" | salvar -a "$f.txt"
   else
     echo "Sem queda de energia medida."
   fi
@@ -124,8 +126,7 @@ bateria_descarga() {
 disco_saude() {
   local f; f="$LAUDOS/Disco_${MODELO}_$(CARIMBO).txt"
   echo "Lendo os discos. Pode levar alguns minutos em adaptador USB..."
-  # As cores são só da tela: o arquivo fica em texto puro.
-  { cabecalho | sed 's/\x1b\[[0-9;]*m//g'; discos_laudo; } > "$f"
+  { cabecalho | sem_cores; discos_laudo; } > "$f"
   sed -e "s/Resultado: BOM$/Resultado: ${VERDE}BOM${FIM}/" \
       -e "s/Resultado: TROCAR$/Resultado: ${VERMELHO}TROCAR${FIM}/" \
       -e "s/Resultado: \(ATENÇÃO\|NÃO FOI POSSÍVEL AVALIAR\)$/Resultado: ${AMARELO}\1${FIM}/" "$f"
@@ -144,24 +145,24 @@ gpu_info() {
 gpu_estresse() {
   local minutos; read -rp "Duração do estresse de GPU em minutos [10]: " minutos; minutos=${minutos:-10}
   local f="$LAUDOS/GPU_${MODELO}_$(CARIMBO).txt"
-  gpu_info | tee "$f"
-  echo; echo "Rodando glmark2 em tela cheia por $minutos min. Observe artefatos, travamentos ou reinício." | tee -a "$f"
+  gpu_info | salvar "$f"
+  echo; echo "Rodando glmark2 em tela cheia por $minutos min. Observe artefatos, travamentos ou reinício." | salvar -a "$f"
   sensors > /tmp/sens_antes.txt 2>/dev/null || true
   timeout "$((minutos*60))" glmark2 --run-forever --fullscreen >/dev/null 2>&1
   local rc=$?
   { echo; echo "Sensores ao final:"; sensors 2>/dev/null; echo
-    echo "Benchmark curto (pontuação):"; glmark2 -s 1280x720 2>/dev/null | grep -E 'glmark2 Score' ; } | tee -a "$f"
-  [[ $rc -eq 124 ]] && echo "${VERDE}Estresse concluído sem queda do glmark2.${FIM}" | tee -a "$f" \
-                     || echo "${VERMELHO}glmark2 encerrou antes do tempo (código $rc): possível falha de GPU/driver.${FIM}" | tee -a "$f"
+    echo "Benchmark curto (pontuação):"; glmark2 -s 1280x720 2>/dev/null | grep -E 'glmark2 Score' ; } | salvar -a "$f"
+  [[ $rc -eq 124 ]] && echo "${VERDE}Estresse concluído sem queda do glmark2.${FIM}" | salvar -a "$f" \
+                     || echo "${VERMELHO}glmark2 encerrou antes do tempo (código $rc): possível falha de GPU/driver.${FIM}" | salvar -a "$f"
 }
 
 # ---------------------------------------------------------------- CPU/RAM
 cpu_estresse() {
   local minutos; read -rp "Duração em minutos [10]: " minutos; minutos=${minutos:-10}
   local f="$LAUDOS/CPU_RAM_${MODELO}_$(CARIMBO).txt"
-  { cabecalho; echo "stress-ng: CPU em todos os núcleos + 70% da RAM por $minutos min"; } | tee "$f"
-  stress-ng --cpu 0 --vm 2 --vm-bytes 70% --verify --timeout "${minutos}m" --metrics-brief 2>&1 | tee -a "$f"
-  sensors 2>/dev/null | tee -a "$f"
+  { cabecalho; echo "stress-ng: CPU em todos os núcleos + 70% da RAM por $minutos min"; } | salvar "$f"
+  stress-ng --cpu 0 --vm 2 --vm-bytes 70% --verify --timeout "${minutos}m" --metrics-brief 2>&1 | salvar -a "$f"
+  sensors 2>/dev/null | salvar -a "$f"
 }
 
 # ---------------------------------------------------------------- fonte
@@ -177,7 +178,7 @@ TXT
   sensors-detect --auto >/dev/null 2>&1 || true
 
   local f="$LAUDOS/Fonte_${MODELO}_$(CARIMBO).log"
-  { cabecalho; echo "Início do teste de carga ($minutos min)"; sensors; } > "$f" 2>&1
+  { cabecalho | sem_cores; echo "Início do teste de carga ($minutos min)"; sensors; } > "$f" 2>&1
   # O log vai sendo gravado no pendrive com sync: se a máquina desligar, o último registro fica salvo.
   stress-ng --cpu 0 --timeout "${minutos}m" >/dev/null 2>&1 &
   local pid_cpu=$!
@@ -221,7 +222,7 @@ MENU
     6) cpu_estresse; pausa ;;
     7) fonte_teste; pausa ;;
     8) s-tui ;;
-    9) sudo -u "${SUDO_USER:-tecnico}" xdg-open "$LAUDOS" >/dev/null 2>&1 & ;;
+    9) abrir_pasta "$LAUDOS" "${SUDO_USER:-tecnico}" || pausa ;;
     10) disco_saude; pausa ;;
     0) exit 0 ;;
   esac
