@@ -1,0 +1,17 @@
+#!/bin/sh
+# O menu de boot inicia a primeira opção sozinho depois de alguns segundos. Qualquer tecla
+# para a contagem. Roda na pasta binary/, antes das somas e da ISO.
+set -e
+SEGUNDOS=5
+
+grub=boot/grub/config.cfg
+isolinux=isolinux/isolinux.cfg
+
+# Se o live-build mudar esses arquivos, o build para aqui, em vez de sair uma ISO sem contagem.
+grep -q '^set default=0$' "$grub"
+grep -q '^timeout 0$' "$isolinux"
+
+# UEFI (GRUB): em segundos.
+sed -i "s/^set default=0\$/&\nset timeout_style=menu\nset timeout=$SEGUNDOS/" "$grub"
+# BIOS (isolinux): em décimos de segundo.
+sed -i "s/^timeout 0\$/timeout $((SEGUNDOS * 10))/" "$isolinux"

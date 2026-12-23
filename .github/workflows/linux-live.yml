@@ -64,8 +64,9 @@ jobs:
       - name: Conferir os scripts (shellcheck)
         run: |
           shellcheck linux/config/includes.chroot/usr/local/lib/bb-diag/*.sh
+          shellcheck linux/config/includes.chroot/usr/local/bin/bb-diag-atalho linux/config/hooks/normal/*.hook.*
           bash -n linux/config/includes.chroot/usr/local/bin/bb-diag
-      - name: Testar o laudo de saúde do disco
+      - name: Testar o laudo de disco e os ajustes do sistema
         run: python3 -m unittest discover -s linux/testes -v
 
   # Só leitura: o build roda o código do PR (live-build num container privilegiado).
