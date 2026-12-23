@@ -111,7 +111,7 @@ case "${1:-ajuda}" in
   laudos)
     exigir_desligada; nome_valido "${2:-laudos}"
     no_conteiner --rm "$IMAGEM" laudos "${2:-laudos}"
-    echo "Laudos copiados para $PASTA/laudos" ;;
+    echo "Laudos copiados para $PASTA/laudos/Laudos" ;;
   nvme-aviso)
     [[ "${2:-}" =~ ^([0-9]|[12][0-9]|3[01])$ ]] || erro "Use um número de 0 a 31."
     ligada || erro "A VM está desligada."
