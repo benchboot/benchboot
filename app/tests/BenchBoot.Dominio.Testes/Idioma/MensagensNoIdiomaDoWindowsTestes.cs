@@ -10,6 +10,9 @@ public class MensagensNoIdiomaDoWindowsTestes
     [InlineData("pt-PT", "O pendrive precisa ter pelo menos 8 GB.")]
     [InlineData("en-US", "The USB drive must have at least 8 GB.")]
     [InlineData("en-GB", "The USB drive must have at least 8 GB.")]
+    [InlineData("es-MX", "La memoria USB debe tener al menos 8 GB.")]
+    [InlineData("es-AR", "La memoria USB debe tener al menos 8 GB.")]
+    [InlineData("es-ES", "La memoria USB debe tener al menos 8 GB.")]
     [InlineData("de-DE", "The USB drive must have at least 8 GB.")]
     [InlineData("ja-JP", "The USB drive must have at least 8 GB.")]
     public void Mensagem_SegueOIdiomaDoWindows_ComInglesQuandoNaoHaTraducao(string idioma, string esperada)

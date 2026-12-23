@@ -59,7 +59,7 @@ internal static class Textos
     /// <summary>Only USB drives can be used.</summary>
     public static string DiscoNaoUsb => Obter("DiscoNaoUsb");
 
-    /// <summary>This USB disk is not removable (it looks like an external hard drive).</summary>
+    /// <summary>This USB disk is not removable (it looks like an external hard drive, too large for a USB flash drive).</summary>
     public static string DiscoNaoRemovivel => Obter("DiscoNaoRemovivel");
 
     /// <summary>The USB drive must have at least 8 GB.</summary>

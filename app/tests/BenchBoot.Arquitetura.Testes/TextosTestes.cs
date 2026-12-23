@@ -11,7 +11,7 @@ namespace BenchBoot.Arquitetura.Testes;
 /// </summary>
 public partial class TextosTestes
 {
-    private static readonly string[] Idiomas = ["pt"];
+    private static readonly string[] Idiomas = ["pt", "es"];
 
     // Textos que não mudam com o idioma: marcas, nomes técnicos e nomes de arquivo.
     private static readonly HashSet<string> TextosFixos =
@@ -79,7 +79,7 @@ public partial class TextosTestes
     public void ClasseTextos_DevolveOTextoDeCadaIdiomaJaPreenchido(string camada)
     {
         var classe = Camadas.Carregar(camada).GetType($"{camada}.Textos")!;
-        (string Cultura, string? Idioma)[] idiomas = [("en-US", null), ("pt-BR", "pt")];
+        (string Cultura, string? Idioma)[] idiomas = [("en-US", null), ("pt-BR", "pt"), ("es-MX", "es")];
         foreach (var (cultura, idioma) in idiomas)
         {
             using var _ = BenchBoot.Testes.Comum.Idioma.Usar(cultura);

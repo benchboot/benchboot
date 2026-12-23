@@ -11,7 +11,7 @@ Portuguese ([README.md](README.md)); this page is a short English overview.
 | Component | What it is |
 | --- | --- |
 | **BB Live** | Windows Live environment (WinPE, built with PhoenixPE) with a full graphical shell and the usual repair tools |
-| **BB Diag** | Debian Live with `bb-diag`: GPU, battery, power supply, CPU and RAM tests, with a report saved on the drive |
+| **BB Diag** | Debian Live with `bb-diag`: GPU, battery, power supply, CPU, RAM and disk health tests, with a report saved on the drive |
 | **BB Maker** | Windows app (C#/.NET) that prepares the drive: installs Ventoy, downloads the images and checks every SHA-256 before copying |
 | Third-party tools | Clonezilla, Rescuezilla, GParted and Memtest86+, unchanged, mirrored with SHA-256 |
 

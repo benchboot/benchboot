@@ -42,6 +42,7 @@ powertop
 
 # Discos
 smartmontools
+jq
 nvme-cli
 gsmartcontrol
 gparted
