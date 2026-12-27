@@ -88,6 +88,24 @@ uso_copiar_registros() (
 
 uso_dmi() { cat "/sys/class/dmi/id/$1" 2>/dev/null; }
 
+# Hora do relógio do PC, como ele estava antes de o Linux o acertar pela internet: a que o kernel
+# leu no boot, mais o tempo decorrido. Sem essa linha no log, lê o relógio agora.
+# Uso: uso_relogio_do_pc SEGUNDOS_DESDE_O_BOOT
+uso_relogio_do_pc() {
+  local linha padrao='^\[ *([0-9]+)\.[0-9]+\].*setting system clock to ([0-9-]+)T([0-9:]+) UTC'
+  linha=$(dmesg 2>/dev/null | grep -m1 'setting system clock to')
+  if [[ "$linha" =~ $padrao ]]; then
+    date -u -d "${BASH_REMATCH[2]} ${BASH_REMATCH[3]} UTC + $((${1%.*} - BASH_REMATCH[1])) seconds" '+%F %T'
+  else
+    echo "$(cat /sys/class/rtc/rtc0/date 2>/dev/null) $(cat /sys/class/rtc/rtc0/time 2>/dev/null)"
+  fi
+}
+
+# Hora UTC, só quando foi conferida pela internet. Vazio nos outros casos.
+uso_hora_certa() {
+  if [[ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" == yes ]]; then date -u '+%F %T'; fi
+}
+
 # Dados da leitura que o relatório mostra, um "chave=valor" por linha.
 uso_dados() {
   local disco="$1" particao="$2" gravados_antes="$3"
@@ -95,7 +113,8 @@ uso_dados() {
   echo "serie=$(uso_dmi product_serial)"
   echo "disco=$(lsblk -dno MODEL,SERIAL,SIZE "/dev/$disco" | tr -s ' ')"
   echo "particao=$particao"
-  echo "relogio_rtc=$(cat /sys/class/rtc/rtc0/date 2>/dev/null) $(cat /sys/class/rtc/rtc0/time 2>/dev/null)"
+  echo "relogio_rtc=$(uso_relogio_do_pc "$(cut -d' ' -f1 /proc/uptime)")"
+  echo "hora_certa=$(uso_hora_certa)"
   echo "gravados_antes=$gravados_antes"
   echo "gravados_depois=$(uso_setores_gravados "$disco")"
 }

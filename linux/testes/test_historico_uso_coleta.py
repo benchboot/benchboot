@@ -123,6 +123,20 @@ class TestContagem(ComandosFalsos):
         self.assertEqual(self.rodar("uso_setores_gravados sdz").stdout.strip(), "")
 
 
+class TestRelogio(ComandosFalsos):
+    """O relógio do PC antes de o Linux o acertar pela internet."""
+
+    def test_usa_a_hora_lida_pelo_kernel_no_boot(self):
+        self.falso("dmesg", "echo '[    2.500000] rtc_cmos rtc_cmos: setting system clock to 2026-06-10T08:00:00 UTC (1781078400)'")
+        self.assertEqual(self.rodar("uso_relogio_do_pc 62.90").stdout, "2026-06-10 08:01:00\n")
+
+    def test_hora_certa_so_quando_veio_da_internet(self):
+        self.falso("timedatectl", "echo no")
+        self.assertEqual(self.rodar("uso_hora_certa").stdout, "")
+        self.falso("timedatectl", "echo yes")
+        self.assertRegex(self.rodar("uso_hora_certa").stdout, r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\n$")
+
+
 class TestAchar(unittest.TestCase):
     def test_ignora_maiusculas(self):
         with tempfile.TemporaryDirectory() as pasta:

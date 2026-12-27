@@ -17,7 +17,8 @@ from pathlib import Path
 
 LINHAS_NO_RELATORIO = 40
 AJUSTE_DE_RELOGIO_NORMAL = timedelta(minutes=5)
-FOLGA_DO_RELOGIO = timedelta(days=1)
+FOLGA_DO_RELOGIO = timedelta(minutes=10)
+FOLGA_SEM_FUSO = timedelta(days=1)
 PRIMEIRO_BUILD_DO_WINDOWS_11 = 22000
 
 LOGS_ESPERADOS = (
@@ -112,6 +113,7 @@ class Sistema:
     fuso: timezone | None = None
     nome_do_fuso: str = ""
     computador: str = ""
+    relogio_em_utc: bool = False
 
 
 @dataclass(frozen=True)
@@ -228,6 +230,7 @@ def ler_sistema(colmeia):
         fuso=timezone(timedelta(minutes=-minutos)) if minutos is not None and abs(minutos) < 24 * 60 else None,
         nome_do_fuso=_texto(fuso, "TimeZoneKeyName"),
         computador=_texto(_valores(colmeia, f"{controle}\\ComputerName\\ComputerName"), "ComputerName"),
+        relogio_em_utc=_inteiro(fuso, "RealTimeIsUniversal") == 1,
     )
 
 
@@ -311,14 +314,25 @@ class _Relatorio:
                   self.campo(t("Fuso do Windows", "Windows time zone"), fuso),
                   self.campo(t("Relógio do PC na leitura", "PC clock when read"),
                              coleta.get("relogio_rtc", ""))]
+        if self.hora_certa():
+            linhas.append(self.campo(t("Hora certa (internet)", "Correct time (internet)"),
+                                     self.instante(self.hora_certa())))
         if programas.instalado:
             linhas.append(self.campo(t("Windows instalado em", "Windows installed on"),
                                      self.instante(programas.instalado)))
         return linhas
 
     def ultimo_registro(self):
-        """(data, nome do log) do registro mais recente de todos, ou None."""
-        return max(((r.quando, log.nome) for log in self.caso.logs for r in log.registros), default=None)
+        """(data, origem) do sinal mais recente do Windows, ou None."""
+        sinais = [(r.quando, log.nome) for log in self.caso.logs for r in log.registros]
+        # O Windows fecha os logs antes de terminar de desligar: o fim só fica no arquivo SYSTEM.
+        if sinais and self.caso.sistema.desligamento:
+            sinais.append((self.caso.sistema.desligamento, "SYSTEM"))
+        return max(sinais, default=None)
+
+    def ultimo_desligamento(self):
+        datas = (_ultimo(self.eventos, "desligou"), self.caso.sistema.desligamento)
+        return max((data for data in datas if data), default=None)
 
     def resumo(self):
         t = self.t
@@ -330,13 +344,12 @@ class _Relatorio:
         else:
             linhas = [t("  NÃO FOI POSSÍVEL AVALIAR: nenhum registro de eventos legível.",
                         "  COULD NOT ASSESS: no readable event records.")]
-        for rotulo, tipos in ((t("Última sessão iniciada", "Last sign-in"), ("entrou",)),
-                              (t("Última vez que ligou", "Last start"), ("ligou",)),
-                              (t("Último desligamento", "Last shutdown"), ("desligou",)),
-                              (t("Última suspensão", "Last sleep"), ("suspendeu",))):
-            linhas.append(self.campo(rotulo, self.instante(_ultimo(self.eventos, *tipos))))
-        linhas.append(self.campo(t("Desligou, pelo registro", "Shutdown, from registry"),
-                                 self.instante(self.caso.sistema.desligamento)))
+        for rotulo, quando in (
+                (t("Última sessão iniciada", "Last sign-in"), _ultimo(self.eventos, "entrou")),
+                (t("Última vez que ligou", "Last start"), _ultimo(self.eventos, "ligou")),
+                (t("Último desligamento", "Last shutdown"), self.ultimo_desligamento()),
+                (t("Última suspensão", "Last sleep"), _ultimo(self.eventos, "suspendeu"))):
+            linhas.append(self.campo(rotulo, self.instante(quando)))
         return [t("RESUMO", "SUMMARY"), *linhas]
 
     def avisos(self):
@@ -347,6 +360,17 @@ class _Relatorio:
         if any(e.tipo == "relogio" for e in self.eventos):
             avisos.append(t("O relógio do Windows foi alterado em mais de 5 minutos. Veja a linha do tempo.",
                             "The Windows clock was changed by more than 5 minutes. See the timeline."))
+        diferenca = self.erro_do_relogio()
+        if diferenca is None:
+            if not self.hora_certa():
+                avisos.append(t("Compare o relógio do PC com a hora certa. Se ele estiver errado, as datas podem ter o mesmo erro.",
+                                "Compare the PC clock with the correct time. If it is wrong, the dates may be off by the same amount."))
+        elif abs(diferenca) > FOLGA_DO_RELOGIO:
+            sentido = t("adiantado", "ahead of") if diferenca > timedelta(0) else t("atrasado", "behind")
+            avisos.append(t(f"O relógio do PC está {abs(diferenca)} {sentido} em relação à hora certa. "
+                            "As datas deste relatório podem ter o mesmo erro.",
+                            f"The PC clock is {abs(diferenca)} {sentido} the correct time. "
+                            "Dates in this report may be off by the same amount."))
         if self.depois_do_relogio():
             avisos.append(t("Há registros com data depois do relógio do PC: o relógio de agora ou o da época está errado.",
                             "Some records are dated later than the PC clock: the clock is or was wrong."))
@@ -365,13 +389,30 @@ class _Relatorio:
         return [t("AVISOS", "WARNINGS"), *(f"  - {_limpo(aviso)}" for aviso in avisos)] if avisos else []
 
     def depois_do_relogio(self):
-        """O relógio do PC pode estar em UTC ou na hora local: a folga de um dia cobre os dois."""
+        relogio, ultimo = self.relogio_do_pc(), self.ultimo_registro()
+        folga = FOLGA_DO_RELOGIO if self.fuso_do_relogio() else FOLGA_SEM_FUSO
+        return bool(relogio and ultimo) and ultimo[0] > relogio + folga
+
+    def _data_da_coleta(self, nome, fuso):
         try:
-            relogio = datetime.fromisoformat(self.caso.coleta.get("relogio_rtc", "")).replace(tzinfo=timezone.utc)
+            return datetime.fromisoformat(self.caso.coleta.get(nome, "")).replace(tzinfo=fuso)
         except ValueError:
-            return False
-        ultimo = self.ultimo_registro()
-        return ultimo is not None and ultimo[0] > relogio + FOLGA_DO_RELOGIO
+            return None
+
+    def fuso_do_relogio(self):
+        """O Windows guarda a hora local no relógio do PC, a não ser que tenha sido configurado para UTC."""
+        return timezone.utc if self.caso.sistema.relogio_em_utc else self.caso.sistema.fuso
+
+    def relogio_do_pc(self):
+        return self._data_da_coleta("relogio_rtc", self.fuso_do_relogio() or timezone.utc)
+
+    def hora_certa(self):
+        return self._data_da_coleta("hora_certa", timezone.utc)
+
+    def erro_do_relogio(self):
+        """Quanto o relógio do PC está adiantado, ou None quando não dá para comparar."""
+        relogio, certa = self.relogio_do_pc(), self.hora_certa()
+        return relogio - certa if relogio and certa and self.fuso_do_relogio() else None
 
     def ultimos_eventos(self):
         if not self.eventos:

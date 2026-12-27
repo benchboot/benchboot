@@ -125,7 +125,13 @@ class TestSistema(unittest.TestCase):
 
     def test_sem_valores_fica_vazio(self):
         dados = hu.ler_sistema(colmeia({}))
-        self.assertEqual((dados.desligamento, dados.fuso), (None, None))
+        self.assertEqual((dados.desligamento, dados.fuso, dados.relogio_em_utc), (None, None, False))
+
+    def test_relogio_do_pc_mantido_em_utc(self):
+        dados = hu.ler_sistema(colmeia({
+            "ControlSet001/Control/TimeZoneInformation": Chave("T", {"RealTimeIsUniversal": 1}),
+        }))
+        self.assertTrue(dados.relogio_em_utc)
 
     def test_windows_11_que_se_diz_10(self):
         def nome(build):
@@ -167,6 +173,41 @@ class TestRelatorio(unittest.TestCase):
         ], sistema=hu.Sistema(fuso=timezone(timedelta(hours=-4))))
         self.assertIn("Último registro do Windows: 03/05/2026 05:07:05 (2026-05-03 09:07:05 UTC), em WLAN", texto)
         self.assertIn("Última sessão iniciada    : 01/05/2026 04:00:00", texto)
+
+    def test_desligamento_que_so_ficou_no_registro_do_windows(self):
+        # O Windows fecha o log de eventos antes de anotar o próprio desligamento.
+        texto = self.relatorio(
+            [log("System", registro(utc(2026, 5, 1, 8), KERNEL, 13), registro(utc(2026, 5, 2, 8, 0, 9), KERNEL, 12))],
+            sistema=hu.Sistema(desligamento=utc(2026, 5, 2, 8, 0, 11)))
+        self.assertIn("Último desligamento       : 2026-05-02 08:00:11 UTC", texto)
+        self.assertIn("Último registro do Windows: 2026-05-02 08:00:11 UTC, em SYSTEM", texto)
+
+    def test_desligamento_mais_recente_no_log(self):
+        texto = self.relatorio([log("System", registro(utc(2026, 5, 3, 8), KERNEL, 13))],
+                               sistema=hu.Sistema(desligamento=utc(2026, 5, 2)))
+        self.assertIn("Último desligamento       : 2026-05-03 08:00:00 UTC", texto)
+
+    def test_relogio_do_pc_comparado_com_a_hora_certa(self):
+        def texto(rtc, universal=False):
+            return self.relatorio(
+                coleta={**self.COLETA, "relogio_rtc": rtc, "hora_certa": "2026-06-10 12:00:00"},
+                sistema=hu.Sistema(fuso=timezone(timedelta(hours=-4)), relogio_em_utc=universal))
+        self.assertNotIn("em relação à hora certa", texto("2026-06-10 08:01:00"))
+        self.assertIn("4:00:00 adiantado em relação à hora certa", texto("2026-06-10 12:00:00"))
+        self.assertIn("1:00:00 atrasado em relação à hora certa", texto("2026-06-10 07:00:00"))
+        self.assertNotIn("em relação à hora certa", texto("2026-06-10 12:00:00", universal=True))
+
+    def test_sem_hora_certa_pede_para_conferir_o_relogio(self):
+        self.assertIn("Compare o relógio do PC", self.relatorio())
+        self.assertNotIn("Compare o relógio do PC",
+                         self.relatorio(coleta={**self.COLETA, "hora_certa": "2026-06-10 12:00:00"}))
+
+    def test_registro_minutos_depois_do_relogio_do_pc(self):
+        sistema = hu.Sistema(fuso=timezone(timedelta(hours=-4)))  # 12:00 no relógio = 16:00 UTC
+        self.assertNotIn("depois do relógio", self.relatorio(
+            [log("System", registro(utc(2026, 6, 10, 15, 50), KERNEL, 12))], sistema=sistema))
+        self.assertIn("depois do relógio", self.relatorio(
+            [log("System", registro(utc(2026, 6, 10, 17), KERNEL, 12))], sistema=sistema))
 
     def test_sem_registros_nao_inventa_data(self):
         texto = self.relatorio([log("System")], ausentes=["Security.evtx"])
