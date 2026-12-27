@@ -84,7 +84,8 @@ precisar mais.
 Limites:
 
 - As datas vêm do relógio e do fuso do PC. Com o BB Diag ligado à internet, o relatório compara
-  esse relógio com a hora certa. Sem internet, faça essa comparação na hora da leitura.
+  esse relógio com a hora certa: faz uma consulta a um servidor de hora do Debian, sem acertar o
+  relógio do PC. Sem internet, faça essa comparação na hora da leitura.
 - O relatório avisa quando o relógio foi alterado ou os registros foram
   apagados, mas só quando o próprio Windows anotou isso.
 - O Windows apaga registros antigos sozinho e pode ligar sem ninguém usando o PC.

@@ -106,9 +106,21 @@ class TestFluxo(ComandosFalsos):
         self.assertNotIn("cryptsetup", self.chamadas())
 
     def test_bitlocker_abre_so_para_leitura(self):
-        self.falso("cryptsetup", "exit 1")
-        self.rodar("uso_abrir_bitlocker sda3", "s\n")
+        self.falso("cryptsetup", "exit 0")
+        self.assertEqual(self.rodar("uso_abrir_bitlocker sda3", "s\n").returncode, 0)
         self.assertIn("cryptsetup open --type bitlk --readonly /dev/sda3 ", self.chamadas())
+
+    def test_bitlocker_avisa_a_chave_errada_e_deixa_tentar_de_novo(self):
+        self.falso("cryptsetup", f'[[ $(grep -c "^cryptsetup" "{self.pasta}/chamadas") -ge 2 ]]')
+        res = self.rodar("uso_abrir_bitlocker sda3", "s\ns\n")
+        self.assertEqual(res.returncode, 0)
+        self.assertEqual(res.stdout.count("não abriu com essa chave"), 1)
+
+    def test_bitlocker_desiste_e_diz_que_nao_leu(self):
+        self.falso("cryptsetup", "exit 1")
+        res = self.rodar("uso_abrir_bitlocker sda3", "s\nn\n")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("não foi lida", res.stdout)
 
     def test_mensagens_em_ingles_fora_do_portugues(self):
         res = rodar("uso_t sim yes", LANG="es_MX.UTF-8")
@@ -130,11 +142,10 @@ class TestRelogio(ComandosFalsos):
         self.falso("dmesg", "echo '[    2.500000] rtc_cmos rtc_cmos: setting system clock to 2026-06-10T08:00:00 UTC (1781078400)'")
         self.assertEqual(self.rodar("uso_relogio_do_pc 62.90").stdout, "2026-06-10 08:01:00\n")
 
-    def test_hora_certa_so_quando_veio_da_internet(self):
-        self.falso("timedatectl", "echo no")
-        self.assertEqual(self.rodar("uso_hora_certa").stdout, "")
-        self.falso("timedatectl", "echo yes")
-        self.assertRegex(self.rodar("uso_hora_certa").stdout, r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\n$")
+    def test_hora_certa_e_pedida_sem_privilegios(self):
+        self.falso("setpriv", "echo 2026-06-10 12:00:00")
+        self.assertEqual(self.rodar("uso_hora_certa").stdout, "2026-06-10 12:00:00\n")
+        self.assertRegex(self.chamadas(), r"setpriv --reuid nobody .*--no-new-privs .*hora_certa\.py")
 
 
 class TestAchar(unittest.TestCase):

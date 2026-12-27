@@ -53,11 +53,19 @@ uso_proteger() {
 uso_abrir_bitlocker() {
   local particao="$1" resposta
   uso_t "A partição $particao está protegida pelo BitLocker." "Partition $particao is protected by BitLocker."
-  read -rp "$(uso_t "Você tem a chave de recuperação de 48 dígitos? [s/N] " "Do you have the 48-digit recovery key? [y/N] ")" resposta
-  [[ "${resposta,,}" == [sy]* ]] || return 1
-  uso_t "Digite a chave com os hifens. Ela não aparece na tela e não é guardada." \
-        "Type the key with its hyphens. It is not shown on screen or stored."
-  cryptsetup open --type bitlk --readonly "/dev/$particao" "uso-$particao"
+  while true; do
+    resposta=""
+    read -rp "$(uso_t "Você tem a chave de recuperação de 48 dígitos? [s/N] " "Do you have the 48-digit recovery key? [y/N] ")" resposta
+    if [[ "${resposta,,}" != [sy]* ]]; then
+      uso_t "A partição $particao não foi lida." "Partition $particao was not read."
+      return 1
+    fi
+    uso_t "Digite a chave com os hifens. Ela não aparece na tela e não é guardada." \
+          "Type the key with its hyphens. It is not shown on screen or stored."
+    if cryptsetup open --type bitlk --readonly "/dev/$particao" "uso-$particao"; then return 0; fi
+    uso_t "A partição $particao não abriu com essa chave. Confira os números e se a chave é deste PC." \
+          "Partition $particao did not open with that key. Check the digits and that the key belongs to this PC."
+  done
 }
 
 # Copia os registros de uma partição NTFS para DESTINO e fecha a partição.
@@ -101,10 +109,14 @@ uso_relogio_do_pc() {
   fi
 }
 
-# Hora UTC, só quando foi conferida pela internet. Vazio nos outros casos.
-uso_hora_certa() {
-  if [[ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" == yes ]]; then date -u '+%F %T'; fi
+# Roda um script Python desta pasta como "nobody", sem poder ganhar privilégios.
+uso_python() {
+  local script="$1"; shift
+  setpriv --reuid nobody --regid nogroup --clear-groups --no-new-privs python3 -I "$USO_PASTA_LIB/$script" "$@"
 }
+
+# Hora UTC da internet, sem mexer no relógio do PC. Vazio quando não há rede.
+uso_hora_certa() { uso_python hora_certa.py 2>/dev/null; }
 
 # Dados da leitura que o relatório mostra, um "chave=valor" por linha.
 uso_dados() {
@@ -119,13 +131,10 @@ uso_dados() {
   echo "gravados_depois=$(uso_setores_gravados "$disco")"
 }
 
-# Interpreta a coleta como "nobody", sem poder ganhar privilégios: os arquivos vêm de um disco
-# que não é confiável.
+# Interpreta a coleta sem privilégios: os arquivos vêm de um disco que não é confiável.
 uso_relatorio() {
   local coleta="$1" saida="$2"
-  chown nobody "$saida" &&
-    setpriv --reuid nobody --regid nogroup --clear-groups --no-new-privs \
-      python3 -I "$USO_PASTA_LIB/historico_uso.py" "$coleta" "$saida"
+  chown nobody "$saida" && uso_python historico_uso.py "$coleta" "$saida"
 }
 
 # Lê uma partição e entrega a pasta pronta em PASTA_FINAL. Mesmos retornos de uso_copiar_registros.
