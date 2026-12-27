@@ -210,13 +210,13 @@
       "benchboot.aplicacao": {
         "type": "Project",
         "dependencies": {
-          "BenchBoot.Dominio": "[0.1.0, )"
+          "BenchBoot.Dominio": "[0.0.0-dev, )"
         }
       },
       "benchboot.apresentacao": {
         "type": "Project",
         "dependencies": {
-          "BenchBoot.Aplicacao": "[0.1.0, )",
+          "BenchBoot.Aplicacao": "[0.0.0-dev, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )"
         }
       },

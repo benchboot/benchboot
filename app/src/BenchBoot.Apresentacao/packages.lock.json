@@ -11,7 +11,7 @@
       "benchboot.aplicacao": {
         "type": "Project",
         "dependencies": {
-          "BenchBoot.Dominio": "[0.1.0, )"
+          "BenchBoot.Dominio": "[0.0.0-dev, )"
         }
       },
       "benchboot.dominio": {
