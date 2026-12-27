@@ -56,6 +56,52 @@ public class MapeadorDeDiscosTestes
         discos.Select(d => d.EhDiscoDoSistema).ShouldBe([true, false]);
     }
 
+    // O Ventoy em MBR marca a primeira partição como ativa, e o Win32_DiskPartition a chama de boot (#107).
+    [Fact]
+    public void PendriveComParticaoAtivaQueOStorageNaoDizSerDoSistema_ApareceNaLista()
+    {
+        var discos = MapeadorDeDiscos.Montar(
+            [new DiscoDoWindows(1, "SSD USB", Gib64, "SCSI", "External hard disk media", UsbPeloStorage: true, SistemaPeloStorage: false)],
+            [new ParticaoDoWindows(1, 'D'), new ParticaoDoWindows(1, '\0', EhBoot: true)],
+            'C');
+
+        discos.ShouldHaveSingleItem().EhDiscoDoSistema.ShouldBeFalse();
+        RegrasDoDisco.FiltrarPendrives(discos).ShouldHaveSingleItem().Letra.ShouldBe('D');
+    }
+
+    [Fact]
+    public void DiscoUsbQueOStorageDizSerDoSistema_NuncaApareceNaLista()
+    {
+        var discos = MapeadorDeDiscos.Montar(
+            [new DiscoDoWindows(1, "SSD USB", Gib64, "USB", "Removable Media", UsbPeloStorage: true, SistemaPeloStorage: true)],
+            [new ParticaoDoWindows(1, 'D')],
+            'C');
+
+        discos.ShouldHaveSingleItem().EhDiscoDoSistema.ShouldBeTrue();
+        RegrasDoDisco.FiltrarPendrives(discos).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void DiscoComALetraDoWindows_EhDoSistemaMesmoQueOStorageDigaQueNao()
+    {
+        MapeadorDeDiscos.Montar(
+                [new DiscoDoWindows(0, "SSD", Gib64, "USB", null, UsbPeloStorage: true, SistemaPeloStorage: false)],
+                [new ParticaoDoWindows(0, 'C')],
+                'C')
+            .ShouldHaveSingleItem().EhDiscoDoSistema.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SemRespostaDoStorage_AParticaoDeBootDecide()
+    {
+        var discos = MapeadorDeDiscos.Montar(
+            [new DiscoDoWindows(1, "x", Gib64, "USB", "Removable Media", SistemaPeloStorage: null)],
+            [new ParticaoDoWindows(1, 'D'), new ParticaoDoWindows(1, '\0', EhBoot: true)],
+            'C');
+
+        RegrasDoDisco.FiltrarPendrives(discos).ShouldBeEmpty();
+    }
+
     [Theory]
     [InlineData("USB", Barramento.Usb)]
     [InlineData("usb", Barramento.Usb)]
