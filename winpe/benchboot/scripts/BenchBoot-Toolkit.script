@@ -1,12 +1,12 @@
 [Main]
 Title=BenchBoot Toolkit
-Description=Scripts da BenchBoot: laudo de bateria (WMI), teste de descarga e informacoes de sistema. Copia para Program Files\BenchBoot e cria atalhos.
+Description=Protege os discos internos do equipamento contra gravacao. Scripts da BenchBoot: laudo de bateria (WMI), teste de descarga e informacoes de sistema. Copia para Program Files\BenchBoot e cria atalhos.
 Author=Fabrintek
 Level=5
 Selected=True
-Mandatory=False
-Version=1.0.0.0
-Date=2026-12-16
+Mandatory=True
+Version=1.1.0.0
+Date=2026-12-27
 
 [Variables]
 %ProgramFolder%="BenchBoot"
@@ -14,13 +14,38 @@ Date=2026-12-16
 
 [Process]
 Echo,"Processing %ScriptTitle%..."
+
+// Na memoria (X:), para a protecao dos discos nao depender do pendrive
+RunFromRam
+
 If,Not,ExistDir,"%ScriptDir%\BenchBoot",Halt,"Pasta BenchBoot nao encontrada ao lado do script. Rode winpe\build.ps1 de novo."
 DirCopy,"%ScriptDir%\BenchBoot","%TargetPrograms%"
+
+Run,%ScriptFile%,ProtegerDiscosInternos
 
 AddShortcut,StartMenu,"BenchBoot\Bateria","Laudo de bateria","%PS%","-NoProfile -ExecutionPolicy Bypass -NoExit -File #$q%PEPrograms%\%ProgramFolder%\Laudo-Bateria.ps1#$q","%PEPrograms%\%ProgramFolder%"
 AddShortcut,StartMenu,"BenchBoot\Bateria","Teste de descarga (30 min)","%PS%","-NoProfile -ExecutionPolicy Bypass -NoExit -File #$q%PEPrograms%\%ProgramFolder%\Laudo-Bateria.ps1#$q -TesteDescargaMinutos 30","%PEPrograms%\%ProgramFolder%"
 AddShortcut,StartMenu,"BenchBoot","Informacoes do sistema","%PS%","-NoProfile -ExecutionPolicy Bypass -NoExit -File #$q%PEPrograms%\%ProgramFolder%\Info-Sistema.ps1#$q","%PEPrograms%\%ProgramFolder%"
 If,%cb_DesktopShc%,Equal,True,AddShortcut,Desktop,"","Laudo de bateria","%PS%","-NoProfile -ExecutionPolicy Bypass -NoExit -File #$q%PEPrograms%\%ProgramFolder%\Laudo-Bateria.ps1#$q","%PEPrograms%\%ProgramFolder%"
+
+[ProtegerDiscosInternos]
+Echo,"Protegendo os discos internos do equipamento..."
+RegLoadHives
+
+// Politica 4: discos internos iniciam desligados; discos externos e o de boot continuam ligados.
+// https://learn.microsoft.com/windows-hardware/manufacture/desktop/winpe-storage-area-network--san--policy
+RegWrite,HKLM,REG_DWORD,"Tmp_System\ControlSet001\Services\partmgr\Parameters","SanPolicy",4
+
+// Sem arquivo de paginacao em nenhum disco
+RegWrite,HKLM,REG_MULTI_SZ,"Tmp_System\ControlSet001\Control\Session Manager\Memory Management","PagingFiles",""
+RegWrite,HKLM,REG_DWORD,"Tmp_System\ControlSet001\Control\Session Manager\Memory Management","SwapfileControl",0
+
+RegUnloadHives
+
+AddAutoRun,PreShell,HideWait,"Protegendo os discos internos...","%PS%","-NoProfile -ExecutionPolicy Bypass -File #$q%PEPrograms%\%ProgramFolder%\Proteger-Discos.ps1#$q"
+AddAutoRun,PostShell,NoWait,"Conferindo os discos internos...","%PS%","-NoProfile -ExecutionPolicy Bypass -File #$q%PEPrograms%\%ProgramFolder%\Proteger-Discos.ps1#$q -Conferir"
+AddShortcut,StartMenu,"BenchBoot\Discos","Proteger discos internos","%PS%","-NoProfile -ExecutionPolicy Bypass -NoExit -File #$q%PEPrograms%\%ProgramFolder%\Proteger-Discos.ps1#$q","%PEPrograms%\%ProgramFolder%"
+AddShortcut,StartMenu,"BenchBoot\Discos","Liberar um disco interno","%PS%","-NoProfile -ExecutionPolicy Bypass -NoExit -File #$q%PEPrograms%\%ProgramFolder%\Liberar-Disco.ps1#$q","%PEPrograms%\%ProgramFolder%"
 
 [Interface]
 cb_DesktopShc="Atalho do laudo de bateria na Area de Trabalho",1,3,12,20,300,18,True
