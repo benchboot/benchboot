@@ -16,6 +16,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Company>Fabrintek</Company>
     <Product>BenchBoot</Product>
-    <Version>0.1.0</Version>
+    <!-- Só builds locais e de PR usam esta versão. A publicada vem do workflow de Release (-p:Version). -->
+    <Version>0.0.0-dev</Version>
   </PropertyGroup>
 </Project>
