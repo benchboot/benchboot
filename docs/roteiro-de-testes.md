@@ -69,6 +69,15 @@ disco inteiro por fora do BB Live, antes e depois.
 - [ ] Linux: pendrive aparece como NÃO FOI POSSÍVEL AVALIAR, nunca como BOM
 - [ ] Modelo, horas e temperatura batem com o CrystalDiskInfo ou o GSmartControl
 
+### Histórico de Uso
+Use um PC de teste, nunca o primeiro teste num disco que precisa ficar intacto.
+- [ ] Linux: opção 11 gera o relatório, e a última sessão bate com o Visualizador de Eventos do Windows
+- [ ] O relatório mostra 0 setores gravados antes e depois da leitura
+- [ ] O SHA-256 do disco inteiro (`sha256sum /dev/...`) é igual antes e depois da opção 11
+- [ ] BitLocker: com a chave de recuperação o relatório sai; sem ela, o disco não é aberto
+- [ ] Windows desligado com a Inicialização Rápida ligada é lido
+- [ ] Partição aberta antes pela área de trabalho: a opção 11 recusa o disco
+
 ## Critério de decisão
 
 | Resultado | Decisão |

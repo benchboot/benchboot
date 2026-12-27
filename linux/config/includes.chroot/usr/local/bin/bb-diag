@@ -13,6 +13,8 @@ VERDE=$'\e[32m'; AMARELO=$'\e[33m'; VERMELHO=$'\e[31m'; NEGRITO=$'\e[1m'; FIM=$'
 source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/saude-disco.sh"
 # shellcheck source=../lib/bb-diag/laudo.sh
 source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/laudo.sh"
+# shellcheck source=../lib/bb-diag/historico-uso.sh
+source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/historico-uso.sh"
 
 pasta_laudos() {
   local alvo="" part fstype disco tran mp
@@ -210,6 +212,7 @@ while true; do
   8) Monitor de sensores em tempo real (s-tui)
   9) Abrir pasta de laudos
  10) Disco: laudo de saúde (HD, SSD e NVMe)
+ 11) Histórico de Uso: quando o Windows deste PC foi usado (só leitura)
   0) Sair
 MENU
   read -rp "Opção: " op
@@ -224,6 +227,7 @@ MENU
     8) s-tui ;;
     9) abrir_pasta "$LAUDOS" "${SUDO_USER:-tecnico}" || pausa ;;
     10) disco_saude; pausa ;;
+    11) historico_uso "$LAUDOS" "HistoricoDeUso_${MODELO}_$(CARIMBO)"; pausa ;;
     0) exit 0 ;;
   esac
 done

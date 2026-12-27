@@ -49,6 +49,12 @@ gsmartcontrol
 gparted
 testdisk
 
+# Histórico de Uso (registros do Windows e BitLocker, só leitura)
+python3
+python3-libevtx
+python3-libregf
+cryptsetup-bin
+
 # Inventário
 inxi
 dmidecode
