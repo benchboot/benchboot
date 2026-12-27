@@ -109,15 +109,6 @@ uso_relogio_do_pc() {
   fi
 }
 
-# Roda um script Python desta pasta como "nobody", sem poder ganhar privilégios.
-uso_python() {
-  local script="$1"; shift
-  setpriv --reuid nobody --regid nogroup --clear-groups --no-new-privs python3 -I "$USO_PASTA_LIB/$script" "$@"
-}
-
-# Hora UTC da internet, sem mexer no relógio do PC. Vazio quando não há rede.
-uso_hora_certa() { uso_python hora_certa.py 2>/dev/null; }
-
 # Dados da leitura que o relatório mostra, um "chave=valor" por linha.
 uso_dados() {
   local disco="$1" particao="$2" gravados_antes="$3"
@@ -126,15 +117,17 @@ uso_dados() {
   echo "disco=$(lsblk -dno MODEL,SERIAL,SIZE "/dev/$disco" | tr -s ' ')"
   echo "particao=$particao"
   echo "relogio_rtc=$(uso_relogio_do_pc "$(cut -d' ' -f1 /proc/uptime)")"
-  echo "hora_certa=$(uso_hora_certa)"
   echo "gravados_antes=$gravados_antes"
   echo "gravados_depois=$(uso_setores_gravados "$disco")"
 }
 
-# Interpreta a coleta sem privilégios: os arquivos vêm de um disco que não é confiável.
+# Interpreta a coleta como "nobody", sem poder ganhar privilégios: os arquivos vêm de um disco
+# que não é confiável.
 uso_relatorio() {
   local coleta="$1" saida="$2"
-  chown nobody "$saida" && uso_python historico_uso.py "$coleta" "$saida"
+  chown nobody "$saida" &&
+    setpriv --reuid nobody --regid nogroup --clear-groups --no-new-privs \
+      python3 -I "$USO_PASTA_LIB/historico_uso.py" "$coleta" "$saida"
 }
 
 # Lê uma partição e entrega a pasta pronta em PASTA_FINAL. Mesmos retornos de uso_copiar_registros.

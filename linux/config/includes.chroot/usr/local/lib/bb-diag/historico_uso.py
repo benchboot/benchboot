@@ -314,9 +314,6 @@ class _Relatorio:
                   self.campo(t("Fuso do Windows", "Windows time zone"), fuso),
                   self.campo(t("Relógio do PC na leitura", "PC clock when read"),
                              coleta.get("relogio_rtc", ""))]
-        if self.hora_certa():
-            linhas.append(self.campo(t("Hora certa (internet)", "Correct time (internet)"),
-                                     self.instante(self.hora_certa())))
         if programas.instalado:
             linhas.append(self.campo(t("Windows instalado em", "Windows installed on"),
                                      self.instante(programas.instalado)))
@@ -354,23 +351,14 @@ class _Relatorio:
 
     def avisos(self):
         t, caso, avisos = self.t, self.caso, []
+        avisos.append(t("Compare agora o relógio do PC com a hora certa. Se ele estiver errado, as datas podem ter o mesmo erro.",
+                        "Compare the PC clock with the correct time now. If it is wrong, the dates may be off by the same amount."))
         if any(e.tipo == "apagado" for e in self.eventos):
             avisos.append(t("Há registros de eventos apagados. Pode ter havido uso antes disso que não aparece aqui.",
                             "Event logs were cleared. Earlier use may not appear here."))
         if any(e.tipo == "relogio" for e in self.eventos):
             avisos.append(t("O relógio do Windows foi alterado em mais de 5 minutos. Veja a linha do tempo.",
                             "The Windows clock was changed by more than 5 minutes. See the timeline."))
-        diferenca = self.erro_do_relogio()
-        if diferenca is None:
-            if not self.hora_certa():
-                avisos.append(t("Compare o relógio do PC com a hora certa. Se ele estiver errado, as datas podem ter o mesmo erro.",
-                                "Compare the PC clock with the correct time. If it is wrong, the dates may be off by the same amount."))
-        elif abs(diferenca) > FOLGA_DO_RELOGIO:
-            sentido = t("adiantado", "ahead of") if diferenca > timedelta(0) else t("atrasado", "behind")
-            avisos.append(t(f"O relógio do PC está {abs(diferenca)} {sentido} em relação à hora certa. "
-                            "As datas deste relatório podem ter o mesmo erro.",
-                            f"The PC clock is {abs(diferenca)} {sentido} the correct time. "
-                            "Dates in this report may be off by the same amount."))
         if self.depois_do_relogio():
             avisos.append(t("Há registros com data depois do relógio do PC: o relógio de agora ou o da época está errado.",
                             "Some records are dated later than the PC clock: the clock is or was wrong."))
@@ -393,26 +381,16 @@ class _Relatorio:
         folga = FOLGA_DO_RELOGIO if self.fuso_do_relogio() else FOLGA_SEM_FUSO
         return bool(relogio and ultimo) and ultimo[0] > relogio + folga
 
-    def _data_da_coleta(self, nome, fuso):
-        try:
-            return datetime.fromisoformat(self.caso.coleta.get(nome, "")).replace(tzinfo=fuso)
-        except ValueError:
-            return None
-
     def fuso_do_relogio(self):
         """O Windows guarda a hora local no relógio do PC, a não ser que tenha sido configurado para UTC."""
         return timezone.utc if self.caso.sistema.relogio_em_utc else self.caso.sistema.fuso
 
     def relogio_do_pc(self):
-        return self._data_da_coleta("relogio_rtc", self.fuso_do_relogio() or timezone.utc)
-
-    def hora_certa(self):
-        return self._data_da_coleta("hora_certa", timezone.utc)
-
-    def erro_do_relogio(self):
-        """Quanto o relógio do PC está adiantado, ou None quando não dá para comparar."""
-        relogio, certa = self.relogio_do_pc(), self.hora_certa()
-        return relogio - certa if relogio and certa and self.fuso_do_relogio() else None
+        try:
+            relogio = datetime.fromisoformat(self.caso.coleta.get("relogio_rtc", ""))
+        except ValueError:
+            return None
+        return relogio.replace(tzinfo=self.fuso_do_relogio() or timezone.utc)
 
     def ultimos_eventos(self):
         if not self.eventos:

@@ -187,20 +187,8 @@ class TestRelatorio(unittest.TestCase):
                                sistema=hu.Sistema(desligamento=utc(2026, 5, 2)))
         self.assertIn("Último desligamento       : 2026-05-03 08:00:00 UTC", texto)
 
-    def test_relogio_do_pc_comparado_com_a_hora_certa(self):
-        def texto(rtc, universal=False):
-            return self.relatorio(
-                coleta={**self.COLETA, "relogio_rtc": rtc, "hora_certa": "2026-06-10 12:00:00"},
-                sistema=hu.Sistema(fuso=timezone(timedelta(hours=-4)), relogio_em_utc=universal))
-        self.assertNotIn("em relação à hora certa", texto("2026-06-10 08:01:00"))
-        self.assertIn("4:00:00 adiantado em relação à hora certa", texto("2026-06-10 12:00:00"))
-        self.assertIn("1:00:00 atrasado em relação à hora certa", texto("2026-06-10 07:00:00"))
-        self.assertNotIn("em relação à hora certa", texto("2026-06-10 12:00:00", universal=True))
-
-    def test_sem_hora_certa_pede_para_conferir_o_relogio(self):
-        self.assertIn("Compare o relógio do PC", self.relatorio())
-        self.assertNotIn("Compare o relógio do PC",
-                         self.relatorio(coleta={**self.COLETA, "hora_certa": "2026-06-10 12:00:00"}))
+    def test_pede_para_conferir_o_relogio(self):
+        self.assertIn("Compare agora o relógio do PC", self.relatorio())
 
     def test_registro_minutos_depois_do_relogio_do_pc(self):
         sistema = hu.Sistema(fuso=timezone(timedelta(hours=-4)))  # 12:00 no relógio = 16:00 UTC

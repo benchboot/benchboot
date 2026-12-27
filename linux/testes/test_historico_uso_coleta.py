@@ -142,10 +142,10 @@ class TestRelogio(ComandosFalsos):
         self.falso("dmesg", "echo '[    2.500000] rtc_cmos rtc_cmos: setting system clock to 2026-06-10T08:00:00 UTC (1781078400)'")
         self.assertEqual(self.rodar("uso_relogio_do_pc 62.90").stdout, "2026-06-10 08:01:00\n")
 
-    def test_hora_certa_e_pedida_sem_privilegios(self):
-        self.falso("setpriv", "echo 2026-06-10 12:00:00")
-        self.assertEqual(self.rodar("uso_hora_certa").stdout, "2026-06-10 12:00:00\n")
-        self.assertRegex(self.chamadas(), r"setpriv --reuid nobody .*--no-new-privs .*hora_certa\.py")
+    def test_nada_aqui_usa_a_rede(self):
+        # O PRIVACY.md promete que o BB Diag roda sem internet.
+        codigo = SCRIPT.read_text(encoding="utf-8") + (BASE / "historico_uso.py").read_text(encoding="utf-8")
+        self.assertNotRegex(codigo, r"\b(socket|urllib|http|curl|wget|ntp\w*)\b")
 
 
 class TestAchar(unittest.TestCase):
