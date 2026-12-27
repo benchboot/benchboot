@@ -29,6 +29,17 @@ Anotar ✓ / ✗ e observações. Laudos ficam na pasta `Laudos` do pendrive.
 - [ ] Linux Live inicia sozinho em 5 segundos e abre na área de trabalho com o atalho *BB Diag*
 - [ ] Linux: depois de 30 minutos parado, a tela não pede senha
 
+### Discos internos no BB Live
+Comece na VM, com discos virtuais, e só depois use um equipamento de teste. Calcule o SHA-256 do
+disco inteiro por fora do BB Live, antes e depois.
+- [ ] SHA-256 igual depois de iniciar, gerar o laudo de bateria e desligar: Windows em GPT, disco MBR e disco sem assinatura
+- [ ] O mesmo em SATA e em NVMe
+- [ ] A janela *DISCOS INTERNOS* lista todos os discos como protegidos
+- [ ] O pendrive aparece no Explorer, em pendrive comum e em SSD USB, iniciando pelo Ventoy
+- [ ] O laudo é gravado no pendrive do BenchBoot mesmo com outro pendrive ligado
+- [ ] *Liberar um disco interno* libera só o disco escolhido, e o WinNTSetup passa a enxergá-lo
+- [ ] *Proteger discos internos* bloqueia o disco de novo
+
 ### GPU
 - [ ] WinPE: `Info-Sistema.ps1` mostra o nome real da GPU (não "Basic Display")
 - [ ] WinPE: GPU-Z lê clock, temperatura e memória

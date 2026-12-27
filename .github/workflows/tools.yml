@@ -2,10 +2,10 @@ name: Testes dos scripts
 
 on:
   pull_request:
-    paths: ['tools/**.ps1', 'tools/vm-testes/**', '.github/workflows/tools.yml']
+    paths: ['tools/**.ps1', 'tools/vm-testes/**', 'winpe/**', '.github/workflows/tools.yml']
   push:
     branches: [main]
-    paths: ['tools/**.ps1', 'tools/vm-testes/**', '.github/workflows/tools.yml']
+    paths: ['tools/**.ps1', 'tools/vm-testes/**', 'winpe/**', '.github/workflows/tools.yml']
 
 permissions:
   contents: read
@@ -23,7 +23,32 @@ jobs:
         shell: pwsh
         run: |
           $config = New-PesterConfiguration
-          $config.Run.Path = 'tools/tests'
+          $config.Run.Path = 'tools/tests', 'winpe/testes/Discos.Tests.ps1'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $config
+
+  winpe-discos:
+    name: Proteção dos discos (Windows)
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Regras no Windows PowerShell 5.1, o mesmo do BB Live
+        shell: powershell
+        run: |
+          $config = New-PesterConfiguration
+          $config.Run.Path = 'winpe/testes/Discos.Tests.ps1'
+          $config.Run.Exit = $true
+          Invoke-Pester -Configuration $config
+      - name: Disco virtual intacto depois de protegido
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $config = New-PesterConfiguration
+          $config.Run.Path = 'winpe/testes/Discos.Integracao.ps1'
           $config.Run.Exit = $true
           $config.Output.Verbosity = 'Detailed'
           Invoke-Pester -Configuration $config

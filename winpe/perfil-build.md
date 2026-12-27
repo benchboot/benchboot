@@ -18,6 +18,8 @@ houver licença válida financiada pela comunidade técnica (ver o catálogo em 
 | Drivers > Display Drivers | Sim | Driver básico de vídeo |
 | Drivers > Driver Integration (Load Drivers At Startup) | **Sim** | Drivers NVIDIA/AMD/Intel da pasta `winpe/drivers` |
 | Drivers > IntelRSTDriver | Sim | Enxergar SSD em modo RAID/VMD |
+| MyApps > BenchBoot > BenchBoot Toolkit | **Sim** (obrigatório) | Protege os discos internos do equipamento |
+| Applications > Forensic Tools > WinFE Write Protect Tool | **Não** | Troca a política de discos do BenchBoot por outra, que pode esconder o próprio pendrive |
 
 ## Ferramentas (livres ou com redistribuição permitida)
 

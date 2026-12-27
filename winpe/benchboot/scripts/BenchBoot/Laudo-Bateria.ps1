@@ -6,7 +6,7 @@
 .DESCRIPTION
     Lê as classes WMI de bateria (root\wmi) expostas pelo driver ACPI de bateria do Windows.
     Funciona no Windows instalado e no BB Live (precisa do componente WMI/PowerShell).
-    Salva o laudo em <pendrive>\Laudos ou, se não houver pendrive gravável, em X:\Laudos.
+    Salva o laudo na pasta Laudos do pendrive do BenchBoot. Sem ele, em X:\Laudos (memória).
 
 .PARAMETER TesteDescargaMinutos
     Se maior que zero, desconecte o carregador e o script mede a descarga por N minutos.
@@ -19,14 +19,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-function Get-PastaLaudos {
-    $usb = Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=2' -ErrorAction SilentlyContinue |
-        Where-Object { $_.FreeSpace -gt 10MB } | Select-Object -First 1
-    $raiz = if ($usb) { $usb.DeviceID + '\' } else { $env:SystemDrive + '\' }
-    $pasta = Join-Path $raiz 'Laudos'
-    New-Item -ItemType Directory -Force -Path $pasta | Out-Null
-    return $pasta
-}
+. (Join-Path $PSScriptRoot 'Discos.ps1')
 
 function Get-Baterias {
     $static  = @(Get-CimInstance -Namespace root\wmi -ClassName BatteryStaticData          -ErrorAction SilentlyContinue)
@@ -118,7 +111,10 @@ if ($TesteDescargaMinutos -gt 0) {
 $texto = $linhas -join [Environment]::NewLine
 Write-Host "`n$texto"
 
-$pasta   = Get-PastaLaudos
-$arquivo = Join-Path $pasta ("Bateria_{0}_{1}.txt" -f ($sistema.Model -replace '[^\w-]', '_'), $agora.ToString('yyyyMMdd_HHmm'))
+$destino = Get-PastaLaudos
+$arquivo = Join-Path $destino.Pasta ("Bateria_{0}_{1}.txt" -f ($sistema.Model -replace '[^\w-]', '_'), $agora.ToString('yyyyMMdd_HHmm'))
 Set-Content -Path $arquivo -Value $texto -Encoding UTF8
 Write-Host "`nLaudo salvo em $arquivo" -ForegroundColor Green
+if (-not $destino.NoPendrive) {
+    Write-Warning 'O pendrive do BenchBoot não foi encontrado ou não aceita gravação. O laudo está só na memória e some ao desligar.'
+}
