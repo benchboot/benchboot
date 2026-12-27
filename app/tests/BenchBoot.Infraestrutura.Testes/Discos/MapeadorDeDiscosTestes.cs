@@ -69,6 +69,43 @@ public class MapeadorDeDiscosTestes
         RegrasDoDisco.FiltrarPendrives(discos).ShouldHaveSingleItem().Letra.ShouldBe('D');
     }
 
+    // Rufus em MBR (partição ativa) e em GPT (partição EFI): o Win32_DiskPartition chama as duas de boot.
+    // Na GPT, a partição EFI não tem letra, e o pendrive pode ter outra partição com letra.
+    [Theory]
+    [InlineData("Removable Media", 'E')]
+    [InlineData("External hard disk media", 'E')]
+    [InlineData("Removable Media", null)]
+    public void PendriveDeBootDoRufus_ApareceNaLista(string midia, char? letra)
+    {
+        var discos = MapeadorDeDiscos.Montar(
+            [new DiscoDoWindows(2, "x", Gib64, "USB", midia, SistemaPeloStorage: false)],
+            [new ParticaoDoWindows(2, '\0', EhBoot: true), new ParticaoDoWindows(2, letra ?? '\0')],
+            'C');
+
+        RegrasDoDisco.FiltrarPendrives(discos).ShouldHaveSingleItem().Letra.ShouldBe(letra);
+    }
+
+    [Fact]
+    public void WindowsEDiscosInternos_ContinuamForaDaLista()
+    {
+        var discos = MapeadorDeDiscos.Montar(
+            [
+                new DiscoDoWindows(0, "NVMe do Windows", Gib64, "SCSI", "Fixed hard disk media", SistemaPeloStorage: true),
+                new DiscoDoWindows(1, "SATA de dados", Gib64, "IDE", "Fixed hard disk media", SistemaPeloStorage: false),
+                new DiscoDoWindows(2, "NVMe com outro Windows", Gib64, "SCSI", "Fixed hard disk media", SistemaPeloStorage: false),
+                new DiscoDoWindows(3, "Pendrive", Gib64, "USB", "Removable Media", SistemaPeloStorage: false),
+            ],
+            [
+                new ParticaoDoWindows(0, 'C'), new ParticaoDoWindows(0, '\0', EhBoot: true),
+                new ParticaoDoWindows(1, 'D'),
+                new ParticaoDoWindows(2, '\0', EhBoot: true),
+                new ParticaoDoWindows(3, 'E'), new ParticaoDoWindows(3, '\0', EhBoot: true),
+            ],
+            'C');
+
+        RegrasDoDisco.FiltrarPendrives(discos).ShouldHaveSingleItem().Numero.ShouldBe(3);
+    }
+
     [Fact]
     public void DiscoUsbQueOStorageDizSerDoSistema_NuncaApareceNaLista()
     {
