@@ -65,8 +65,16 @@ jobs:
         run: |
           shellcheck linux/config/includes.chroot/usr/local/lib/bb-diag/*.sh
           bash -n linux/config/includes.chroot/usr/local/bin/bb-diag
-      - name: Testar o laudo de saúde do disco
+      - name: Testar os scripts do BB Diag
         run: python3 -m unittest discover -s linux/testes -v
+      # Precisa de root para montar uma imagem NTFS e conferir que nenhum byte dela muda.
+      - name: Testar a leitura sem gravação do Histórico de Uso
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ntfs-3g python3-libevtx python3-libregf
+          sudo /usr/bin/python3 -m unittest discover -s linux/testes -p 'test_historico_uso_coleta.py' -v 2>&1 | tee saida.txt
+          ! grep -q skipped saida.txt
 
   # Só leitura: o build roda o código do PR (live-build num container privilegiado).
   build:

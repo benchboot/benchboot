@@ -18,6 +18,7 @@ NVIDIA) e leitura de bateria e sensores.
 | Fonte | stress-ng + glmark2 juntos, sensores a cada 5 s com `sync` | log de tensões; se a máquina desligar, o log fica no pendrive |
 | Sensores ao vivo | s-tui | — |
 | Disco: laudo de saúde | smartctl | HD, SSD SATA e NVMe: BOM / ATENÇÃO / TROCAR, com o motivo |
+| Histórico de Uso | ntfs-3g, cryptsetup, libevtx, libregf | quando o Windows do PC foi usado, sem alterar o disco |
 
 Os laudos são gravados na pasta `Laudos` do pendrive (partição exFAT do Ventoy) ou, se não
 houver, em `/tmp/Laudos`.
@@ -55,11 +56,51 @@ O modo `usbcypress` não é usado: o manual do `smartctl` avisa de risco para os
 
 Discos SAS, volumes RAID, eMMC, cartões e a maioria dos pendrives não podem ser avaliados.
 
+## Histórico de Uso
+
+Mostra quando o Windows instalado no PC foi usado pela última vez, sem iniciar esse Windows e
+sem gravar no disco. Use só em equipamento seu ou com autorização do dono.
+
+1. Bloqueia a gravação no disco interno e em todas as partições, e confere. Se o bloqueio falhar,
+   ou se o disco já estiver aberto, para sem ler nada.
+2. Abre cada partição do Windows só para leitura. Com BitLocker, pede a chave de recuperação e
+   não a guarda.
+3. Copia os registros de eventos (`System`, `Security`, redes e Wi-Fi) e os arquivos `SYSTEM` e
+   `SOFTWARE` do registro do Windows. Nenhum documento é copiado.
+4. Fecha o disco e monta o relatório como usuário sem privilégios.
+
+A pasta `HistoricoDeUso_<modelo>_<data>_<partição>`, dentro de `Laudos`, tem:
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `relatorio.txt` | último uso, avisos, linha do tempo recente, redes usadas e setores gravados no disco |
+| `linha-do-tempo.csv` | todos os eventos de ligar, desligar, suspender e entrar na sessão |
+| `registros/` | cópia dos arquivos lidos e dados da leitura (`coleta.txt`) |
+| `SHA256.txt` | SHA-256 de cada arquivo da pasta |
+
+A pasta traz nomes de usuários, do PC e de redes. Guarde como dado pessoal e apague quando não
+precisar mais.
+
+Limites:
+
+- As datas vêm do relógio do PC. O relatório avisa quando ele foi alterado ou os registros foram
+  apagados, mas só quando o próprio Windows anotou isso.
+- O Windows apaga registros antigos sozinho e pode ligar sem ninguém usando o PC.
+- Com a Inicialização Rápida, desligar pode aparecer como suspensão.
+- Mudanças que ainda estão só nos arquivos `.LOG` do registro não entram; o relatório avisa.
+- Discos USB, volumes RAID e BitLocker suspenso não são lidos.
+- O disco continua bloqueado para gravação até reiniciar o BB Diag.
+- O relatório ajuda a assistência técnica e não substitui um laudo pericial.
+
+O relatório sai em português ou, em sistema em outro idioma, em inglês.
+
 ## Testes automatizados
 
 ```bash
-sudo apt install jq
+sudo apt install jq ntfs-3g python3-libevtx python3-libregf
 python3 -m unittest discover -s linux/testes -v
+# leitura de uma partição NTFS de verdade, numa imagem temporária (precisa de root)
+sudo python3 -m unittest discover -s linux/testes -p 'test_historico_uso_coleta.py' -v
 ```
 
 ## Gerar a ISO
