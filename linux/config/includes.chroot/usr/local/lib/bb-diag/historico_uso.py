@@ -17,6 +17,8 @@ from pathlib import Path
 
 LINHAS_NO_RELATORIO = 40
 AJUSTE_DE_RELOGIO_NORMAL = timedelta(minutes=5)
+FOLGA_DA_SUSPENSAO = timedelta(minutes=1)
+MOTIVO_PROGRAMA = "1"  # "An application or system component changed the time"
 FOLGA_DO_RELOGIO = timedelta(minutes=10)
 FOLGA_SEM_FUSO = timedelta(days=1)
 PRIMEIRO_BUILD_DO_WINDOWS_11 = 22000
@@ -54,6 +56,7 @@ DESCRICOES = {
     "ligou": ("Windows ligou", "Windows started"),
     "desligou": ("Windows desligou", "Windows shut down"),
     "relogio": ("Relógio do Windows alterado", "Windows clock changed"),
+    "acertou": ("Relógio acertado ao voltar da suspensão", "Clock set on waking from sleep"),
     "queda": ("Desligamento inesperado", "Unexpected shutdown"),
     "suspendeu": ("Entrou em suspensão", "Went to sleep"),
     "voltou": ("Voltou da suspensão", "Woke from sleep"),
@@ -143,30 +146,38 @@ def _data_iso(texto):
         return None
 
 
-def _ajuste_do_relogio(registro):
-    """Texto "antes -> depois", ou None quando o ajuste é pequeno ou não dá para ler."""
+def _ajuste_do_relogio(registro, voltas):
+    """(tipo, "antes -> depois"), ou None quando o ajuste é pequeno ou não dá para ler.
+
+    Durante a suspensão o relógio do Windows para, e ele o acerta ao acordar: o ajuste é para a
+    frente e parte da hora em que o PC suspendeu. Isso não é alguém mexendo no relógio.
+    """
     datas = [data for data in map(_data_iso, registro.textos) if data][:2]
     if len(datas) < 2:
         return None
     novo, velho = datas
     if abs(novo - velho) < AJUSTE_DE_RELOGIO_NORMAL:
         return None
-    return f"{velho:%Y-%m-%d %H:%M:%S} -> {novo:%Y-%m-%d %H:%M:%S} UTC"
+    motivo = registro.textos[2] if len(registro.textos) > 2 else ""
+    ao_acordar = (novo > velho and motivo != MOTIVO_PROGRAMA
+                  and any(abs(volta - velho) <= FOLGA_DA_SUSPENSAO for volta in voltas))
+    detalhe = f"{velho:%Y-%m-%d %H:%M:%S} -> {novo:%Y-%m-%d %H:%M:%S} UTC" + (f" [{motivo}]" if motivo else "")
+    return ("acertou" if ao_acordar else "relogio"), detalhe
 
 
 def linha_do_tempo(logs):
+    achados = [(EVENTOS[r.origem, r.numero], log.nome, r)
+               for log in logs for r in log.registros if (r.origem, r.numero) in EVENTOS]
+    voltas = [registro.quando for tipo, _, registro in achados if tipo == "voltou"]
     eventos = []
-    for log in logs:
-        for registro in log.registros:
-            tipo = EVENTOS.get((registro.origem, registro.numero))
-            if tipo is None:
+    for tipo, nome, registro in achados:
+        detalhe = ""
+        if tipo == "relogio":
+            ajuste = _ajuste_do_relogio(registro, voltas)
+            if ajuste is None:
                 continue
-            detalhe = ""
-            if tipo == "relogio":
-                detalhe = _ajuste_do_relogio(registro)
-                if detalhe is None:
-                    continue
-            eventos.append(Evento(registro.quando, tipo, log.nome, registro.numero, detalhe))
+            tipo, detalhe = ajuste
+        eventos.append(Evento(registro.quando, tipo, nome, registro.numero, detalhe))
     return sorted(eventos, key=lambda evento: evento.quando)
 
 

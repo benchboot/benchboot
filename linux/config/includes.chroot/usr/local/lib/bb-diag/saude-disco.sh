@@ -16,6 +16,15 @@ discos_listar() {
     | awk '$2 > 0 && $3 == "disk" && $1 !~ /^(zram|ram|loop|nbd|fd)/ && $1 !~ /boot[0-9]+$/ {print $1, ($4 == "" ? "-" : $4)}'
 }
 
+# Sistema de arquivos de uma partição. Vazio quando o Linux não reconhece nenhum.
+# O lsblk responde pelo que o udev anotou no boot; sem essa anotação, o blkid lê a própria partição.
+particao_sistema() {
+  local sistema
+  sistema=$(lsblk -dnro FSTYPE "/dev/$1" 2>/dev/null)
+  [[ -n "$sistema" ]] || sistema=$(blkid -p -s TYPE -o value "/dev/$1" 2>/dev/null)
+  echo "$sistema"
+}
+
 # Discos de onde o BB Diag iniciou, um por linha. Com Ventoy, o sistema roda de um dispositivo
 # virtual (/dev/mapper/ventoy) criado sobre o disco, por isso a busca sobe até o disco físico.
 discos_do_benchboot() {

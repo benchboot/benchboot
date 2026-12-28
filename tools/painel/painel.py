@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Gera o painel de desenvolvimento (site/painel.html) com dados públicos deste repositório.
+"""Gera o painel de desenvolvimento (painel.html) e preenche a página inicial (versões
+publicadas e o que está em andamento) com dados públicos deste repositório.
 
 Uso: python3 tools/painel/painel.py <pasta_do_site>
 Variáveis: GITHUB_TOKEN (o token automático do workflow) e GITHUB_REPOSITORY.
@@ -33,14 +34,24 @@ TERMOS_PROIBIDOS = (
     "r$", "us$", "€", "faturamento", "margem", "modelo de negócio", "concorrente",
 )
 
+# Uma Issue com um destes termos não entra sozinha no roteiro: só depois de revisada e citada
+# em roteiro.json. Na dúvida, fica de fora.
+TERMOS_QUE_PEDEM_REVISAO = (
+    "monetiz", "estratégi", "cloud", "pago", "paga", "cobrança", "cliente", "parceir", "contrato",
+    "segurança", "vulnerab", "auditoria", "credencia", "token", "servidor", "infra",
+)
+
 ASSOCIACOES_DA_EQUIPE = {"OWNER", "MEMBER", "COLLABORATOR"}
+# A associação informada pela API depende do token usado, então os mantenedores também são
+# reconhecidos pelo id da conta, que não muda com o login.
+IDS_DA_EQUIPE = {12684528}  # mendsec
 LOGIN_DEPENDABOT = "dependabot[bot]"
 
 ESTADOS = {"concluida": "Concluída", "andamento": "Em andamento", "planejada": "Planejada"}
 
 FAMILIAS_DE_RELEASE = (
-    ("v", "Sistema Live"),
-    ("app-v", "App montador"),
+    ("v", "BB Diag"),
+    ("app-v", "BB Maker"),
     ("isos-v", "ISOs de terceiros"),
 )
 
@@ -53,6 +64,16 @@ CAMADAS = (
 )
 WORKFLOW_DO_APP = ".github/workflows/app.yml"
 ARTEFATO_DE_COBERTURA = "cobertura"
+
+# Títulos como "feat(app): fulano" entram sozinhos na frente que tem o escopo "app".
+TITULO_DE_FUNCIONALIDADE = re.compile(r"feat\(([a-z-]+)\)!?:\s*(\S.*)")
+# "Closes #12" e "Refs #12" na descrição ligam o PR à Issue.
+ISSUES_CITADAS = re.compile(r"\b(?:clos(?:e|es|ed)|fix(?:es|ed)?|resolv(?:e|es|ed)|refs?):?\s+#(\d{1,9})\b", re.I)
+MAXIMO_DE_PAGINAS = 50
+
+# Trecho de site/index.html trocado no deploy. Sem dados, fica o texto que está no arquivo.
+MARCA_INICIO = "<!-- progresso:inicio -->"
+MARCA_FIM = "<!-- progresso:fim -->"
 
 SITUACOES_CI = {
     "sucesso": ("✓", "Passou"),
@@ -98,10 +119,30 @@ def ultima_release(releases, prefixo, estavel):
     return maior_pre[1] if maior_pre else None
 
 
-def estado_do_item(item, prs):
-    """Estado de um item do roteiro a partir dos PRs ligados a ele."""
+def da_equipe(item):
+    autor = item["user"]
+    return autor["type"] != "Bot" and (
+        autor.get("id") in IDS_DA_EQUIPE or item["author_association"] in ASSOCIACOES_DA_EQUIPE)
+
+
+def _estado_das_issues(numeros, issues):
+    """Todas concluídas = concluída; alguma concluída ou com PR = em andamento."""
+    situacoes = [issues[n] for n in numeros if n in issues and not issues[n]["descartada"]]
+    if any(s["pr_aberto"] for s in situacoes):
+        return "andamento"
+    if situacoes and all(s["concluida"] for s in situacoes):
+        return "concluida"
+    if any(s["concluida"] or s["pr_mergeado"] for s in situacoes):
+        return "andamento"
+    return "planejada"
+
+
+def estado_do_item(item, prs, issues=None):
+    """Estado de um item do roteiro a partir das Issues (ou dos PRs) ligadas a ele."""
     if item.get("estado"):
         return item["estado"]
+    if item.get("issues"):
+        return _estado_das_issues(item["issues"], issues or {})
     numeros = item.get("prs") or []
     situacoes = [prs.get(n, {"state": "open", "merged": False}) for n in numeros]
     if any(s["state"] == "open" for s in situacoes):
@@ -112,9 +153,50 @@ def estado_do_item(item, prs):
     return "planejada"
 
 
+def situacao_das_issues(itens):
+    """{número: situação} das Issues, com os PRs da equipe que as citam.
+
+    `itens` é a lista de /issues da API, que mistura Issues e PRs.
+    """
+    issues = {}
+    for i in itens:
+        if "pull_request" not in i:
+            fechada = i["state"] == "closed"
+            descartada = fechada and i.get("state_reason") in ("not_planned", "duplicate")
+            issues[i["number"]] = {
+                "titulo": i["title"], "equipe": da_equipe(i), "descartada": descartada,
+                "concluida": fechada and not descartada, "pr_aberto": False, "pr_mergeado": False}
+    for p in itens:
+        if "pull_request" not in p or not da_equipe(p):
+            continue
+        for numero in {int(n) for n in ISSUES_CITADAS.findall(p.get("body") or "")} & issues.keys():
+            if p["state"] == "open":
+                issues[numero]["pr_aberto"] = True
+            elif p["pull_request"].get("merged_at"):
+                issues[numero]["pr_mergeado"] = True
+    return issues
+
+
+def itens_automaticos(frente, issues, citadas):
+    """Issues `feat(escopo): ...` da equipe que o roteiro ainda não cita."""
+    itens = []
+    for numero, issue in sorted(issues.items()):
+        m = TITULO_DE_FUNCIONALIDADE.fullmatch(issue["titulo"].strip())
+        if not m or m[1] not in frente.get("escopos", []) or numero in citadas:
+            continue
+        if issue["equipe"] and not issue["descartada"] and pode_entrar_sozinho(issue["titulo"]):
+            itens.append({"titulo": m[2][0].upper() + m[2][1:], "issues": [numero]})
+    return itens
+
+
 def termos_proibidos(texto):
     minusculo = texto.lower()
     return [t for t in TERMOS_PROIBIDOS if t in minusculo]
+
+
+def pode_entrar_sozinho(titulo):
+    minusculo = titulo.lower()
+    return not termos_proibidos(titulo) and not any(t in minusculo for t in TERMOS_QUE_PEDEM_REVISAO)
 
 
 def titulo_publico(titulo):
@@ -128,8 +210,9 @@ def validar_roteiro(roteiro):
             nome = item.get("titulo") or "(sem título)"
             if not item.get("titulo"):
                 erros.append(f"{frente.get('titulo')}: item sem título")
-            if not all(isinstance(n, int) for n in item.get("prs", [])):
-                erros.append(f"{nome}: prs deve ser lista de números")
+            for campo in ("prs", "issues"):
+                if not all(isinstance(n, int) for n in item.get(campo, [])):
+                    erros.append(f"{nome}: {campo} deve ser lista de números")
             if "estado" in item and item["estado"] not in ESTADOS:
                 erros.append(f"{nome}: estado deve ser um de {sorted(ESTADOS)}")
     return erros
@@ -140,7 +223,7 @@ def separar_prs(prs):
     for p in prs:
         if p["user"]["login"] == LOGIN_DEPENDABOT:
             dependencias += 1
-        elif p["user"]["type"] != "Bot" and p["author_association"] in ASSOCIACOES_DA_EQUIPE:
+        elif da_equipe(p):
             equipe.append(p)
         else:
             externos += 1
@@ -264,8 +347,19 @@ def _coletar_releases(api, base):
             for prefixo, nome in FAMILIAS_DE_RELEASE]
 
 
-def _coletar_issues(api, base):
-    issues = [i for i in api.get(f"{base}/issues?state=open&per_page=100") if "pull_request" not in i]
+def _coletar_historico(api, base):
+    """Todas as Issues e PRs, abertos e fechados."""
+    itens = []
+    for pagina in range(1, MAXIMO_DE_PAGINAS + 1):
+        lote = api.get(f"{base}/issues?state=all&per_page=100&page={pagina}")
+        itens += lote
+        if len(lote) < 100:
+            return itens
+    raise RuntimeError(f"mais de {MAXIMO_DE_PAGINAS} páginas de Issues")
+
+
+def _contar_issues(historico):
+    issues = [i for i in historico if i["state"] == "open" and "pull_request" not in i]
     bugs = [i for i in issues if any(r["name"] == "bug" for r in i.get("labels", []))]
     return {"abertas": len(issues), "bugs": len(bugs)}
 
@@ -281,10 +375,16 @@ def _situacao_dos_prs(api, base, abertos, fechados, roteiro):
     return prs
 
 
-def _montar_roteiro(roteiro, prs):
-    return [{"titulo": f["titulo"], "descricao": f.get("descricao", ""),
-             "itens": [{**i, "estado": estado_do_item(i, prs)} for i in f["itens"]]}
-            for f in roteiro["frentes"]]
+def _montar_roteiro(roteiro, prs, issues):
+    citadas = {n for f in roteiro["frentes"] for i in f["itens"] for n in i.get("issues", [])}
+    ordem = list(ESTADOS)
+    frentes = []
+    for f in roteiro["frentes"]:
+        itens = [{**i, "estado": estado_do_item(i, prs, issues)}
+                 for i in f["itens"] + itens_automaticos(f, issues, citadas)]
+        frentes.append({"titulo": f["titulo"], "descricao": f.get("descricao", ""),
+                        "itens": sorted(itens, key=lambda i: ordem.index(i["estado"]))})
+    return frentes
 
 
 def _mergeados(fechados):
@@ -298,12 +398,15 @@ def coletar(api, repo, roteiro):
     fechados = _tentar("PRs fechados", lambda: api.get(
         f"{base}/pulls?state=closed&sort=updated&direction=desc&per_page=30"))
     prs = _situacao_dos_prs(api, base, abertos, fechados, roteiro)
+    historico = _tentar("Issues", lambda: _coletar_historico(api, base))
     return {
-        "roteiro": _montar_roteiro(roteiro, prs),
+        # Sem as Issues, o estado sairia errado: melhor dizer que está indisponível.
+        "roteiro": _montar_roteiro(roteiro, prs, situacao_das_issues(historico))
+        if historico is not None else None,
         "ci": _tentar("integração contínua", lambda: _coletar_ci(api, base, repo)),
         "prs": separar_prs(abertos) if abertos is not None else None,
         "mergeados": _mergeados(fechados) if fechados is not None else None,
-        "issues": _tentar("issues", lambda: _coletar_issues(api, base)),
+        "issues": _contar_issues(historico) if historico is not None else None,
         "releases": _tentar("releases", lambda: _coletar_releases(api, base)),
         "cobertura": _tentar("cobertura", lambda: _coletar_cobertura(api, base)),
         "gerado_em": datetime.now(timezone.utc),
@@ -335,9 +438,11 @@ def _etiqueta_ci(situacao):
 
 
 def _resumo(dados):
-    itens = [i for f in dados["roteiro"] for i in f["itens"]]
-    concluidos = sum(i["estado"] == "concluida" for i in itens)
-    blocos = [(f"{concluidos} de {len(itens)}", "itens do roteiro concluídos")]
+    blocos = []
+    if dados["roteiro"] is not None:
+        itens = [i for f in dados["roteiro"] for i in f["itens"]]
+        concluidos = sum(i["estado"] == "concluida" for i in itens)
+        blocos.append((f"{concluidos} de {len(itens)}", "itens do roteiro concluídos"))
     if dados["prs"] is not None:
         p = dados["prs"]
         blocos.append((str(len(p["equipe"]) + p["externos"] + p["dependencias"]), "pull requests abertos"))
@@ -352,15 +457,22 @@ def _resumo(dados):
     return f'<ul class="numeros" aria-label="Resumo">{lis}</ul>'
 
 
+def _links_do_item(item, repo):
+    return "".join(f' {_link(f"https://github.com/{repo}/{caminho}/{int(n)}", f"#{n}")}'
+                   for campo, caminho in (("issues", "issues"), ("prs", "pull"))
+                   for n in item.get(campo, []))
+
+
 def _roteiro(dados, repo):
+    if dados["roteiro"] is None:
+        return _indisponivel()
     partes = []
     for frente in dados["roteiro"]:
         total = len(frente["itens"])
         feitos = sum(i["estado"] == "concluida" for i in frente["itens"])
         itens = "".join(
             f'<li>{_etiqueta_estado(i["estado"])} <span>{escapar(i["titulo"])}'
-            + "".join(f' {_link(f"https://github.com/{repo}/pull/{n}", f"#{n}")}' for n in i.get("prs", []))
-            + "</span></li>" for i in frente["itens"])
+            f'{_links_do_item(i, repo)}</span></li>' for i in frente["itens"])
         partes.append(
             f'<li class="cartao frente"><h3>{escapar(frente["titulo"])}</h3>'
             f'<p>{escapar(frente["descricao"])}</p>'
@@ -489,6 +601,43 @@ def _secao(ident, titulo, intro, corpo, alternada=False):
             f'<h2>{titulo}</h2>{intro_html}{corpo}</div></section>')
 
 
+def _cartao_da_versao(familia, repo):
+    r = familia["estavel"]
+    tag = r["tag_name"]
+    url = f"https://github.com/{repo}/releases/tag/{urllib.parse.quote(tag)}"
+    versao = tag.removeprefix(familia["prefixo"])
+    dia = formatar_data(r.get("published_at")).split(" ")[0]
+    return (f'<li class="cartao"><h3>{escapar(familia["nome"])} {escapar(versao)}</h3>'
+            f'<p>Publicada em {dia}.</p><p>{_link(url, "Baixar e ver as novidades")}</p></li>')
+
+
+def progresso_da_pagina_inicial(dados, repo):
+    """Versões publicadas e itens em andamento, ou None se não houver Release para mostrar."""
+    familias = [f for f in dados["releases"] or [] if f["estavel"]]
+    if not familias:
+        return None
+    partes = ['<ul class="cartoes">', *(_cartao_da_versao(f, repo) for f in familias), "</ul>"]
+    andamento = [(f["titulo"], i) for f in dados["roteiro"] or [] for i in f["itens"]
+                 if i["estado"] == "andamento"]
+    if andamento:
+        itens = "".join(f'<li>{escapar(frente)}: {escapar(i["titulo"])}{_links_do_item(i, repo)}</li>'
+                        for frente, i in andamento)
+        partes.append('<div class="nota"><p><strong>Em andamento, ainda fora das versões acima:'
+                      f'</strong></p><ul>{itens}</ul></div>')
+    partes.append(f'<p class="secao__intro atualizado">Atualizado em {formatar_data(dados["gerado_em"])} '
+                  '(horário de Porto Velho). <a href="painel.html">Ver o painel completo</a>.</p>')
+    return "\n".join(partes)
+
+
+def preencher_pagina_inicial(documento, trecho):
+    """Troca o que está entre as marcas; com as marcas ausentes ou repetidas, é erro."""
+    if documento.count(MARCA_INICIO) != 1 or documento.count(MARCA_FIM) != 1:
+        raise ValueError("index.html deve ter as marcas de progresso uma única vez")
+    antes, resto = documento.split(MARCA_INICIO)
+    _, depois = resto.split(MARCA_FIM)
+    return f"{antes}{MARCA_INICIO}\n{trecho}\n{MARCA_FIM}{depois}"
+
+
 DOMINIOS_PROPRIOS = {"benchboot/benchboot": "https://benchboot.com"}
 
 
@@ -504,8 +653,9 @@ def renderizar(dados, repo):
     url_repo = f"https://github.com/{repo}"
     url_site = url_do_site(repo)
     secoes = "".join([
-        _secao("roteiro", "Roteiro", "Frentes de trabalho e o estado de cada entrega. Um item "
-               "fica concluído quando todos os PRs dele entram na <code>main</code>.",
+        _secao("roteiro", "Roteiro", "Frentes de trabalho e o estado de cada entrega. O estado "
+               "vem das Issues: em andamento quando já há PR, concluída quando a Issue é fechada. "
+               "O que está concluído na <code>main</code> chega ao técnico na versão seguinte.",
                _roteiro(dados, repo)),
         _secao("ci", "Integração contínua", "Build, testes, CodeQL, pacotes vulneráveis e "
                "varredura de segredos rodam no GitHub Actions.", _ci(dados, repo), alternada=True),
@@ -646,6 +796,12 @@ def main(argv):
     destino = Path(argv[1]) / "painel.html"
     destino.write_text(renderizar(dados, repo), encoding="utf-8")
     print(f"Painel gerado em {destino}")
+    trecho = progresso_da_pagina_inicial(dados, repo)
+    if trecho:
+        inicial = Path(argv[1]) / "index.html"
+        inicial.write_text(preencher_pagina_inicial(inicial.read_text(encoding="utf-8"), trecho),
+                           encoding="utf-8")
+        print(f"Página inicial atualizada em {inicial}")
     return 0
 
 
