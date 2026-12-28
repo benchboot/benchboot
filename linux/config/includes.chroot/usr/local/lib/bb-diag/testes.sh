@@ -49,7 +49,7 @@ laudos_pasta() {
   evento pasta caminho="$LAUDOS" na_memoria="$memoria"
 }
 
-MODELO="$(cat /sys/class/dmi/id/product_name 2>/dev/null | tr -c '[:alnum:]-' '_' | sed 's/_*$//')"
+MODELO="$(head -n 1 /sys/class/dmi/id/product_name 2>/dev/null | tr -c '[:alnum:]-' '_' | sed 's/_*$//')"
 # Com segundos: dois laudos feitos no mesmo minuto não podem ter o mesmo nome.
 CARIMBO() { date +%Y%m%d_%H%M%S; }
 
