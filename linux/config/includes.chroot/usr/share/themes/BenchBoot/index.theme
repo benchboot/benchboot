@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=BenchBoot
+Comment=Adwaita escuro com as cores do BenchBoot
+
+[X-GNOME-Metatheme]
+GtkTheme=BenchBoot
+IconTheme=BenchBoot

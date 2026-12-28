@@ -1,0 +1,37 @@
+# Tela de carregamento do BB Diag. Sem texto: vale para qualquer idioma.
+Window.SetBackgroundTopColor(0.086, 0.090, 0.106);
+Window.SetBackgroundBottomColor(0.086, 0.090, 0.106);
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.x = Window.GetX() + Window.GetWidth() / 2 - logo.image.GetWidth() / 2;
+logo.y = Window.GetY() + Window.GetHeight() / 2 - logo.image.GetHeight();
+logo.sprite.SetPosition(logo.x, logo.y, 10);
+
+trilho.image = Image("trilho.png");
+trilho.sprite = Sprite(trilho.image);
+trilho.x = Window.GetX() + Window.GetWidth() / 2 - trilho.image.GetWidth() / 2;
+trilho.y = logo.y + logo.image.GetHeight() + 48;
+trilho.sprite.SetPosition(trilho.x, trilho.y, 10);
+
+# Num pendrive não há registro do último boot, então a barra vai e volta em vez de mostrar um percentual.
+ponto.image = Image("ponto.png");
+ponto.sprite = Sprite(ponto.image);
+passo = 0;
+fun atualizar() {
+  passo++;
+  curso = trilho.image.GetWidth() - ponto.image.GetWidth();
+  ponto.sprite.SetPosition(trilho.x + curso * (1 - Math.Cos(passo / 40)) / 2, trilho.y, 11);
+}
+Plymouth.SetRefreshFunction(atualizar);
+
+# Mensagens do sistema (por exemplo, "retire o pendrive e tecle Enter" ao desligar).
+mensagem.sprite = Sprite();
+fun mostrar_mensagem(texto) {
+  mensagem.image = Image.Text(texto, 0.969, 0.957, 0.933);
+  mensagem.sprite.SetImage(mensagem.image);
+  mensagem.sprite.SetPosition(Window.GetX() + Window.GetWidth() / 2 - mensagem.image.GetWidth() / 2, trilho.y + 48, 12);
+}
+fun esconder_mensagem(texto) { mensagem.sprite.SetImage(Image.Text("", 1, 1, 1)); }
+Plymouth.SetMessageFunction(mostrar_mensagem);
+Plymouth.SetHideMessageFunction(esconder_mensagem);

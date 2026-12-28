@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=BenchBoot
+Description=Símbolo do BB Diag sobre grafite, com barra de progresso âmbar
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/benchboot
+ScriptFile=/usr/share/plymouth/themes/benchboot/benchboot.script
