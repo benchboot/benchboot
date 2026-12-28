@@ -27,6 +27,17 @@ def pr(numero, titulo="feat: algo", associacao="MEMBER", login="mendsec",
             "created_at": criado, "merged_at": None, "state": "open"}
 
 
+def issue(numero, titulo="feat(app): algo", estado="open", motivo=None, associacao="MEMBER", rotulos=()):
+    return {"number": numero, "title": titulo, "state": estado, "state_reason": motivo,
+            "author_association": associacao, "user": {"login": "mendsec", "type": "User"},
+            "labels": [{"name": r} for r in rotulos], "body": ""}
+
+
+def pr_na_lista_de_issues(numero, descricao, estado="open", merge=None, associacao="MEMBER"):
+    return {**issue(numero, "feat: algo", estado, associacao=associacao),
+            "pull_request": {"merged_at": merge}, "body": descricao}
+
+
 class VersaoSemVer(unittest.TestCase):
     def test_le_versao_estavel_com_prefixo(self):
         self.assertEqual(painel.versao_semver("app-v1.2.3", "app-v")[:3], (1, 2, 3))
@@ -91,6 +102,64 @@ class EstadoDoItem(unittest.TestCase):
 
     def test_estado_explicito_vence(self):
         self.assertEqual(painel.estado_do_item({"prs": [9], "estado": "concluida"}, self.PRS), "concluida")
+
+
+class EstadoPelasIssues(unittest.TestCase):
+    MERGE = "2026-12-20T12:00:00Z"
+
+    def estado(self, itens, *numeros):
+        return painel.estado_do_item({"issues": list(numeros)}, {}, painel.situacao_das_issues(itens))
+
+    def test_issue_aberta_sem_pr_esta_planejada(self):
+        self.assertEqual(self.estado([issue(1)], 1), "planejada")
+
+    def test_issue_aberta_com_pr_aberto_ou_mergeado_esta_em_andamento(self):
+        self.assertEqual(self.estado([issue(1), pr_na_lista_de_issues(2, "Closes #1")], 1), "andamento")
+        self.assertEqual(self.estado(
+            [issue(1), pr_na_lista_de_issues(2, "Refs #1", "closed", self.MERGE)], 1), "andamento")
+
+    def test_issue_concluida(self):
+        self.assertEqual(self.estado([issue(1, estado="closed", motivo="completed")], 1), "concluida")
+
+    def test_issue_fechada_com_pr_ainda_aberto_nao_esta_concluida(self):
+        self.assertEqual(self.estado([issue(1, estado="closed", motivo="completed"),
+                                      pr_na_lista_de_issues(2, "Closes #1")], 1), "andamento")
+
+    def test_issue_descartada_nao_conta(self):
+        descartada = issue(1, estado="closed", motivo="not_planned")
+        self.assertEqual(self.estado([descartada], 1), "planejada")
+        self.assertEqual(self.estado([descartada, issue(2, estado="closed", motivo="completed")], 1, 2),
+                         "concluida")
+
+    def test_so_parte_das_issues_concluida_esta_em_andamento(self):
+        self.assertEqual(self.estado([issue(1, estado="closed", motivo="completed"), issue(2)], 1, 2),
+                         "andamento")
+
+    def test_pr_de_fora_fechado_sem_merge_ou_que_so_menciona_nao_conta(self):
+        for p in (pr_na_lista_de_issues(2, "Closes #1", associacao="NONE"),
+                  pr_na_lista_de_issues(2, "Closes #1", "closed"),
+                  pr_na_lista_de_issues(2, "Parecido com a #1"),
+                  pr_na_lista_de_issues(2, "Closes #12")):
+            self.assertEqual(self.estado([issue(1), p], 1), "planejada")
+
+
+class ItensAutomaticos(unittest.TestCase):
+    FRENTE = {"titulo": "App", "escopos": ["app"], "itens": []}
+
+    def titulos(self, *itens, citadas=()):
+        return [i["titulo"] for i in painel.itens_automaticos(
+            self.FRENTE, painel.situacao_das_issues(itens), set(citadas))]
+
+    def test_funcionalidade_nova_entra_sem_o_prefixo(self):
+        self.assertEqual(self.titulos(issue(1, "feat(app): testar o pendrive")), ["Testar o pendrive"])
+
+    def test_ficam_de_fora_outro_escopo_correcao_citada_descartada_e_termo_proibido(self):
+        self.assertEqual(self.titulos(
+            issue(1, "feat(linux): x"), issue(2, "fix(app): x"), issue(3), issue(4, motivo="not_planned",
+            estado="closed"), issue(5, "feat(app): usar o Proxmox"), citadas=[3]), [])
+
+    def test_issue_de_fora_da_equipe_nao_e_publicada(self):
+        self.assertEqual(self.titulos(issue(1, associacao="NONE")), [])
 
 
 class ConteudoPublico(unittest.TestCase):
@@ -236,12 +305,13 @@ def api_completa():
             {**pr(1, "Protótipo do sistema Live"), "state": "closed", "merged_at": "2026-12-16T19:55:20Z"},
             {**pr(6, "fechado sem merge"), "state": "closed"}],
         f"{base}/releases?per_page=100": [release("isos-v1.0.0")],
-        f"{base}/issues?state=open&per_page=100": [
-            {"number": 20, "labels": [{"name": "bug"}]}, {"number": 9, "pull_request": {}}],
+        f"{base}/issues?state=all&per_page=100&page=1": [
+            issue(20, "fix(app): x", rotulos=["bug"]), issue(21, "feat(app): <b>nova</b>"),
+            issue(22, estado="closed", motivo="completed"), pr_na_lista_de_issues(9, "Closes #21")],
     }, arquivos={f"{base}/actions/artifacts/501/zip": zip_de_cobertura()})
 
 
-ROTEIRO = {"frentes": [{"titulo": "App montador", "itens": [
+ROTEIRO = {"frentes": [{"titulo": "App montador", "escopos": ["site"], "itens": [
     {"titulo": "Esqueleto e esteira", "prs": [5]},
     {"titulo": "Domínio", "prs": [9]},
     {"titulo": "Telas"}]}]}
@@ -274,7 +344,7 @@ class Coletar(unittest.TestCase):
         self.assertEqual([p["number"] for p in self.dados["mergeados"]], [5, 1])
 
     def test_issues_sem_contar_prs(self):
-        self.assertEqual(self.dados["issues"], {"abertas": 1, "bugs": 1})
+        self.assertEqual(self.dados["issues"], {"abertas": 2, "bugs": 1})
 
     def test_releases_por_familia(self):
         familias = {f["prefixo"]: f for f in self.dados["releases"]}
@@ -293,6 +363,49 @@ class Coletar(unittest.TestCase):
         dados = painel.coletar(api, REPO, ROTEIRO)
         self.assertIsNone(dados["releases"])
         self.assertIsNotNone(dados["prs"])
+
+
+    def test_le_todas_as_paginas_de_issues(self):
+        base = f"repos/{REPO}/issues?state=all&per_page=100&page="
+        api = ApiFalsa({f"{base}1": [issue(n) for n in range(100)], f"{base}2": [issue(100)]})
+        self.assertEqual(len(painel._coletar_historico(api, f"repos/{REPO}")), 101)
+
+    def test_sem_as_issues_o_roteiro_fica_indisponivel(self):
+        api = api_completa()
+        del api.respostas[f"repos/{REPO}/issues?state=all&per_page=100&page=1"]
+        dados = painel.coletar(api, REPO, ROTEIRO)
+        self.assertIsNone(dados["roteiro"])
+        self.assertIn("Dados indisponíveis", painel.renderizar(dados, REPO))
+        self.assertIn("isos-v1.0.0", painel.progresso_da_pagina_inicial(dados, REPO))
+
+
+class PaginaInicial(unittest.TestCase):
+    def setUp(self):
+        roteiro = {"frentes": [{"titulo": "App", "escopos": ["app"], "itens": []}]}
+        self.dados = painel.coletar(api_completa(), REPO, roteiro)
+        self.trecho = painel.progresso_da_pagina_inicial(self.dados, REPO)
+
+    def test_mostra_versao_publicada_e_item_em_andamento_escapado(self):
+        self.assertIn("ISOs de terceiros 1.0.0", self.trecho)
+        self.assertIn(f'href="https://github.com/{REPO}/releases/tag/isos-v1.0.0"', self.trecho)
+        self.assertIn("&lt;b&gt;nova&lt;/b&gt;", self.trecho)
+        self.assertNotIn("<b>", self.trecho)
+
+    def test_sem_release_mantem_o_texto_do_arquivo(self):
+        self.dados["releases"] = None
+        self.assertIsNone(painel.progresso_da_pagina_inicial(self.dados, REPO))
+
+    def test_preenche_a_pagina_versionada(self):
+        original = (PASTA.parents[1] / "site" / "index.html").read_text(encoding="utf-8")
+        nova = painel.preencher_pagina_inicial(original, self.trecho)
+        self.assertIn(self.trecho, nova)
+        self.assertNotIn("Veja as versões e as novidades de cada uma nos", nova)
+        self.assertTrue(nova.rstrip().endswith("</html>"))
+        self.assertEqual(painel.termos_proibidos(nova), [])
+
+    def test_marca_ausente_e_erro(self):
+        with self.assertRaises(ValueError):
+            painel.preencher_pagina_inicial("<html></html>", "x")
 
 
 class Renderizar(unittest.TestCase):

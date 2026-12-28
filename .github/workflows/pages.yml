@@ -1,5 +1,6 @@
 # Publica a pasta site/ no GitHub Pages (https://benchboot.com/),
-# com o painel de desenvolvimento (painel.html) gerado na hora por tools/painel/painel.py.
+# com o painel de desenvolvimento (painel.html), as versões publicadas e o que está em
+# andamento gerados na hora por tools/painel/painel.py.
 # Pré-requisito: Settings > Pages > Build and deployment > Source = GitHub Actions.
 # Toda ação de terceiros é fixada por SHA do commit; o comentário mostra a versão.
 name: Página do projeto
@@ -7,13 +8,14 @@ name: Página do projeto
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'tools/painel/**', '.github/workflows/pages.yml']
   pull_request:
-  # Atualiza o painel depois de cada esteira na main e a cada 3 horas.
+  # Atualiza depois de cada esteira na main, de cada Release (manual na main ou por tag vX.Y.Z)
+  # e a cada 3 horas. O gatilho "release" não serve: não dispara com o token do workflow e
+  # publicaria o site da tag, não o da main.
   workflow_run:
-    workflows: ['App montador do pendrive', 'Linux Live de diagnóstico', 'Espelhar ISOs de terceiros']
+    workflows: ['App montador do pendrive', 'Release do BB Maker', 'Linux Live de diagnóstico', 'Espelhar ISOs de terceiros']
     types: [completed]
-    branches: [main]
+    branches: [main, 'v[0-9]+.[0-9]+.[0-9]+*']
   schedule:
     - cron: '23 */3 * * *'
   workflow_dispatch:
@@ -40,11 +42,11 @@ jobs:
   construir:
     name: Construir site e painel
     needs: testes
-    # Nunca em PR. Em workflow_run, só quando a esteira veio de um push na main (um PR de
-    # fork com branch chamada main também casaria com o filtro de branches).
+    # Nunca em PR. Em workflow_run, só quando a esteira não veio de um PR (um PR de fork
+    # com branch chamada main também casaria com o filtro de branches).
     if: >-
       github.event_name != 'pull_request' &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push')
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
