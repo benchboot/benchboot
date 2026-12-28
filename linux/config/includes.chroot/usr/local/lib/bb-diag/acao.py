@@ -120,7 +120,7 @@ def encerrar(sessao, espera=5.0):
                 try:
                     os.kill(pid, sinal)
                 except ProcessLookupError:
-                    pass
+                    pass  # terminou sozinho entre a listagem e o sinal
             if time.monotonic() > limite:
                 break
             time.sleep(0.1)
@@ -217,7 +217,8 @@ def main(argumentos):
         estado, codigo = Execucao(comando, env, modo == "controle").rodar()
         emitir("fim", estado=estado, codigo=codigo)
     except BrokenPipeError:
-        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        with open(os.devnull, "w", encoding="utf-8") as nulo:
+            os.dup2(nulo.fileno(), sys.stdout.fileno())
         return 1
     return 0 if estado == "concluido" else 1
 

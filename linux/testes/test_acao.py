@@ -1,7 +1,6 @@
 """Testes do ajudante que roda como root: recusas, eventos e parada."""
 import importlib.util
 import json
-import os
 import signal
 import subprocess
 import sys
