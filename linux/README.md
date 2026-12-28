@@ -20,8 +20,12 @@ NVIDIA) e leitura de bateria e sensores.
 | Disco: laudo de saúde | smartctl | HD, SSD SATA e NVMe: BOM / ATENÇÃO / TROCAR, com o motivo |
 | Histórico de Uso | ntfs-3g, cryptsetup, libevtx, libregf | quando o Windows do PC foi usado, sem alterar o disco |
 
-Os laudos são gravados na pasta `Laudos` do pendrive (partição exFAT do Ventoy) ou, se não
-houver, em `/tmp/Laudos`.
+Os laudos são gravados na pasta `Laudos` do pendrive que iniciou o PC ou, se ele não aceitar
+gravação, de outro disco USB em exFAT, FAT32 ou NTFS. Os discos internos nunca são usados. Num
+pendrive feito com Ventoy, isso exige o Ventoy 1.1.18 ou mais novo.
+
+Sem disco USB gravável, os laudos ficam na memória, em `/tmp/Laudos`, e se perdem ao desligar: o
+menu avisa em vermelho. Basta conectar um pendrive e teclar Enter para eles irem para lá.
 
 ## Como o laudo classifica o disco
 
