@@ -109,11 +109,8 @@ bateria_descarga() {
 # ---------------------------------------------------------------- disco
 disco_saude() {
   local f; f="$LAUDOS/Disco_${MODELO}_$(CARIMBO).txt"
-  echo "Lendo os discos. Pode levar alguns minutos em adaptador USB..."
-  { cabecalho | sem_cores; discos_laudo; } > "$f"
-  sed -e "s/Resultado: BOM$/Resultado: ${VERDE}BOM${FIM}/" \
-      -e "s/Resultado: TROCAR$/Resultado: ${VERMELHO}TROCAR${FIM}/" \
-      -e "s/Resultado: \(ATENÇÃO\|NÃO FOI POSSÍVEL AVALIAR\)$/Resultado: ${AMARELO}\1${FIM}/" "$f"
+  cabecalho | sem_cores > "$f"
+  discos_laudo "$f"
   echo "${VERDE}Salvo em $f${FIM}"
 }
 

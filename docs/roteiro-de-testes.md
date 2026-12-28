@@ -66,6 +66,7 @@ disco inteiro por fora do BB Live, antes e depois.
 ### Disco
 - [ ] Linux: opção 10 gera o laudo de um HD, de um SSD SATA e de um NVMe
 - [ ] Linux: disco em adaptador USB é avaliado, ou o laudo diz que o adaptador não permite
+- [ ] Linux: a opção 10 separa os discos do PC do disco do BenchBoot, mostra cada disco assim que é lido e funciona duas vezes seguidas
 - [ ] Linux: pendrive aparece como NÃO FOI POSSÍVEL AVALIAR, nunca como BOM
 - [ ] Modelo, horas e temperatura batem com o CrystalDiskInfo ou o GSmartControl
 

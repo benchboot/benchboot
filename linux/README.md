@@ -53,10 +53,17 @@ Vale o pior sinal encontrado. O laudo sempre mostra o motivo.
 
 O teste só consulta o disco: não grava nele, não liga o SMART e não inicia autoteste.
 
-Em adaptador ou case USB, o BB Diag tenta os modos `auto`, `sat` e `sat,12` do `smartctl`. Os
-modos próprios de JMicron, ASMedia, Realtek, Prolific e Sunplus só são usados quando o
-adaptador é do mesmo fabricante, porque outro adaptador pode interpretar mal esses comandos.
-O modo `usbcypress` não é usado: o manual do `smartctl` avisa de risco para os dados.
+O laudo separa os discos do PC, os outros discos USB e o disco do BenchBoot. Cada disco aparece na
+tela assim que é lido. A saúde do disco USB de onde o BB Diag iniciou não é consultada: se o
+adaptador não aceitar o comando e cair, o sistema inteiro trava.
+
+Em adaptador ou case USB, o `smartctl` escolhe o modo pelo modelo do adaptador (`auto`). Se o
+modelo não está na tabela dele, o BB Diag tenta só o modo `sat`, que é padronizado. Os modos
+próprios de fabricante nunca são forçados, porque outro adaptador pode interpretar mal esses
+comandos.
+
+O disco que não responde em 60 s (30 s por tentativa em USB) é deixado de lado, e o laudo segue
+com os outros. Ele só é consultado de novo depois de reconectado ou de reiniciar o BB Diag.
 
 Discos SAS, volumes RAID, eMMC, cartões e a maioria dos pendrives não podem ser avaliados.
 
