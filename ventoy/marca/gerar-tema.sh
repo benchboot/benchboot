@@ -5,9 +5,10 @@
 set -euo pipefail
 
 aqui="$(cd "$(dirname "$0")" && pwd)"
-tema="$aqui/../ventoy/theme"
+tema="$aqui/../ventoy/benchboot"
 fontes="$aqui/../../app/src/BenchBoot.App/Fontes"
 mkdir -p "$tema/icons"
+cp "$fontes/OFL-Manrope.txt" "$tema/"
 
 rsvg-convert "$aqui/fundo.svg" -o "$tema/fundo.png"
 rsvg-convert "$aqui/logo.svg" -o "$tema/logo.png"

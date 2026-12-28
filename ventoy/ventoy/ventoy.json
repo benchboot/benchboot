@@ -14,34 +14,59 @@
     },
     {
       "VTOY_FILT_DOT_UNDERSCORE_FILE": "1"
+    },
+    {
+      "VTOY_SECONDARY_BOOT_MENU": "0"
+    },
+    {
+      "VTOY_MENU_LANGUAGE": "pt_BR"
     }
   ],
+  "theme": {
+    "file": "/ventoy/benchboot/theme.txt",
+    "gfxmode": "1920x1080,1366x768,1280x720,1024x768,auto",
+    "ventoy_left": "8%",
+    "ventoy_top": "100%-30",
+    "ventoy_color": "#6E6B66",
+    "fonts": [
+      "/ventoy/benchboot/manrope-22.pf2",
+      "/ventoy/benchboot/manrope-14.pf2"
+    ]
+  },
   "menu_alias": [
     {
-      "image": "/BB-Live.iso",
-      "alias": "1. BB Live: Windows Live (WinPE)"
-    },
-    {
       "image": "/BB-Diag-Linux.iso",
-      "alias": "2. BB Diag (Linux): GPU, bateria e fonte"
+      "alias": "BB Diag (Linux): GPU, bateria e fonte"
     },
     {
-      "image": "/Windows11-x64-PTBR.iso",
-      "alias": "3. Instalar Windows 11 (ISO oficial Microsoft)"
+      "image": "/BB-Live.iso",
+      "alias": "BB Live: Windows Live (WinPE)"
     },
     {
       "image": "/Windows10-x64-PTBR.iso",
-      "alias": "4. Instalar Windows 10 (ISO oficial Microsoft)"
+      "alias": "Instalar Windows 10 (ISO oficial Microsoft)"
+    },
+    {
+      "image": "/Windows11-x64-PTBR.iso",
+      "alias": "Instalar Windows 11 (ISO oficial Microsoft)"
     }
   ],
   "menu_class": [
     {
+      "key": "BB-Diag-Linux",
+      "class": "bb-diag"
+    },
+    {
       "key": "BB-Live",
+      "class": "bb-live"
+    },
+    {
+      "key": "Windows10-x64-PTBR",
       "class": "windows"
     },
     {
-      "key": "BB-Diag-Linux",
-      "class": "debian"
+      "key": "Windows11-x64-PTBR",
+      "class": "windows"
     }
   ]
 }
