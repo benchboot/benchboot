@@ -1,8 +1,11 @@
 # Painel de desenvolvimento
 
 Gera `painel.html`, publicado junto com a página do projeto no GitHub Pages pelo workflow
-**Página do projeto** (`.github/workflows/pages.yml`): depois de cada push na `main` que
-mexa no site, depois de cada esteira na `main` e a cada 3 horas.
+**Página do projeto** (`.github/workflows/pages.yml`): depois de cada push na `main`, de
+cada esteira na `main`, de cada Release e a cada 3 horas. No mesmo passo, preenche a seção
+**Versões publicadas** da página inicial (entre as marcas `progresso:inicio` e
+`progresso:fim` de `site/index.html`) com a última versão de cada produto e o que está em
+andamento.
 
 O painel mostra o roteiro técnico, a última execução de cada workflow na `main` (com os
 jobs), os PRs abertos, os últimos merges, os Releases de cada família de tag e a
@@ -52,14 +55,25 @@ O Atheris só serve ao fuzzing; o painel continua sem dependências.
 
 ## Atualizar o roteiro
 
-Edite `roteiro.json`: cada item tem `titulo` e, quando já há trabalho, `prs` (números).
-O estado vem dos PRs: todos com merge = concluída; algum aberto = em andamento; sem PR =
-planejada. Use `"estado": "concluida"` só para item sem PR que já terminou.
+Quase nunca é preciso. Uma Issue da equipe com título `feat(escopo): ...` entra sozinha na
+frente que tem esse escopo em `escopos`, e o estado vem do GitHub:
+
+- **Planejada:** Issue aberta, sem PR.
+- **Em andamento:** há PR da equipe com `Closes #n` ou `Refs #n` na descrição, e a Issue
+  continua aberta ou o PR ainda não entrou.
+- **Concluída:** Issue fechada como concluída. Issue descartada (*not planned*) não aparece.
+
+Issue com termo de `TERMOS_QUE_PEDEM_REVISAO` (em `painel.py`) não entra sozinha: só depois
+de revisada e citada em `roteiro.json`.
+
+Edite `roteiro.json` só para dar um título melhor ou incluir uma Issue fora desse formato
+(cite o número em `issues`), criar uma frente, ou registrar um item antigo sem Issue
+(`"estado": "concluida"`).
 
 ## Rodar localmente
 
 ```bash
 python3 -m unittest discover -s tools/painel -v
 GITHUB_TOKEN=$(gh auth token) GITHUB_REPOSITORY=benchboot/benchboot \
-  python3 -I tools/painel/painel.py /tmp/site   # copie site/estilo.css, site/icone.svg e site/fontes/ para ver
+  python3 -I tools/painel/painel.py /tmp/site   # antes: cp -r site /tmp/site
 ```
