@@ -34,6 +34,13 @@ TERMOS_PROIBIDOS = (
     "r$", "us$", "€", "faturamento", "margem", "modelo de negócio", "concorrente",
 )
 
+# Uma Issue com um destes termos não entra sozinha no roteiro: só depois de revisada e citada
+# em roteiro.json. Na dúvida, fica de fora.
+TERMOS_QUE_PEDEM_REVISAO = (
+    "monetiz", "estratégi", "cloud", "pago", "paga", "cobrança", "cliente", "parceir", "contrato",
+    "segurança", "vulnerab", "auditoria", "credencia", "token", "servidor", "infra",
+)
+
 ASSOCIACOES_DA_EQUIPE = {"OWNER", "MEMBER", "COLLABORATOR"}
 LOGIN_DEPENDABOT = "dependabot[bot]"
 
@@ -172,7 +179,7 @@ def itens_automaticos(frente, issues, citadas):
         m = TITULO_DE_FUNCIONALIDADE.fullmatch(issue["titulo"].strip())
         if not m or m[1] not in frente.get("escopos", []) or numero in citadas:
             continue
-        if issue["equipe"] and not issue["descartada"] and titulo_publico(issue["titulo"]):
+        if issue["equipe"] and not issue["descartada"] and pode_entrar_sozinho(issue["titulo"]):
             itens.append({"titulo": m[2][0].upper() + m[2][1:], "issues": [numero]})
     return itens
 
@@ -180,6 +187,11 @@ def itens_automaticos(frente, issues, citadas):
 def termos_proibidos(texto):
     minusculo = texto.lower()
     return [t for t in TERMOS_PROIBIDOS if t in minusculo]
+
+
+def pode_entrar_sozinho(titulo):
+    minusculo = titulo.lower()
+    return not termos_proibidos(titulo) and not any(t in minusculo for t in TERMOS_QUE_PEDEM_REVISAO)
 
 
 def titulo_publico(titulo):

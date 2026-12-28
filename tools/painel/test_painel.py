@@ -158,6 +158,11 @@ class ItensAutomaticos(unittest.TestCase):
             issue(1, "feat(linux): x"), issue(2, "fix(app): x"), issue(3), issue(4, motivo="not_planned",
             estado="closed"), issue(5, "feat(app): usar o Proxmox"), citadas=[3]), [])
 
+    def test_assunto_reservado_so_entra_depois_de_revisado(self):
+        for titulo in ("enviar o laudo ao cliente", "integração com o Cloud", "corrigir vulnerabilidade",
+                       "auditoria de segurança"):
+            self.assertEqual(self.titulos(issue(1, f"feat(app): {titulo}")), [])
+
     def test_issue_de_fora_da_equipe_nao_e_publicada(self):
         self.assertEqual(self.titulos(issue(1, associacao="NONE")), [])
 

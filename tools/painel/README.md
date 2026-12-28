@@ -63,6 +63,9 @@ frente que tem esse escopo em `escopos`, e o estado vem do GitHub:
   continua aberta ou o PR ainda não entrou.
 - **Concluída:** Issue fechada como concluída. Issue descartada (*not planned*) não aparece.
 
+Issue com termo de `TERMOS_QUE_PEDEM_REVISAO` (em `painel.py`) não entra sozinha: só depois
+de revisada e citada em `roteiro.json`.
+
 Edite `roteiro.json` só para dar um título melhor ou incluir uma Issue fora desse formato
 (cite o número em `issues`), criar uma frente, ou registrar um item antigo sem Issue
 (`"estado": "concluida"`).
