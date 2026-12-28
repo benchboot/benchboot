@@ -7,8 +7,10 @@ não existe entre elas, o teste parte de uma saída real e muda só o campo em q
 """
 import json
 import os
+import re
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -194,39 +196,98 @@ class Leitura(unittest.TestCase):
         casos = "".join(f'*"--device={m} "*) cat "{SAIDAS}/{s}.json";;\n' for m, s in modos.items())
         self.comando("smartctl", f'echo "$*" >> "{self.registro}"\ncase "$* " in\n{casos}*) cat "{SAIDAS}/{padrao}.json"; exit 2;;\nesac\n')
 
-    def adaptador(self, fabricante):
-        usb = self.pasta / "devices/usb1/1-1"
-        (usb / "1-1:1.0/host0/target/alvo").mkdir(parents=True)
-        (usb / "idVendor").write_text(fabricante + "\n")
-        (self.pasta / "block/sdb").mkdir(parents=True)
-        (self.pasta / "block/sdb/device").symlink_to(usb / "1-1:1.0/host0/target/alvo")
+    def modos(self):
+        return [c.split("--device=")[1].split()[0] for c in self.registro.read_text().splitlines()]
 
-    def rodar(self, comando):
-        ambiente = dict(os.environ, PATH=f"{self.pasta}/bin:{os.environ['PATH']}", SYS_BLOCK=str(self.pasta / "block"))
+    def conectar(self, nome, sequencia):
+        (self.pasta / "block" / nome).mkdir(parents=True, exist_ok=True)
+        (self.pasta / "block" / nome / "diskseq").write_text(f"{sequencia}\n")
+
+    def pc_iniciado_pelo_ventoy(self):
+        """Dois discos internos, um USB qualquer e o disco USB do BenchBoot (sdc)."""
+        self.comando("findmnt", 'case "$*" in *live/medium*) echo /dev/mapper/ventoy;; *) exit 1;; esac\n')
+        self.comando("lsblk", """case "$*" in
+          *-nrso*/dev/mapper/ventoy|*-nrso*/dev/mapper/VentoyPart) printf 'ventoy dm\\nsdc1 part\\nsdc disk\\n';;
+          *NAME,SIZE,TYPE,TRAN*) printf 'sda 1000 disk sata\\nsdb 1000 disk usb\\nsdc 1000 disk usb\\nnvme0n1 1000 disk nvme\\n';;
+          *MODEL*sdc) echo 'Adaptador USB';;
+        esac
+""")
+
+    def rodar(self, comando, **limites):
+        ambiente = dict(os.environ, PATH=f"{self.pasta}/bin:{os.environ['PATH']}", SYS_BLOCK=str(self.pasta / "block"),
+                        DISCOS_SEM_RESPOSTA=str(self.pasta / "sem-resposta"), **limites)
         r = subprocess.run(["bash", "-uo", "pipefail", "-c", f'source "{LIB}/saude-disco.sh"; {comando}'],
                            env=ambiente, capture_output=True, text=True, check=True)
         self.assertEqual(r.stderr, "")
         return r.stdout
 
-    def test_usb_para_no_primeiro_modo_que_responde(self):
-        self.smartctl({"sat": "hd-sem-defeito"})
-        self.assertIn("Resultado: BOM", self.rodar("disco_laudo sdb usb"))
-        self.assertEqual(len(self.registro.read_text().splitlines()), 2)
-
-    def test_modo_do_fabricante_so_no_adaptador_dele(self):
-        self.adaptador("152d")
-        self.smartctl({"usbjmicron": "hd-reprovado-em-adaptador-usb"})
+    def test_adaptador_conhecido_recebe_so_o_modo_auto(self):
+        self.smartctl({"auto": "hd-reprovado-em-adaptador-usb"})
         self.assertIn("Resultado: TROCAR", self.rodar("disco_laudo sdb usb"))
-        self.assertNotIn("sntasmedia", self.registro.read_text())
+        self.assertEqual(self.modos(), ["auto"])
 
-    def test_adaptador_desconhecido_so_recebe_modos_padrao(self):
-        self.adaptador("ffff")
+    def test_adaptador_conhecido_sem_dados_nao_recebe_outros_modos(self):
         self.smartctl({})
         texto = self.rodar("disco_laudo sdb usb")
         self.assertIn(f"Resultado: {SEM_AVALIACAO}", texto)
         self.assertIn("não permite ler a saúde", texto)
-        modos = [c.split("--device=")[1].split()[0] for c in self.registro.read_text().splitlines()]
-        self.assertEqual(modos, ["auto", "sat", "sat,12"])
+        self.assertEqual(self.modos(), ["auto"])
+
+    def test_adaptador_fora_da_tabela_recebe_o_modo_sat(self):
+        desconhecido = '{"smartctl": {"messages": [{"string": "/dev/sdb: Unknown USB bridge [0xffff:0x0001 (0x100)]"}]}}'
+        self.comando("smartctl", f"""echo "$*" >> "{self.registro}"
+case "$*" in *--device=auto*) echo '{desconhecido}'; exit 1;; *) cat "{SAIDAS}/hd-sem-defeito.json";; esac
+""")
+        self.assertIn("Resultado: BOM", self.rodar("disco_laudo sdb usb"))
+        self.assertEqual(self.modos(), ["auto", "sat"])
+
+    def test_disco_que_trava_e_abandonado_e_nao_e_consultado_de_novo(self):
+        self.conectar("sdb", 7)
+        self.comando("smartctl", f'echo "$*" >> "{self.registro}"\nexec sleep 60\n')
+        inicio = time.monotonic()
+        for _ in range(2):
+            texto = self.rodar("disco_laudo sdb usb", LIMITE_DISCO_USB="1")
+            self.assertIn(f"Resultado: {SEM_AVALIACAO}", texto)
+            self.assertIn("parou de responder", texto)
+        self.assertLess(time.monotonic() - inicio, 15)
+        self.assertEqual(self.modos(), ["auto"])
+        # Reconectado, o mesmo nome vale como disco novo.
+        self.conectar("sdb", 8)
+        self.smartctl({"auto": "hd-sem-defeito"})
+        self.assertIn("Resultado: BOM", self.rodar("disco_laudo sdb usb"))
+
+    def test_disco_interno_travado_nao_impede_o_laudo_dos_outros(self):
+        self.pc_iniciado_pelo_ventoy()
+        self.comando("smartctl", f'case "$*" in */dev/sda) exec sleep 60;; esac\ncat "{SAIDAS}/hd-sem-defeito.json"\n')
+        texto = self.laudo(LIMITE_DISCO="1")
+        self.assertEqual(texto.count("Resultado: BOM"), 2)
+        self.assertIn("parou de responder", texto)
+
+    def laudo(self, **limites):
+        self.tela = self.rodar(f'discos_laudo "{self.pasta}/laudo.txt"', **limites)
+        return (self.pasta / "laudo.txt").read_text(encoding="utf-8")
+
+    def test_disco_do_benchboot_nao_e_consultado_e_fica_separado(self):
+        self.pc_iniciado_pelo_ventoy()
+        self.smartctl({"auto": "hd-sem-defeito"}, padrao="hd-sem-defeito")
+        texto = self.laudo()
+        self.assertNotIn("/dev/sdc", self.registro.read_text())
+        do_pc, resto = texto.split("OUTROS DISCOS USB")
+        usb, benchboot = resto.split("DISCO DO BENCHBOOT")
+        self.assertIn("DISCOS DESTE PC", do_pc)
+        self.assertEqual([p.split(":")[0] for p in re.findall(r"^/dev/.*", texto, re.M)],
+                         ["/dev/sda", "/dev/nvme0n1", "/dev/sdb", "/dev/sdc"])
+        self.assertIn("/dev/nvme0n1", do_pc)
+        self.assertIn("/dev/sdb", usb)
+        self.assertIn("/dev/sdc: Adaptador USB", benchboot)
+        self.assertNotIn("Resultado:", benchboot)
+
+    def test_andamento_aparece_so_na_tela(self):
+        self.pc_iniciado_pelo_ventoy()
+        self.smartctl({}, padrao="hd-sem-defeito")
+        texto = self.laudo()
+        self.assertIn("Lendo /dev/nvme0n1 (2 de 3)...", self.tela)
+        self.assertNotIn("Lendo", texto)
 
     def test_smartctl_sem_saida(self):
         self.comando("smartctl", "exit 1\n")
@@ -239,7 +300,7 @@ class Leitura(unittest.TestCase):
                               "zram0 4096 disk \nsdc 0 disk usb\nsr0 1073741312 rom sata\nmmcblk0boot0 4194304 disk \nmmcblk0 32000000000 disk \nX\n")
         self.assertEqual(self.rodar("discos_listar").splitlines(), ["sda sata", "nvme0n1 nvme", "mmcblk0 -"])
         self.smartctl({}, padrao="hd-sem-defeito")
-        self.assertEqual(self.rodar("discos_laudo").count("Resultado:"), 3)
+        self.assertEqual(self.laudo().count("Resultado:"), 3)
 
     def test_disco_que_nao_responde_e_identificado_pelo_linux(self):
         self.comando("lsblk", 'case "$*" in *MODEL*) echo "DataTraveler 3.0";; *SIZE*) echo 31037849600;; esac\n')
@@ -251,10 +312,9 @@ class Leitura(unittest.TestCase):
 
     def test_nenhum_disco(self):
         self.comando("lsblk", "exit 0\n")
-        self.assertIn("Nenhum disco encontrado", self.rodar("discos_laudo"))
+        self.assertIn("Nenhum disco interno encontrado", self.laudo())
 
     def test_so_consulta(self):
-        self.adaptador("152d")
         self.smartctl({})
         self.rodar("disco_laudo sdb usb; disco_laudo sda sata")
         permitidas = {"--json", "--all", "--log=devstat"}
