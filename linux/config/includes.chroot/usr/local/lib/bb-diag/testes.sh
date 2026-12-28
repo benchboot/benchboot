@@ -190,9 +190,15 @@ gpu_estresse() {
   f="$LAUDOS/GPU_${MODELO}_$(CARIMBO).txt"
   evento laudo arquivo="$f"
   gpu_info | salvar "$f"
-  echo; echo "Rodando glmark2 em tela cheia por $minutos min. Observe artefatos, travamentos ou reinício." | salvar -a "$f"
+  echo; echo "Rodando glmark2 em tela cheia por $minutos min. Observe artefatos, travamentos ou reinício. Esc fecha o teste." | salvar -a "$f"
   como_usuario timeout "$((minutos*60))" glmark2 --run-forever --fullscreen >/dev/null 2>&1
   local rc=$?
+  if [[ $rc -eq 0 ]]; then
+    # Só termina com 0 antes do tempo quando alguém fecha: a tela cheia recebe as teclas, e Esc sai.
+    echo "${AMARELO}Teste fechado antes do tempo. O resultado não aprova nem reprova o vídeo.${FIM}" | salvar -a "$f"
+    evento veredito peca=video resultado="NÃO TERMINADO" motivo="Fechado antes de $minutos min"
+    return
+  fi
   { echo; echo "Sensores ao final:"; sensors 2>/dev/null; echo
     echo "Benchmark curto (pontuação):"; como_usuario glmark2 -s 1280x720 2>/dev/null | grep -E 'glmark2 Score' ; } | salvar -a "$f"
   if [[ $rc -eq 124 ]]; then
@@ -239,7 +245,13 @@ fonte_teste() {
     sync
     sleep 5
   done
-  wait $pid_cpu $pid_gpu 2>/dev/null
+  wait "$pid_cpu"
+  local rc=0; wait "$pid_gpu" || rc=$?
+  if [[ $rc -ne 124 ]]; then
+    echo "Teste incompleto: a carga de vídeo parou antes do fim (código $rc). O resultado não aprova a fonte." >> "$f"
+    echo "${AMARELO}Teste incompleto: a carga de vídeo parou antes do fim. Log: $f${FIM}"
+    return
+  fi
   echo "Fim do teste: a máquina não desligou durante a carga." >> "$f"
   echo "${VERDE}Teste concluído sem desligamento. Log: $f${FIM}"
   echo "Confira no log se 12 V ficou entre 11,4 e 12,6 V, 5 V entre 4,75 e 5,25 V e 3,3 V entre 3,14 e 3,47 V (±5%, norma ATX)."
