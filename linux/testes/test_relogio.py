@@ -6,10 +6,13 @@ import unittest
 from pathlib import Path
 
 LIB = Path(__file__).resolve().parents[1] / "config/includes.chroot/usr/local/lib/bb-diag/relogio.sh"
-# BIOS fixa e "date -s" anotado em vez de executado.
+# BIOS fixa, "date -s" anotado em vez de executado, e a ação chamada sem o ajudante.
 FALSOS = """
 uso_relogio_do_pc() { echo "$BIOS"; }
 date() { if [[ "$1" == -s ]]; then echo "$2" >> "$ACERTOS"; else command date "$@"; fi; }
+evento() { shift; jq -cn '{evento: "hora"} + ($ARGS.positional | map(split("=") | {key: .[0], value: .[1]}) | from_entries)' --args "$@"; }
+acao() { relogio_evento; }
+executar() { relogio_acertar "$2"; }
 """
 
 
@@ -57,7 +60,7 @@ class TestRelogio(unittest.TestCase):
         self.assertFalse(self.marca.exists())
 
     def test_acertar_recusa_o_que_nao_for_data(self):
-        for texto in ("", "tomorrow", "2027-03-05", "2027-03-05 14:30; reboot"):
+        for texto in ("", "tomorrow", "2027-03-05", "2027-03-05 14:30; reboot", "2027-03-05 14:30\n"):
             self.assertEqual(self.rodar(f"relogio_acertar '{texto}'").returncode, 1, texto)
         self.assertFalse(self.acertos.exists() or self.marca.exists())
 
