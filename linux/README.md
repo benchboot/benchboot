@@ -27,6 +27,11 @@ pendrive feito com Ventoy, isso exige o Ventoy 1.1.18 ou mais novo.
 Sem disco USB gravável, os laudos ficam na memória, em `/tmp/Laudos`, e se perdem ao desligar: o
 menu avisa em vermelho. Basta conectar um pendrive e teclar Enter para eles irem para lá.
 
+Ao abrir, o BB Diag pede que o técnico confira a data e a hora com o celular, porque o relógio do
+PC pode estar errado e guarda a hora local no Windows e UTC no Linux. O laudo diz se a hora foi
+conferida e o que a BIOS marcava. O acerto vale até desligar e não muda o relógio da BIOS. A opção
+`h` do menu repete a conferência.
+
 ## Como o programa é dividido
 
 | Parte | Roda como | O que faz |

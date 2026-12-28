@@ -8,12 +8,14 @@ um objeto JSON por linha:
   texto     linha (o que o menu de terminal mostra, com cores)
   laudo     arquivo
   pasta     caminho, na_memoria
+  hora      local, utc (a BIOS lida das duas formas), situacao
   medida    nome, valor, unidade
   veredito  peca, resultado, motivo
   erro      mensagem
   fim       estado (concluido, falhou ou interrompido), codigo
 
 Uso: acao.py [--controle] ACAO [MINUTOS]
+     acao.py acertar-hora local|utc|"AAAA-MM-DD HH:MM"
      acao.py --terminal ACAO
 
 Com --controle, a linha "parar" ou o fim da entrada interrompe a ação. É assim que um programa sem
@@ -36,6 +38,8 @@ MINUTOS_MAXIMO = 240
 # nome: (tem duração, conversa com o terminal)
 ACOES = {
     "laudos": (False, False),
+    "hora": (False, False),
+    "acertar-hora": (False, False),
     "inventario": (False, False),
     "bateria": (False, False),
     "bateria-descarga": (True, False),
@@ -47,6 +51,8 @@ ACOES = {
     "sensores": (False, True),
     "historico": (False, True),
 }
+# "local" e "utc" usam o relógio da BIOS, lido na hora de acertar.
+FORMATO_DA_HORA = r"local|utc|[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}"
 # Só estas variáveis passam para os testes, e só com um valor do formato esperado.
 AMBIENTE = {
     "DISPLAY": r"[\w.-]*:\d+(\.\d+)?",
@@ -67,7 +73,7 @@ class Recusada(Exception):
 
 
 def conferir(argumentos):
-    """Devolve (modo, ação, minutos) ou levanta Recusada."""
+    """Devolve (modo, ação, parâmetro) ou levanta Recusada."""
     modo = "eventos"
     if argumentos and argumentos[0] in ("--controle", "--terminal"):
         modo, argumentos = argumentos[0][2:], argumentos[1:]
@@ -77,6 +83,10 @@ def conferir(argumentos):
     tem_duracao, no_terminal = ACOES[acao]
     if no_terminal != (modo == "terminal"):
         raise Recusada("Esta ação não funciona neste modo.")
+    if acao == "acertar-hora":
+        if len(resto) != 1 or not re.fullmatch(FORMATO_DA_HORA, resto[0], re.ASCII):
+            raise Recusada("Informe a data e a hora no formato AAAA-MM-DD HH:MM.")
+        return modo, acao, resto[0]
     if not tem_duracao:
         if resto:
             raise Recusada("Esta ação não aceita parâmetro.")
@@ -204,16 +214,16 @@ class Execucao:
 
 def main(argumentos):
     try:
-        modo, acao, minutos = conferir(argumentos)
+        modo, acao, parametro = conferir(argumentos)
     except Recusada as motivo:
         emitir("erro", mensagem=str(motivo))
         return 2
-    comando = ["/bin/bash", str(TESTES), acao, *([str(minutos)] if minutos else [])]
+    comando = ["/bin/bash", str(TESTES), acao, *([str(parametro)] if parametro else [])]
     env = ambiente(os.environ)
     if modo == "terminal":
         os.execve(comando[0], comando, env)
     try:
-        emitir("inicio", acao=acao, **({"duracao_s": minutos * 60} if minutos else {}))
+        emitir("inicio", acao=acao, **({"duracao_s": parametro * 60} if ACOES[acao][0] else {}))
         estado, codigo = Execucao(comando, env, modo == "controle").rodar()
         emitir("fim", estado=estado, codigo=codigo)
     except BrokenPipeError:

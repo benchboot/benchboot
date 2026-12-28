@@ -13,6 +13,8 @@ USUARIO="${SUDO_USER:-$(id -un)}"
 source "$PASTA_LIB/laudo.sh"
 # shellcheck source=../lib/bb-diag/pasta-laudos.sh
 source "$PASTA_LIB/pasta-laudos.sh"
+# shellcheck source=../lib/bb-diag/relogio.sh
+source "$PASTA_LIB/relogio.sh"
 
 acao() {
   if [[ $EUID -eq 0 ]]; then "$PASTA_LIB/acao.py" "$@"; return; fi
@@ -44,6 +46,7 @@ pausa() { echo; read -rp "Enter para voltar ao menu..." _; }
 
 cabecalho() {
   echo "${NEGRITO}BB DIAG${FIM}  -  $(date '+%d/%m/%Y %H:%M')"
+  acao hora | jq -r 'select(.evento == "hora") | .situacao'
   echo "Equipamento: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(cat /sys/class/dmi/id/product_name 2>/dev/null)"
   echo "Laudos em: $LAUDOS"
   echo
@@ -58,6 +61,7 @@ máquina desliga ou reinicia. Para laudo de fonte, use também o testador de fon
 TXT
 }
 
+[[ -e "$RELOGIO_CONFERIDO" ]] || { clear; relogio_perguntar; }
 while true; do
   atualizar_laudos
   clear; cabecalho; laudos_aviso
@@ -73,6 +77,7 @@ while true; do
   9) Abrir pasta de laudos
  10) Disco: laudo de saúde (HD, SSD e NVMe)
  11) Histórico de Uso: quando o Windows deste PC foi usado (só leitura)
+  h) Conferir ou acertar a data e a hora
   0) Sair
 MENU
   read -rp "Opção: " op || exit 0
@@ -88,6 +93,7 @@ MENU
     9) abrir_pasta "$LAUDOS" "$USUARIO" || pausa ;;
     10) executar discos; pausa ;;
     11) acao --terminal historico; pausa ;;
+    h|H) clear; relogio_perguntar ;;
     0) if laudos_pode_sair; then exit 0; fi ;;
   esac
 done

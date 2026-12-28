@@ -32,7 +32,8 @@ class TestAcoes(unittest.TestCase):
         ambiente = {k: v for k, v in os.environ.items() if k != "SUDO_USER"}
         res = subprocess.run(["bash", TESTES, *argumentos], capture_output=True, text=True, check=False, env={
             **ambiente, "PATH": f"{self.pasta}/bin:{os.environ['PATH']}", "LAUDOS_MEMORIA": str(self.laudos),
-            "LAUDOS_VENTOY": "/nao-existe", "BB_DIAG_MARCA": "\x1e", "LAUDOS_ESTADO": str(self.pasta / "estado")})
+            "LAUDOS_VENTOY": "/nao-existe", "BB_DIAG_MARCA": "\x1e", "LAUDOS_ESTADO": str(self.pasta / "estado"),
+            "RELOGIO_CONFERIDO": str(self.pasta / "conferida")})
         linhas = res.stdout.split("\n")
         eventos = [json.loads(li[1:]) for li in linhas if li.startswith("\x1e")]
         return res, eventos, [li for li in linhas if not li.startswith("\x1e")]
@@ -44,6 +45,18 @@ class TestAcoes(unittest.TestCase):
     def test_pasta_dos_laudos(self):
         _, eventos, _ = self.rodar("laudos")
         self.assertEqual(eventos, [{"evento": "pasta", "caminho": str(self.laudos), "na_memoria": "sim"}])
+
+    def test_hora_e_laudo_dizem_se_foi_conferida(self):
+        _, eventos, _ = self.rodar("hora")
+        self.assertEqual(sorted(eventos[0]), ["evento", "local", "situacao", "utc"])
+        self.assertTrue(eventos[0]["situacao"].startswith("Hora NÃO conferida pelo técnico."))
+        _, eventos, _ = self.rodar("inventario")
+        laudo = Path(eventos[0]["arquivo"]).read_text(encoding="utf-8")
+        self.assertIn("Hora NÃO conferida pelo técnico.", laudo)
+
+    def test_acertar_hora_recusa_o_que_nao_e_data(self):
+        res, _, texto = self.rodar("acertar-hora", "amanha")
+        self.assertEqual((res.returncode, texto[0]), (1, "Não foi possível acertar a hora."))
 
     def test_pasta_escolhida_vale_para_as_proximas_acoes(self):
         outra = self.pasta / "usb com espaço"
@@ -133,19 +146,24 @@ class TestMenu(unittest.TestCase):
                 shift 2; echo "$@" >> {pasta}/chamadas
                 case "$1" in
                   laudos) echo '{{"evento":"pasta","caminho":"/media/usb/Laudos","na_memoria":"nao"}}' ;;
+                  hora) echo '{{"evento":"hora","local":"05/03/2027 14:30","utc":"05/03/2027 10:30","situacao":"Hora X"}}' ;;
+                  acertar-hora) touch {pasta}/conferida ;;
                   --terminal) echo "tela do Histórico" ;;
                   fonte) echo '{{"evento":"erro","mensagem":"Duração recusada"}}' ;;
                   *) echo '{{"evento":"texto","linha":"linha do teste"}}'; echo '{{"evento":"veredito","peca":"x"}}'
                      echo '{{"evento":"fim","estado":"interrompido"}}' ;;
                 esac""", encoding="utf-8")
             (pasta / "sudo").chmod(0o755)
-            res = subprocess.run(["bash", pasta / "bin/bb-diag"], input="10\n\n6\n\n\n7\n99999\n\n11\n\n0\n", text=True,
+            res = subprocess.run(["bash", pasta / "bin/bb-diag"], input="1\n10\n\n6\n\n\n7\n99999\n\n11\n\n0\n", text=True,
                                  capture_output=True, check=False, timeout=30,
-                                 env={**os.environ, "PATH": f"{pasta}:{os.environ['PATH']}", "TERM": "xterm"})
+                                 env={**os.environ, "PATH": f"{pasta}:{os.environ['PATH']}", "TERM": "xterm",
+                                      "RELOGIO_CONFERIDO": str(pasta / "conferida")})
             chamadas = (pasta / "chamadas").read_text(encoding="utf-8").split("\n")
         self.assertEqual(res.returncode, 0, res.stderr)
-        self.assertEqual([c for c in chamadas if c and c != "laudos"],
-                         ["discos", "cpu-memoria 10", "fonte 99999", "--terminal historico"])
+        self.assertEqual([c for c in chamadas if c and c not in ("laudos", "hora")],
+                         ["acertar-hora local", "discos", "cpu-memoria 10", "fonte 99999", "--terminal historico"])
+        self.assertIn("1) 05/03/2027 14:30   comum em PC com Windows\n  2) 05/03/2027 10:30", res.stdout)
+        self.assertIn("Hora X\n", res.stdout)
         self.assertIn("Laudos em: /media/usb/Laudos", res.stdout)
         self.assertIn("linha do teste\nTeste interrompido.", res.stdout)
         self.assertIn("Duração recusada", res.stdout)

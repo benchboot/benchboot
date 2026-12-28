@@ -46,6 +46,13 @@ class TestConferir(unittest.TestCase):
         self.assertEqual(acao.conferir(["--controle", "fonte", "15"]), ("controle", "fonte", 15))
         self.assertEqual(acao.conferir(["--terminal", "historico"]), ("terminal", "historico", None))
 
+    def test_hora_so_no_formato_esperado(self):
+        for hora in ("local", "utc", "2027-03-05 14:30"):
+            self.assertEqual(acao.conferir(["acertar-hora", hora]), ("eventos", "acertar-hora", hora))
+        for pedido in ([], [""], ["tomorrow"], ["2027-03-05 14:30\n"], ["2027-03-05 14:30;id"], ["local", "utc"]):
+            with self.subTest(pedido=pedido), self.assertRaises(acao.Recusada):
+                acao.conferir(["acertar-hora", *pedido])
+
     def test_recusa_o_resto(self):
         for pedido in ([], ["formatar"], ["discos; reboot"], ["../testes"], ["discos", "1"], ["fonte"], ["fonte", "0"],
                        ["fonte", "241"], ["fonte", "-1"], ["fonte", "1;id"], ["fonte", "1\n"], ["fonte", "٣"],

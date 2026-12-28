@@ -16,6 +16,8 @@ source "$PASTA_LIB/laudo.sh"
 source "$PASTA_LIB/historico-uso.sh"
 # shellcheck source=pasta-laudos.sh
 source "$PASTA_LIB/pasta-laudos.sh"
+# shellcheck source=relogio.sh
+source "$PASTA_LIB/relogio.sh"
 
 exec 4>&1   # os eventos não podem cair dentro do laudo quando o texto passa por "salvar"
 
@@ -55,6 +57,7 @@ CARIMBO() { date +%Y%m%d_%H%M%S; }
 
 cabecalho() {
   echo "${NEGRITO}BB DIAG${FIM}  -  $(date '+%d/%m/%Y %H:%M')"
+  relogio_situacao
   echo "Equipamento: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(cat /sys/class/dmi/id/product_name 2>/dev/null)"
   echo "Laudos em: $LAUDOS"
   echo
@@ -246,6 +249,8 @@ fonte_teste() {
 laudos_escolher
 case "$1" in
   laudos) laudos_pasta ;;
+  hora) relogio_evento ;;
+  acertar-hora) relogio_acertar "$2" ;;
   inventario) inventario ;;
   bateria) bateria_laudo ;;
   bateria-descarga) bateria_descarga "$2" ;;
