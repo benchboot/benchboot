@@ -1,30 +1,46 @@
 #!/usr/bin/env bash
-# BB Diag (Linux Live)
-# Testes de GPU, bateria, fonte (carga + sensores), CPU/RAM, saúde do disco e laudo do equipamento.
+# BB Diag (Linux Live): menu de terminal.
+# Roda como o usuário da área de trabalho. Quem precisa de root é o acao.py, chamado a cada teste.
 # Os laudos vão para a pasta Laudos do disco USB. Sem disco USB gravável, ficam na memória, com aviso.
 set -uo pipefail
 
-VERDE=$'\e[32m'; AMARELO=$'\e[33m'; VERMELHO=$'\e[31m'; NEGRITO=$'\e[1m'; FIM=$'\e[0m'
+# shellcheck disable=SC2034  # VERMELHO é usado no pasta-laudos.sh
+VERMELHO=$'\e[31m'; NEGRITO=$'\e[1m'; FIM=$'\e[0m'
+PASTA_LIB="$(dirname "$(readlink -f "$0")")/../lib/bb-diag"
+USUARIO="${SUDO_USER:-$(id -un)}"
 
-# -E mantém DISPLAY/XAUTHORITY para os testes gráficos rodarem como root
-[[ $EUID -eq 0 ]] || exec sudo -E "$0" "$@"
-
-# shellcheck source=../lib/bb-diag/saude-disco.sh
-source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/saude-disco.sh"
 # shellcheck source=../lib/bb-diag/laudo.sh
-source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/laudo.sh"
-# shellcheck source=../lib/bb-diag/historico-uso.sh
-source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/historico-uso.sh"
+source "$PASTA_LIB/laudo.sh"
 # shellcheck source=../lib/bb-diag/pasta-laudos.sh
-source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/pasta-laudos.sh"
+source "$PASTA_LIB/pasta-laudos.sh"
 
-laudos_atualizar
-MODELO="$(cat /sys/class/dmi/id/product_name 2>/dev/null | tr -c '[:alnum:]-' '_' | sed 's/_*$//')"
-# Com segundos: dois laudos feitos no mesmo minuto não podem ter o mesmo nome.
-CARIMBO() { date +%Y%m%d_%H%M%S; }
+acao() {
+  if [[ $EUID -eq 0 ]]; then "$PASTA_LIB/acao.py" "$@"; return; fi
+  sudo --preserve-env=DISPLAY,XAUTHORITY,LANG,LC_ALL,TERM "$(readlink -f "$PASTA_LIB/acao.py")" "$@"
+}
 
-# Grava no disco o que ainda está em cache: o técnico pode desligar o PC logo depois do teste.
-pausa() { sync -f "$LAUDOS"; echo; read -rp "Enter para voltar ao menu..." _; }
+# Mostra só o texto da ação. Ctrl+C para o teste e volta ao menu, em vez de fechar o BB Diag.
+executar() {
+  trap ':' INT
+  acao "$@" | (trap '' INT; jq -r --unbuffered '
+    if .evento == "texto" then .linha
+    elif .evento == "erro" then .mensagem
+    elif .evento == "fim" and .estado == "interrompido" then "Teste interrompido. O resultado não aprova a peça."
+    else empty end')
+  trap - INT
+}
+
+atualizar_laudos() {
+  LAUDOS=$(acao laudos | jq -r 'select(.evento == "pasta") | .caminho')
+  LAUDOS="${LAUDOS:-$LAUDOS_MEMORIA}"
+}
+
+perguntar_minutos() {
+  read -rp "$1 em minutos [$2]: " MINUTOS
+  MINUTOS="${MINUTOS:-$2}"
+}
+
+pausa() { echo; read -rp "Enter para voltar ao menu..." _; }
 
 cabecalho() {
   echo "${NEGRITO}BB DIAG${FIM}  -  $(date '+%d/%m/%Y %H:%M')"
@@ -33,153 +49,17 @@ cabecalho() {
   echo
 }
 
-# ---------------------------------------------------------------- inventário
-inventario() {
-  local f="$LAUDOS/Inventario_${MODELO}_$(CARIMBO).txt"
-  { cabecalho; inxi -Fxxz --no-host 2>/dev/null || true; echo; smartctl --scan 2>/dev/null; } | salvar "$f"
-  echo; echo "${VERDE}Salvo em $f${FIM}"
-}
-
-# ---------------------------------------------------------------- bateria
-bateria_dispositivos() { upower -e 2>/dev/null | grep -i battery; }
-
-bateria_laudo() {
-  local f="$LAUDOS/Bateria_${MODELO}_$(CARIMBO).txt" achou=0
-  {
-    cabecalho
-    for b in $(bateria_dispositivos); do
-      achou=1
-      local info full design cap
-      info=$(upower -i "$b")
-      echo "$info" | grep -E 'vendor|model|serial|technology|energy-full|energy-full-design|energy-rate|voltage|charge-cycles|capacity|state|percentage'
-      full=$(echo "$info"   | awk '/energy-full:/ {print $2}' | tr , .)
-      design=$(echo "$info" | awk '/energy-full-design:/ {print $2}' | tr , .)
-      if [[ -n "$full" && -n "$design" && "$design" != "0" ]]; then
-        cap=$(echo "scale=1; $full*100/$design" | bc)
-        local nota="BOA"
-        (( $(echo "$cap < 80" | bc) )) && nota="DESGASTADA"
-        (( $(echo "$cap < 60" | bc) )) && nota="TROCAR"
-        echo "  => Saúde: ${cap}% da capacidade de fábrica  =>  $nota"
-      fi
-      echo
-    done
-    [[ $achou -eq 1 ]] || echo "Nenhuma bateria encontrada (normal em desktop)."
-  } | salvar "$f"
-  echo "${VERDE}Salvo em $f${FIM}"
-}
-
-bateria_descarga() {
-  local minutos; read -rp "Duração do teste de descarga em minutos [30]: " minutos; minutos=${minutos:-30}
-  local b; b=$(bateria_dispositivos | head -1)
-  [[ -n "$b" ]] || { echo "Nenhuma bateria encontrada."; return; }
-  echo "${AMARELO}Desconecte o carregador. Começa em 15 s. A tela fica ligada com carga moderada (glmark2 em janela).${FIM}"
-  sleep 15
-  upower -i "$b" | grep -q 'state:.*discharging' || echo "${VERMELHO}Atenção: a bateria não está descarregando (carregador conectado?).${FIM}"
-
-  local f="$LAUDOS/Descarga_${MODELO}_$(CARIMBO).csv"
-  echo "hora,energia_Wh,taxa_W,tensao_V,percentual" > "$f"
-  # carga de uso típica e constante: glmark2 em janela pequena
-  (glmark2 --run-forever -s 640x360 >/dev/null 2>&1 &) ; local fim=$(( $(date +%s) + minutos*60 ))
-  while (( $(date +%s) < fim )); do
-    local i e r v p
-    i=$(upower -i "$b")
-    e=$(echo "$i" | awk '/ energy:/ {print $2}' | tr , .)
-    r=$(echo "$i" | awk '/energy-rate:/ {print $2}' | tr , .)
-    v=$(echo "$i" | awk '/voltage:/ {print $2}' | tr , .)
-    p=$(echo "$i" | awk '/percentage:/ {print $2}')
-    echo "$(date +%H:%M:%S),$e,$r,$v,$p" | tee -a "$f"
-    sleep 30
-  done
-  pkill -f "glmark2 --run-forever" || true
-
-  local e0 e1 full
-  e0=$(sed -n 2p "$f" | cut -d, -f2); e1=$(tail -1 "$f" | cut -d, -f2)
-  full=$(upower -i "$b" | awk '/energy-full:/ {print $2}' | tr , .)
-  if [[ -n "$e0" && -n "$e1" ]] && (( $(echo "$e0 > $e1" | bc) )); then
-    local consumo autonomia
-    consumo=$(echo "scale=2; ($e0-$e1)*60/$minutos" | bc)
-    autonomia=$(echo "scale=1; $full/$consumo" | bc)
-    echo; echo "${NEGRITO}Consumo médio: ${consumo} W  |  Autonomia estimada com carga cheia: ${autonomia} h${FIM}" | salvar -a "$f.txt"
-  else
-    echo "Sem queda de energia medida."
-  fi
-  echo "${VERDE}Dados salvos em $f${FIM}"
-}
-
-# ---------------------------------------------------------------- disco
-disco_saude() {
-  local f; f="$LAUDOS/Disco_${MODELO}_$(CARIMBO).txt"
-  cabecalho | sem_cores > "$f"
-  discos_laudo "$f"
-  echo "${VERDE}Salvo em $f${FIM}"
-}
-
-# ---------------------------------------------------------------- GPU
-gpu_info() {
-  echo "${NEGRITO}Placas de vídeo:${FIM}"; lspci -nnk | grep -A3 -Ei 'vga|3d|display'
-  echo; echo "${NEGRITO}Renderizador OpenGL:${FIM}"; glxinfo -B 2>/dev/null | grep -E 'OpenGL renderer|OpenGL version|Video memory' || echo "glxinfo indisponível"
-  if glxinfo -B 2>/dev/null | grep -qi 'llvmpipe\|softpipe'; then
-    echo "${VERMELHO}A GPU está em renderização por software: o teste 3D não vale. Verifique o driver/firmware.${FIM}"
-  fi
-}
-
-gpu_estresse() {
-  local minutos; read -rp "Duração do estresse de GPU em minutos [10]: " minutos; minutos=${minutos:-10}
-  local f="$LAUDOS/GPU_${MODELO}_$(CARIMBO).txt"
-  gpu_info | salvar "$f"
-  echo; echo "Rodando glmark2 em tela cheia por $minutos min. Observe artefatos, travamentos ou reinício." | salvar -a "$f"
-  sensors > /tmp/sens_antes.txt 2>/dev/null || true
-  timeout "$((minutos*60))" glmark2 --run-forever --fullscreen >/dev/null 2>&1
-  local rc=$?
-  { echo; echo "Sensores ao final:"; sensors 2>/dev/null; echo
-    echo "Benchmark curto (pontuação):"; glmark2 -s 1280x720 2>/dev/null | grep -E 'glmark2 Score' ; } | salvar -a "$f"
-  [[ $rc -eq 124 ]] && echo "${VERDE}Estresse concluído sem queda do glmark2.${FIM}" | salvar -a "$f" \
-                     || echo "${VERMELHO}glmark2 encerrou antes do tempo (código $rc): possível falha de GPU/driver.${FIM}" | salvar -a "$f"
-}
-
-# ---------------------------------------------------------------- CPU/RAM
-cpu_estresse() {
-  local minutos; read -rp "Duração em minutos [10]: " minutos; minutos=${minutos:-10}
-  local f="$LAUDOS/CPU_RAM_${MODELO}_$(CARIMBO).txt"
-  { cabecalho; echo "stress-ng: CPU em todos os núcleos + 70% da RAM por $minutos min"; } | salvar "$f"
-  stress-ng --cpu 0 --vm 2 --vm-bytes 70% --verify --timeout "${minutos}m" --metrics-brief 2>&1 | salvar -a "$f"
-  sensors 2>/dev/null | salvar -a "$f"
-}
-
-# ---------------------------------------------------------------- fonte
-fonte_teste() {
+fonte_explicacao() {
   cat <<TXT
 ${NEGRITO}TESTE DE FONTE POR CARGA${FIM}
 Software não certifica fonte. Este teste coloca CPU e GPU em carga máxima juntas e registra
 as tensões que a placa-mãe expõe (12 V, 5 V, 3,3 V quando disponíveis), temperaturas e se a
 máquina desliga ou reinicia. Para laudo de fonte, use também o testador de fonte da bancada.
 TXT
-  local minutos; read -rp "Duração em minutos [15]: " minutos; minutos=${minutos:-15}
-  modprobe -a nct6775 it87 drivetemp 2>/dev/null || true   # chips de sensores comuns em desktops
-  sensors-detect --auto >/dev/null 2>&1 || true
-
-  local f="$LAUDOS/Fonte_${MODELO}_$(CARIMBO).log"
-  { cabecalho | sem_cores; echo "Início do teste de carga ($minutos min)"; sensors; } > "$f" 2>&1
-  # O log vai sendo gravado no pendrive com sync: se a máquina desligar, o último registro fica salvo.
-  stress-ng --cpu 0 --timeout "${minutos}m" >/dev/null 2>&1 &
-  local pid_cpu=$!
-  timeout "$((minutos*60))" glmark2 --run-forever --fullscreen >/dev/null 2>&1 &
-  local pid_gpu=$!
-  local fim=$(( $(date +%s) + minutos*60 ))
-  while (( $(date +%s) < fim )); do
-    { echo "--- $(date +%H:%M:%S)"; sensors 2>/dev/null | grep -Ei 'in[0-9]|12v|5v|3\.3v|vcore|temp|tctl|package|edge|power'; } >> "$f"
-    sync
-    sleep 5
-  done
-  wait $pid_cpu $pid_gpu 2>/dev/null
-  echo "Fim do teste: a máquina não desligou durante a carga." >> "$f"
-  echo "${VERDE}Teste concluído sem desligamento. Log: $f${FIM}"
-  echo "Confira no log se 12 V ficou entre 11,4 e 12,6 V, 5 V entre 4,75 e 5,25 V e 3,3 V entre 3,14 e 3,47 V (±5%, norma ATX)."
 }
 
-# ---------------------------------------------------------------- menu
 while true; do
-  laudos_atualizar
+  atualizar_laudos
   clear; cabecalho; laudos_aviso
   cat <<MENU
   1) Inventário do equipamento (laudo)
@@ -195,19 +75,19 @@ while true; do
  11) Histórico de Uso: quando o Windows deste PC foi usado (só leitura)
   0) Sair
 MENU
-  read -rp "Opção: " op
+  read -rp "Opção: " op || exit 0
   case "$op" in
-    1) inventario; pausa ;;
-    2) bateria_laudo; pausa ;;
-    3) bateria_descarga; pausa ;;
-    4) gpu_info; pausa ;;
-    5) gpu_estresse; pausa ;;
-    6) cpu_estresse; pausa ;;
-    7) fonte_teste; pausa ;;
-    8) s-tui ;;
-    9) abrir_pasta "$LAUDOS" "${SUDO_USER:-tecnico}" || pausa ;;
-    10) disco_saude; pausa ;;
-    11) historico_uso "$LAUDOS" "HistoricoDeUso_${MODELO}_$(CARIMBO)"; pausa ;;
+    1) executar inventario; pausa ;;
+    2) executar bateria; pausa ;;
+    3) perguntar_minutos "Duração do teste de descarga" 30; executar bateria-descarga "$MINUTOS"; pausa ;;
+    4) executar video; pausa ;;
+    5) perguntar_minutos "Duração do estresse de GPU" 10; executar video-carga "$MINUTOS"; pausa ;;
+    6) perguntar_minutos "Duração" 10; executar cpu-memoria "$MINUTOS"; pausa ;;
+    7) fonte_explicacao; perguntar_minutos "Duração" 15; executar fonte "$MINUTOS"; pausa ;;
+    8) acao --terminal sensores ;;
+    9) abrir_pasta "$LAUDOS" "$USUARIO" || pausa ;;
+    10) executar discos; pausa ;;
+    11) acao --terminal historico; pausa ;;
     0) if laudos_pode_sair; then exit 0; fi ;;
   esac
 done
