@@ -31,6 +31,10 @@ e as licenças de cada pacote ficam na ISO, em `/usr/share/doc/*/copyright`.
 O código-fonte de cada pacote, na versão exata, está em <https://snapshot.debian.org>
 e <https://sources.debian.org>.
 
+O papel de parede, o menu de boot e a tela de carregamento do BB Diag trazem texto desenhado
+com a fonte Manrope (seção 5), já convertido em curvas. Os ícones de pasta são links para o
+pacote `papirus-icon-theme` do Debian (GPL-3.0), sem cópia neste repositório.
+
 Inclui firmwares das seções `non-free-firmware` e `non-free` do Debian (por exemplo
 `firmware-amd-graphics`, `firmware-iwlwifi`, `firmware-realtek`), redistribuídos nos
 termos que o Debian publica para cada um.
@@ -66,7 +70,8 @@ BenchBoot não pode ser publicada em Release público**.
 
 O site (`site/`) e o app BB Maker (`app/src/BenchBoot.App/Fontes`) levam as próprias fontes,
 sem buscar nada em serviços externos. No app, a Manrope vai em instâncias estáticas
-(Regular, SemiBold e Bold) geradas da fonte variável, sem outra alteração.
+(Regular, SemiBold e Bold) geradas da fonte variável, sem outra alteração. O tema do menu de boot
+(`ventoy/ventoy/benchboot`) usa a SemiBold convertida para o formato do GRUB (`.pf2`).
 
 | Fonte | Licença | Arquivo |
 | --- | --- | --- |

@@ -17,9 +17,16 @@ public sealed partial class ProntoViewModel(JanelaViewModel janela, ServicosDoAp
     public string Subtitulo =>
         Textos.ProntoSubtitulo(resumo.Versao, resumo.NoMenu.Count, Formatar.Tamanho(resumo.Total), Formatar.Duracao(resumo.Duracao));
 
-    public IReadOnlyList<string> Menu => [.. resumo.NoMenu.Select((iso, i) => i == 0
-        ? Textos.MenuPrimeiro(i + 1, iso.Nome, new OpcoesDoMenu().TempoEmSegundos)
-        : Textos.MenuItem(i + 1, iso.Nome))];
+    public IReadOnlyList<string> Menu
+    {
+        get
+        {
+            var padrao = MenuDoVentoy.Padrao(resumo.NoMenu);
+            return [.. resumo.NoMenu.Select(iso => iso == padrao
+                ? Textos.MenuPadrao(iso.Nome, new OpcoesDoMenu().TempoEmSegundos)
+                : iso.Nome)];
+        }
+    }
 
     public IReadOnlyList<LinhaComValor> Verificacao =>
     [

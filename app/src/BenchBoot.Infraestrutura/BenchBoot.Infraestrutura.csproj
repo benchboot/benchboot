@@ -7,6 +7,10 @@
     <PackageReference Include="System.Management" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>
+  <!-- O tema do menu de boot vai dentro do app e é gravado no pendrive. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\ventoy\ventoy\benchboot\**\*" LogicalName="tema/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="BenchBoot.Infraestrutura.Testes" />
   </ItemGroup>

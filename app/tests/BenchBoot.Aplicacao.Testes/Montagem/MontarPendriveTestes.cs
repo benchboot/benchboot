@@ -42,6 +42,7 @@ public class MontarPendriveTestes
         _arquivos.CopiarAsync(default!, default, default!, default, default).ReturnsForAnyArgs(Resultado.Sucedeu());
         _arquivos.Apagar(default, default!).ReturnsForAnyArgs(Resultado.Sucedeu());
         _arquivos.CriarPasta(default, default!).ReturnsForAnyArgs(Resultado.Sucedeu());
+        _arquivos.GravarTema(default).ReturnsForAnyArgs(Resultado.Sucedeu());
         _arquivos.GravarTexto(default, default!, default!).ReturnsForAnyArgs(c =>
         {
             _gravados[c.ArgAt<string>(1)] = c.ArgAt<string>(2);
@@ -98,6 +99,7 @@ public class MontarPendriveTestes
         var registro = RegistroDoPendrive.Ler(_gravados[RegistroDoPendrive.NomeDoArquivo]).Valor!;
         registro.Versao.ShouldBe("v0.1.0");
         registro.Arquivos.Select(a => a.Nome).ShouldBe(["gparted.iso", "BB-Diag-Linux.iso"]);
+        _arquivos.Received(1).GravarTema('F');
         _arquivos.Received(1).CriarPasta('F', "Laudos");
 
         var resumo = resultado.Valor!;
@@ -351,6 +353,17 @@ public class MontarPendriveTestes
 
         resultado.Erro!.Codigo.ShouldBe("pendrive.gravacao");
         _arquivos.DidNotReceiveWithAnyArgs().CriarPasta(default, default!);
+    }
+
+    [Fact]
+    public async Task GravarTemaFalha_NaoGravaOMenu()
+    {
+        _arquivos.GravarTema(default).ReturnsForAnyArgs(Resultado.Falhou("pendrive.gravacao", "x"));
+
+        var resultado = await Montar(Pedido(ModoDeMontagem.DoZero, Gparted));
+
+        resultado.Erro!.Codigo.ShouldBe("pendrive.gravacao");
+        _gravados.ShouldNotContainKey(MontarPendrive.ArquivoDoMenu);
     }
 
     [Fact]

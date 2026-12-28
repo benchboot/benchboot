@@ -1,0 +1,25 @@
+#!/bin/sh
+# Troca o nome genérico "Live system" por "BB Diag" no menu de boot (UEFI/GRUB e BIOS/syslinux).
+# As imagens e as cores do menu ficam em config/includes.binary.
+set -eu
+
+BINARY_DIR="${1:-.}"
+ATUALIZADOS=0
+
+for menu in "$BINARY_DIR/boot/grub/grub.cfg" "$BINARY_DIR/isolinux/live.cfg"; do
+    [ -f "$menu" ] || continue
+    # Só a linha do título: "Live system (amd64 fail-safe mode)" antes de "Live system (amd64)".
+    sed -i -E \
+        -e '/^[[:space:]]*(menuentry|menu label)[[:space:]]/s/Live system \([^)]*fail-safe mode\)/BB Diag - modo seguro (safe mode)/' \
+        -e '/^[[:space:]]*(menuentry|menu label)[[:space:]]/s/Live system \([^)]*\)/BB Diag/' "$menu"
+    grep -qE '^[[:space:]]*(menuentry "|menu label \^?)BB Diag' "$menu" || {
+        echo "Erro: o título do menu não foi encontrado em $menu" >&2
+        exit 1
+    }
+    ATUALIZADOS=$((ATUALIZADOS + 1))
+done
+
+if [ "$ATUALIZADOS" -eq 0 ]; then
+    echo "Erro: nenhum menu de boot encontrado em $BINARY_DIR" >&2
+    exit 1
+fi

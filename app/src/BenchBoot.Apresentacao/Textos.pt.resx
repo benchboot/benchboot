@@ -350,13 +350,9 @@
     <value>BenchBoot {0} · {1} ISOs · {2} · montado em {3}</value>
     <comment>{0}: versão; {1}: quantidade; {2}: tamanho; {3}: duração</comment>
   </data>
-  <data name="MenuPrimeiro" xml:space="preserve">
-    <value>{0}. {1} · abre sozinho em {2} s</value>
-    <comment>{0}: posição; {1}: ISO; {2}: segundos</comment>
-  </data>
-  <data name="MenuItem" xml:space="preserve">
-    <value>{0}. {1}</value>
-    <comment>{0}: posição; {1}: ISO</comment>
+  <data name="MenuPadrao" xml:space="preserve">
+    <value>{0} · abre sozinho em {1} s</value>
+    <comment>{0}: ISO; {1}: segundos</comment>
   </data>
   <data name="HashesConferidos" xml:space="preserve">
     <value>Hashes SHA-256 conferidos</value>
