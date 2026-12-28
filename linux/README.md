@@ -125,6 +125,22 @@ Limites:
 
 O relatório sai em português ou, em sistema em outro idioma, em inglês.
 
+## Identidade visual
+
+A área de trabalho, o menu de boot e a tela de carregamento usam a marca do BenchBoot.
+
+| O quê | Onde fica em `config/` |
+| --- | --- |
+| Papel de parede e fundo da tela de entrada | `includes.chroot/usr/share/backgrounds/benchboot/` |
+| Ícones do BB Diag e do BenchBoot (cópias de `docs/marca` e `site`) | `includes.chroot/usr/share/icons/hicolor/` |
+| Tema das janelas e ícones de pasta (Papirus em laranja) | `includes.chroot/usr/share/themes/BenchBoot/`, `icons/BenchBoot/` |
+| Painel, fontes e cores do terminal | `includes.chroot/etc/xdg/xfce4/` |
+| Tela de carregamento (Plymouth) | `includes.chroot/usr/share/plymouth/themes/benchboot/` |
+| Menu de boot em UEFI e BIOS | `includes.binary/` |
+
+Os PNGs saem dos SVGs de `linux/marca/`: edite o SVG e rode `./linux/marca/gerar-imagens.sh`. Nos
+SVGs, o texto em Manrope já está em curvas, então nenhuma fonte precisa ser instalada.
+
 ## Testes automatizados
 
 ```bash

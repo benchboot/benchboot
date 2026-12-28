@@ -67,3 +67,7 @@ zenity
 bc
 ntfs-3g
 exfatprogs
+
+# Identidade visual: ícones e fonte do terminal
+papirus-icon-theme
+fonts-jetbrains-mono

@@ -31,6 +31,10 @@ e as licenças de cada pacote ficam na ISO, em `/usr/share/doc/*/copyright`.
 O código-fonte de cada pacote, na versão exata, está em <https://snapshot.debian.org>
 e <https://sources.debian.org>.
 
+O papel de parede, o menu de boot e a tela de carregamento do BB Diag trazem texto desenhado
+com a fonte Manrope (seção 5), já convertido em curvas. Os ícones de pasta são links para o
+pacote `papirus-icon-theme` do Debian (GPL-3.0), sem cópia neste repositório.
+
 Inclui firmwares das seções `non-free-firmware` e `non-free` do Debian (por exemplo
 `firmware-amd-graphics`, `firmware-iwlwifi`, `firmware-realtek`), redistribuídos nos
 termos que o Debian publica para cada um.
