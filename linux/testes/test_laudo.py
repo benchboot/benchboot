@@ -7,7 +7,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1] / "config/includes.chroot/usr/local"
 LAUDO = BASE / "lib/bb-diag/laudo.sh"
-BB_DIAG = BASE / "bin/bb-diag"
+TESTES = BASE / "lib/bb-diag/testes.sh"
 
 
 def rodar(comando, entrada="", **ambiente):
@@ -67,10 +67,10 @@ class TestAbrirPasta(unittest.TestCase):
         self.assertIn("Os laudos estão em: /mnt/Meus Laudos", res.stdout)
 
 
-class TestMenu(unittest.TestCase):
+class TestLaudosSemCores(unittest.TestCase):
     def test_nenhum_laudo_colorido_vai_direto_para_o_arquivo(self):
         # O CSV da descarga não tem cores e é o único que ainda usa tee.
-        usos = [li for li in BB_DIAG.read_text(encoding="utf-8").splitlines() if "| tee" in li]
+        usos = [li for li in TESTES.read_text(encoding="utf-8").splitlines() if "| tee" in li]
         self.assertEqual(len(usos), 1, usos)
         self.assertIn("$e,$r,$v,$p", usos[0])
 

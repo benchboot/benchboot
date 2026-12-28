@@ -63,8 +63,8 @@ jobs:
           persist-credentials: false
       - name: Conferir os scripts (shellcheck)
         run: |
-          shellcheck linux/config/includes.chroot/usr/local/lib/bb-diag/*.sh
-          bash -n linux/config/includes.chroot/usr/local/bin/bb-diag
+          shellcheck -x -P SCRIPTDIR linux/config/includes.chroot/usr/local/lib/bb-diag/*.sh \
+            linux/config/includes.chroot/usr/local/bin/bb-diag
       - name: Testar os scripts do BB Diag
         run: python3 -m unittest discover -s linux/testes -v
       # Precisa de root para montar uma imagem NTFS e conferir que nenhum byte dela muda.

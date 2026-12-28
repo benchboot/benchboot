@@ -27,6 +27,24 @@ pendrive feito com Ventoy, isso exige o Ventoy 1.1.18 ou mais novo.
 Sem disco USB gravável, os laudos ficam na memória, em `/tmp/Laudos`, e se perdem ao desligar: o
 menu avisa em vermelho. Basta conectar um pendrive e teclar Enter para eles irem para lá.
 
+## Como o programa é dividido
+
+| Parte | Roda como | O que faz |
+| --- | --- | --- |
+| `bin/bb-diag` | usuário da área de trabalho | menu de terminal |
+| `lib/bb-diag/acao.py` | root | aceita só as ações da lista dele, com a duração conferida, e para o teste inteiro quando pedido |
+| `lib/bb-diag/testes.sh` | root, chamado só pelo `acao.py` | os testes; os programas gráficos voltam a rodar como o usuário |
+
+O `acao.py` escreve um objeto JSON por linha (`inicio`, `texto`, `laudo`, `medida`, `veredito`,
+`erro`, `fim`), descrito no começo do arquivo. O menu mostra só o `texto`. Para testar à mão:
+
+```bash
+sudo /usr/local/lib/bb-diag/acao.py discos
+```
+
+Ctrl+C durante um teste encerra o teste e volta ao menu. O laudo de um teste interrompido diz que ele
+não terminou.
+
 ## Como o laudo classifica o disco
 
 Vale o pior sinal encontrado. O laudo sempre mostra o motivo.
