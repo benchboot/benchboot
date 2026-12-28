@@ -18,7 +18,7 @@ espec.loader.exec_module(acao)
 RODAR = """
 import importlib.util, os, sys
 e = importlib.util.spec_from_file_location("acao", sys.argv[1]); a = importlib.util.module_from_spec(e); e.loader.exec_module(a)
-estado, codigo = a.Execucao(["/bin/bash", "-c", sys.argv[2]], dict(os.environ), sys.argv[3] == "sim").rodar()
+estado, codigo = a.Execucao(["/bin/bash", "-c", sys.argv[2]], dict(os.environ), sys.argv[3] == "sim", True).rodar()
 a.emitir("fim", estado=estado, codigo=codigo)
 """
 
@@ -133,6 +133,17 @@ class TestExecucao(unittest.TestCase):
             self.assertFalse(any(map(vivo, pids)))
             self.assertEqual(eventos(resto)[-1]["estado"], "interrompido")
             self.assertEqual(laudo.read_text(encoding="utf-8"), f"começo\n\n{acao.AVISO_INTERROMPIDO}\n")
+
+    def test_registro_so_sobra_quando_o_equipamento_desliga(self):
+        for fim, controle in (("true", False), ("exit 3", False), ("sleep 60", True)):
+            with tempfile.TemporaryDirectory() as pasta:
+                laudo, (um, dois) = Path(pasta) / "laudo.txt", acao.REGISTROS_DO_TESTE
+                processo = iniciar(f"""echo "$BB_DIAG_MARCA"'{{"evento":"laudo","arquivo":"{laudo}"}}'
+                    echo x > {pasta}/{um}; echo x > {pasta}/{dois}; echo pronto; {fim}""", controle)
+                while "pronto" not in processo.stdout.readline():
+                    pass
+                processo.communicate(timeout=20)   # com controle, fechar a entrada para o teste
+                self.assertEqual([p.name for p in Path(pasta).iterdir()], ["laudo.txt"] if controle else [], fim)
 
     def test_ctrl_c_para_tudo(self):
         self.parar(lambda p: p.send_signal(signal.SIGINT))

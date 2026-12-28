@@ -38,6 +38,10 @@ window.bb { background: #16171B; color: #F7F4EE; font-family: Manrope, "DejaVu S
 .bb .faixa .grande { font-size: 40px; font-weight: 800; }
 .bb .faixa .motivo { font-size: 18px; font-weight: 600; }
 .bb entry { background: #101114; color: #F7F4EE; border: 1px solid #6A6E7A; border-radius: 10px; min-height: 46px; padding: 0 14px; }
+.bb spinbutton { background: #101114; color: #F7F4EE; border: 1px solid #6A6E7A; border-radius: 10px; min-height: 46px; }
+.bb spinbutton text { min-height: 44px; padding: 0 14px; background: none; border: none; }
+.bb spinbutton button { border: none; border-radius: 0; padding: 0 14px; min-height: 44px; }
+.bb .relogio { font-size: 48px; font-weight: 800; }
 .bb .aviso { border-radius: 14px; padding: 18px 24px; background: #FFB020; color: #16171B; }
 .bb .aviso button { background: #16171B; color: #F7F4EE; border-color: #16171B; }
 

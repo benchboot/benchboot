@@ -61,14 +61,15 @@ class TestMemoria(unittest.TestCase):
 
     def test_usb_conectado_depois_recebe_os_laudos_ja_feitos(self):
         res = self.rodar(
-            'laudos_no_usb() { return 1; }; laudos_atualizar; mkdir "$LAUDOS/pasta"; echo a > "$LAUDOS/pasta/a.txt";'
+            'laudos_no_usb() { return 1; }; laudos_atualizar; mkdir "$LAUDOS/pasta"; echo a > "$LAUDOS/pasta/a.txt"; touch "$LAUDOS/.bb-diag-teste-1.json";'
             'laudos_no_usb() { echo "$USB"; }; laudos_atualizar; echo "$LAUDOS"')
         self.assertEqual(res.stdout, f"{self.usb}\n")
         self.assertEqual((self.usb / "pasta/a.txt").read_text(encoding="utf-8"), "a\n")
+        self.assertFalse((self.usb / ".bb-diag-teste-1.json").exists(), "registro de um teste que ainda roda")
 
     def test_copia_que_falha_mantem_a_memoria(self):
         res = self.rodar(
-            'laudos_no_usb() { echo "$USB"; }; cp() { return 1; }; laudos_atualizar; laudos_na_memoria')
+            'mkdir -p "$LAUDOS_MEMORIA"; touch "$LAUDOS_MEMORIA/a.txt"; laudos_no_usb() { echo "$USB"; }; cp() { return 1; }; laudos_atualizar; laudos_na_memoria')
         self.assertEqual(res.returncode, 0)
 
     def test_sair_com_laudos_na_memoria_pede_confirmacao(self):

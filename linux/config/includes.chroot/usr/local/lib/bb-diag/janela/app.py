@@ -15,8 +15,12 @@ from . import icones, modelo  # noqa: E402
 from .ajudante import Ajudante  # noqa: E402
 from .textos import Textos, idioma  # noqa: E402
 
-SECOES = ("inicio", "discos", "bateria", "video", "inventario", "laudos")
-MENU_DE_TERMINAL = ("xfce4-terminal", "--maximize", "--title", "BB Diag", "-x", "/usr/local/bin/bb-diag")
+SECOES = ("inicio", "discos", "bateria", "video", "cpu", "fonte", "sensores", "inventario", "laudos")
+LEITURAS = {   # o que cada teste mostra além das temperaturas: (campo, unidade)
+    "cpu-memoria": (("erros_cpu", ""), ("erros_memoria", "")), "video-carga": (),
+    "fonte": (("v12", " V"), ("v5", " V"), ("v33", " V")),
+    "bateria-descarga": (("energia", " Wh"), ("taxa", " W"), ("percentual", "")),
+}
 MAIOR_LAUDO = 2_000_000
 # Existe, até desligar, quando o técnico já conferiu a hora, aqui ou no menu de terminal.
 HORA_CONFERIDA = Path("/run/bb-diag-hora-conferida")
@@ -50,14 +54,17 @@ class Janela(Gtk.ApplicationWindow):
         self.equipamento = modelo.equipamento(textos)
         self.verificacao = modelo.Verificacao()
         self.secao, self.escolhida, self.laudo_aberto = "inicio", {}, None
-        self.ocupado, self.recado, self.segundos = False, "", 0
+        self.ocupado, self.recado, self.segundos, self.etapa = False, "", 0, 0
+        self.teste, self.vivo, self.minutos = None, None, {acao: padrao for acao, (_, padrao) in modelo.CARGAS.items()}
+        self.sensores, self.leituras, self.sensores_falhou = None, None, False
+        self.retomada, self.retomada_vista = None, False
         self.rolagem = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True)
         self.set_child(caixa(self._lateral(), self.rolagem, vertical=False))
         self._atalhos()
         self.connect("close-request", self._fechar)
         self.conferindo_hora, self.hora, self.erro_hora = False, None, ""
         if HORA_CONFERIDA.exists():
-            self.verificar()
+            self.retomar()
         else:
             self.conferir_hora()
 
@@ -87,9 +94,30 @@ class Janela(Gtk.ApplicationWindow):
         ligar("F5", self.verificar)
         ligar("Escape", self.voltar)
         self.add_controller(teclas)
+        self.apertado = None
+        clique = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        clique.connect("pressed", lambda _g, _n, x, y: self._apertou(x, y))
+        clique.connect("released", lambda _g, _n, x, y: self._soltou(x, y))
+        self.add_controller(clique)
+
+    def _botao_em(self, x, y):
+        achado = self.pick(x, y, Gtk.PickFlags.DEFAULT)
+        return achado and (achado if isinstance(achado, Gtk.Button) else achado.get_ancestor(Gtk.Button))
+
+    def _apertou(self, x, y):
+        """Quando a tela muda debaixo do mouse parado, o GTK ainda não sabe que há um botão ali e perde o
+        primeiro clique. O sinal disso é o botão sem o destaque de quando o mouse está em cima."""
+        alvo = self._botao_em(x, y)
+        self.apertado = alvo if alvo and not alvo.get_state_flags() & Gtk.StateFlags.PRELIGHT else None
+
+    def _soltou(self, x, y):
+        alvo, self.apertado = self.apertado, None
+        if alvo and alvo is self._botao_em(x, y) and alvo.is_sensitive():
+            alvo.emit("clicked")
 
     def _fechar(self, *_):
         self.ajudante.parar()
+        self.parar_sensores()
         return False
 
     # ------------------------------------------------------------ ações
@@ -119,19 +147,37 @@ class Janela(Gtk.ApplicationWindow):
     def sair_da_hora(self):
         """Verifica de novo mesmo que já tenha verificado: os laudos de antes do acerto levam a hora antiga."""
         self.conferindo_hora = False
-        self.verificar()
+        self.retomar()
 
     def pular_hora(self):
         self.conferindo_hora = False
         if self.verificacao.terminou:
             self.mostrar()
         else:
+            self.retomar()
+
+    def retomar(self):
+        """Antes da primeira verificação, procura no pendrive o registro de um teste cortado por um desligamento."""
+        if self.retomada_vista:
             self.verificar()
+            return
+
+        def terminou(_estado, eventos):
+            self.retomada_vista = True
+            self.retomada = next((e for e in eventos if e["evento"] == "retomada"), None)
+            if self.retomada:
+                self.verificacao.retomar(self.retomada)
+            self.verificar()
+        self._pedir("retomada", terminou)
+
+    def sair_da_retomada(self):
+        self.retomada = None
+        self.mostrar()
 
     def verificar(self):
         if self.ocupado or self.conferindo_hora:
             return
-        self.verificacao, self.recado, self.laudo_aberto = modelo.Verificacao(), "", None
+        self.verificacao, self.recado, self.laudo_aberto = modelo.Verificacao(self.verificacao), "", None
         self.comeco = time.monotonic()
         self._etapa(0)
 
@@ -182,8 +228,60 @@ class Janela(Gtk.ApplicationWindow):
             self.recado = self.t("nao_abriu", erro=erro)
             self.mostrar()
 
-    def testar_carga(self):
-        self.abrir_fora(*MENU_DE_TERMINAL)
+    # ------------------------------------------------------------ testes com carga
+    def comecar_teste(self, acao):
+        if self.ocupado:
+            return
+        self.verificacao.esquecer(acao)
+        teste = self.teste = modelo.Teste(acao, self.minutos[acao], time.monotonic())
+        self.ocupado, self.recado = True, ""
+
+        def terminou(estado, motivo):
+            self.verificacao.terminar_teste(teste, estado, motivo, time.monotonic())
+            self.escolhida[modelo.CARGAS[acao][0]] = acao
+            self.teste, self.ocupado = None, False
+            self.mostrar()
+
+        def receber(evento):
+            teste.receber(evento, time.monotonic())
+            self.verificacao.receber(acao, evento)
+
+        def segundo():
+            if self.teste is teste:
+                self._atualizar_vivo()
+            return self.teste is teste
+        self.ajudante.rodar(acao, receber, terminou, str(teste.minutos))
+        GLib.timeout_add_seconds(1, segundo)
+        self.ir(modelo.CARGAS[acao][0])
+
+    def parar_teste(self):
+        if self.teste and not self.teste.parando:
+            self.teste.parando = True
+            self.ajudante.parar()
+            self.mostrar()
+
+    def ler_sensores(self):
+        """Lê enquanto a tela de sensores está aberta. Durante um teste, ela mostra as leituras do teste."""
+        if self.sensores or self.teste or "laudos" not in self.verificacao.prontas:
+            return
+        self.sensores, self.leituras, self.sensores_falhou = self.ajudante.outro(), modelo.Leituras(time.monotonic()), False
+        atual = self.sensores
+
+        def receber(evento):
+            if self.sensores is atual:
+                self.leituras.receber(evento, time.monotonic())
+                self._atualizar_vivo()
+
+        def terminou(*_):
+            if self.sensores is atual:   # acabou sem ninguém pedir
+                self.sensores, self.sensores_falhou = None, True
+                self._atualizar_vivo()
+        atual.rodar("sensores-ao-vivo", receber, terminou)
+
+    def parar_sensores(self):
+        if self.sensores:
+            atual, self.sensores = self.sensores, None
+            atual.parar()
 
     def ir(self, secao, peca=None):
         self.secao, self.laudo_aberto = secao, None
@@ -196,6 +294,8 @@ class Janela(Gtk.ApplicationWindow):
         if self.laudo_aberto:
             self.laudo_aberto = None
             self.mostrar()
+        elif self.teste and self.secao == modelo.CARGAS[self.teste.acao][0]:
+            self.parar_teste()
         elif self.secao != "inicio":
             self.ir("inicio")
 
@@ -210,12 +310,20 @@ class Janela(Gtk.ApplicationWindow):
                                  vertical=False, espaco=12))
         self.botoes[self.secao].set_active(True)
         self._mostrar_rodape()
+        self.vivo = None
+        if self.secao != "sensores":
+            self.parar_sensores()
+            self.sensores_falhou = False
+        elif not self.sensores_falhou:
+            self.ler_sensores()
         foco = self.get_focus()
         refazer_foco = foco is not None and foco.is_ancestor(self.rolagem)
         if self.laudo_aberto:
             tela = self._tela_laudo(self.laudo_aberto)
+        elif self.teste and self.secao == modelo.CARGAS[self.teste.acao][0]:
+            tela = self._tela_teste()
         else:
-            tela = {"inicio": self._tela_inicio, "inventario": self._tela_inventario,
+            tela = {"inicio": self._tela_inicio, "inventario": self._tela_inventario, "sensores": self._tela_sensores,
                     "laudos": self._tela_laudos}.get(self.secao, self._tela_peca)()
         tela.set_margin_top(32)
         tela.set_margin_bottom(32)
@@ -285,6 +393,8 @@ class Janela(Gtk.ApplicationWindow):
     def _tela_inicio(self):
         if self.conferindo_hora:
             return self._tela_hora()
+        if self.retomada:
+            return self._tela_retomada()
         t, v = self.t, self.verificacao
         if v.terminou:
             topo = self._cabecalho(modelo.titulo(v, t), t("verificado", equipamento=self.equipamento, segundos=self.segundos))
@@ -296,13 +406,15 @@ class Janela(Gtk.ApplicationWindow):
         for peca in v.em_ordem():
             lista.append(self._linha(peca.grupo, modelo.nome_na_lista(peca, t, v.pecas.values()), t.traduzir(peca.motivo), self._resultado(peca),
                                      botao(t("ver"), lambda p=peca: self.ir(p.grupo, p.id), "menor")))
-        cpu = modelo.Peca("cpu", "cpu", "FALTA TESTAR")
-        lista.append(self._linha("cpu", t("cpu"), t("cpu_motivo"), self._resultado(cpu),
-                                 botao(t("testar"), self.testar_carga, "menor", sensitive=not self.ocupado)))
+        if "cpu-memoria" not in v.pecas and not self.teste:
+            cpu = modelo.Peca("cpu", "cpu", "FALTA TESTAR")
+            lista.append(self._linha("cpu", t("cpu"), t("cpu_motivo"), self._resultado(cpu), botao(t("testar"), lambda: self.ir("cpu"), "menor")))
         acoes = caixa(botao(t("salvar_completo"), self.salvar_completo, "principal", sensitive=not self.ocupado),
-                      botao(t("testar_carga"), self.testar_carga, sensitive=not self.ocupado),
                       botao(t("verificar_de_novo"), self.verificar, sensitive=not self.ocupado), vertical=False, espaco=14)
-        return caixa(self._aviso_memoria(), topo, lista, self.recado and texto(self.recado, "forte", selectable=True), acoes,
+        andamento = self.teste and caixa(texto(t("em_andamento"), "subtitulo", hexpand=True),
+                                         botao(t("ver_teste"), lambda: self.ir(modelo.CARGAS[self.teste.acao][0])),
+                                         vertical=False, espaco=16, classes=["aviso"])
+        return caixa(andamento, self._aviso_memoria(), topo, lista, self.recado and texto(self.recado, "forte", selectable=True), acoes,
                      texto(t("carga_aviso"), "suave", "pequeno"),
                      caixa(texto(t("hora_conferida" if HORA_CONFERIDA.exists() else "hora_nao_conferida"), "suave", "pequeno", hexpand=True),
                            botao(t("hora_conferir"), self.conferir_hora, "menor", sensitive=not self.ocupado),
@@ -311,6 +423,9 @@ class Janela(Gtk.ApplicationWindow):
     def _tela_peca(self):
         t, v = self.t, self.verificacao
         pecas = v.do_grupo(self.secao)
+        carga = next(acao for acao, (secao, _) in modelo.CARGAS.items() if secao == self.secao) if self.secao != "discos" else None
+        if not pecas and self.secao in ("cpu", "fonte"):
+            return caixa(self._cabecalho(t(self.secao), None), self._bloco_do_teste(carga), espaco=24)
         if not pecas:
             return caixa(self._cabecalho(t(self.secao), t("esperando")))
         peca = next((p for p in pecas if p.id == self.escolhida.get(self.secao)), min(pecas, key=lambda p: modelo.ORDEM[p.tom]))
@@ -338,18 +453,117 @@ class Janela(Gtk.ApplicationWindow):
         medidas = [(n, valor) for n, valor in peca.medidas.items() if n != "Observação"]
         if medidas:
             tela.append(self._medidas(medidas))
-        laudo = v.laudos.get(self.secao)
+        if carga and all(p.tom != "ausente" for p in pecas):
+            tela.append(self._bloco_do_teste(carga))
+        laudo = v.laudos.get(peca.id if peca.id in modelo.CARGAS else self.secao)
         tela.append(caixa(laudo and botao(t("abrir_laudo"), lambda: self.abrir_laudo(laudo), "principal"),
                           botao(t("voltar_inicio"), lambda: self.ir("inicio")), vertical=False, espaco=14))
-        if self.secao != "video" or peca.tom == "bom":   # a nota do vídeo só vale para um vídeo que funcionou
+        if peca.id in modelo.CARGAS:
+            tela.append(texto(t(f"nota_{peca.id}"), "suave", "pequeno"))
+        elif self.secao != "video" or peca.tom == "bom":   # a nota do vídeo só vale para um vídeo que funcionou
             tela.append(texto(t({"discos": "nota_disco"}.get(self.secao, f"nota_{self.secao}")), "suave", "pequeno"))
         return tela
 
-    def _medidas(self, medidas):
+    def _bloco_do_teste(self, acao):
+        t = self.t
+        minutos = Gtk.SpinButton.new_with_range(1, 240, 1)
+        minutos.set_value(self.minutos[acao])
+        minutos.update_property([Gtk.AccessibleProperty.LABEL], [t("minutos")])
+        minutos.connect("value-changed", lambda campo: self.minutos.update({acao: campo.get_value_as_int()}))
+
+        def comecar():
+            minutos.update()   # o número digitado só vale depois disto
+            self.comecar_teste(acao)
+        return caixa(texto(t(f"nome_{acao}") if f"nome_{acao}" in t.tabela else t("testar_carga"), "subtitulo"), texto(t(f"teste_{acao}")),
+                     self.verificacao.na_memoria and texto(t("teste_sem_pendrive"), "atencao", "forte"),
+                     caixa(texto(t("minutos"), wrap=False), minutos,
+                           botao(t("comecar"), comecar, *(() if self.verificacao.do_grupo(self.secao) else ("principal",)),
+                                 sensitive=not self.ocupado), vertical=False, espaco=14, margin_top=4),
+                     self.ocupado and texto(t("teste_espera"), "suave", "pequeno"), espaco=10)
+
+    def _tela_teste(self):
+        t, teste = self.t, self.teste
+        relogio, faltam = texto("", "relogio"), texto("", "motivo")
+        barra, leituras = Gtk.ProgressBar(), caixa(espaco=24)
+        self.vivo = {"relogio": relogio, "faltam": faltam, "barra": barra, "leituras": leituras, "vista": None}
+        tela = caixa(self._cabecalho(t(f"testando_{teste.acao}"), t(f"teste_{teste.acao}")),
+                     caixa(relogio, faltam, barra, espaco=8, classes=["faixa"]),
+                     caixa(botao(t("parar"), self.parar_teste, "principal", sensitive=not teste.parando),
+                           texto(t("parar_dica"), "suave", "pequeno", hexpand=True, valign=Gtk.Align.CENTER), vertical=False, espaco=16),
+                     leituras, espaco=24)
+        self._atualizar_vivo()
+        return tela
+
+    def _tela_sensores(self):
+        t = self.t
+        leituras = caixa(espaco=24)
+        self.vivo = {"leituras": leituras, "vista": None}
+        tela = caixa(self._cabecalho(t("sensores"), t("sensores_texto")), leituras, texto(t("nota_sensores"), "suave", "pequeno"), espaco=24)
+        self._atualizar_vivo()
+        return tela
+
+    def _atualizar_vivo(self):
+        """Troca só o que muda a cada segundo. Refazer a tela inteira tiraria o foco do botão de parar."""
+        if not self.vivo:
+            return
+        t, vivo, teste, agora = self.t, self.vivo, self.teste, time.monotonic()
+        if "relogio" in vivo:
+            falta = teste.restante(agora)
+            vivo["relogio"].set_label(f"{falta // 60:02d}:{falta % 60:02d}")
+            vivo["faltam"].set_label(t("parando") if teste.parando else t("terminando") if not falta else
+                                     t("faltam", falta=modelo.duracao(falta), total=modelo.duracao(teste.total)))
+            vivo["barra"].set_fraction(min(1, teste.decorrido(agora) / teste.total))
+        leituras = teste or self.leituras
+        ultima = leituras.ultima if leituras else None
+        if ultima and vivo["vista"] is ultima:
+            return
+        vivo["vista"] = ultima
+        while filho := vivo["leituras"].get_first_child():
+            vivo["leituras"].remove(filho)
+        if not ultima:
+            vivo["leituras"].append(texto(t("sensores_falhou" if self.sensores_falhou and not teste else "sensores_lendo"), "suave"))
+            return
+        campos = LEITURAS[teste.acao] if "relogio" in vivo else LEITURAS["fonte"]
+        maxima = "temp_maxima" if teste else "temp_maxima_sensores"
+        valores = [(t("temp_cpu"), self._valor(ultima, "cpu", " °C")),
+                   (t(maxima), t("nao_informada") if leituras.maxima is None else f"{leituras.maxima} °C"),
+                   (t("temp_limite"), self._valor(ultima, "limite", " °C")), (t("temp_gpu"), self._valor(ultima, "gpu", " °C")),
+                   *((t(campo), self._valor(ultima, campo, unidade)) for campo, unidade in campos)]
+        vivo["leituras"].append(self._medidas(valores, selecionavel=False))
+        if len(leituras.pontos) > 1:
+            limite = modelo.numero(ultima, "limite")
+            decorrido = agora - leituras.comeco
+            desenho = icones.grafico(leituras.pontos, limite, teste.total if teste else decorrido,
+                                     (limite and t("grafico_limite", limite=round(limite)), t("grafico_comeco"),
+                                      modelo.duracao(teste.total if teste else decorrido)))
+            if desenho:
+                vivo["leituras"].append(caixa(texto(t("grafico"), "forte"), desenho, espaco=10))
+
+    def _valor(self, evento, campo, unidade):
+        """Sem número, diz que o equipamento não informa. Nunca mostra zero no lugar."""
+        valor = evento.get(campo)
+        return self.t.numero(valor) + unidade if valor else self.t("nao_informada")
+
+    def _tela_retomada(self):
+        t, r = self.t, self.retomada
+        teste = t(f"nome_{r['acao']}") if f"nome_{r['acao']}" in t.tabela else t(modelo.CARGAS[r["acao"]][0])
+        valores = [(t(campo), self._valor(r, campo, " V")) for campo in ("v12", "v5", "v33")]
+        valores += [(t("temp_cpu"), self._valor(r, "cpu", " °C")), (t("temp_limite"), self._valor(r, "limite", " °C")),
+                    (t("temp_gpu"), self._valor(r, "gpu", " °C"))]
+        laudo = r.get("laudo")
+        return caixa(self._cabecalho(t("retomada_titulo"), t("retomada_texto", teste=teste, decorrido=modelo.duracao(int(r["decorrido"])),
+                                                             total=modelo.duracao(int(r["minutos"]) * 60))),
+                     r["mesmo"] != "sim" and texto(t("retomada_outro", equipamento=r.get("equipamento") or t("equipamento")), "atencao", "forte"),
+                     caixa(texto(t("retomada_valores"), "subtitulo"), self._medidas(valores), espaco=8),
+                     caixa(texto(t("retomada_indica"), "subtitulo"), texto(t(modelo.indicio(r))), espaco=8),
+                     caixa(botao(t("retomada_continuar"), self.sair_da_retomada, "principal"),
+                           laudo and botao(t("abrir_laudo"), lambda: self.abrir_laudo(laudo)), vertical=False, espaco=14), espaco=24)
+
+    def _medidas(self, medidas, selecionavel=True):
         grade = Gtk.Grid(column_spacing=40, column_homogeneous=True, css_classes=["lista"])
         for posicao, (nome, valor) in enumerate(medidas):
             celula = caixa(texto(self.t.traduzir(nome), "suave", hexpand=True, max_width_chars=22),
-                           texto(self.t.traduzir(valor), "forte", xalign=1, selectable=True, max_width_chars=26, justify=Gtk.Justification.RIGHT),
+                           texto(self.t.traduzir(valor), "forte", xalign=1, selectable=selecionavel, max_width_chars=26, justify=Gtk.Justification.RIGHT),
                            vertical=False, espaco=16, classes=["linha"])
             grade.attach(celula, posicao % 2, posicao // 2, 1, 1)
         return grade
