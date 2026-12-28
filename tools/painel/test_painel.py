@@ -194,6 +194,19 @@ class ConteudoPublico(unittest.TestCase):
         self.assertEqual(len(erros), 3)
 
 
+class Equipe(unittest.TestCase):
+    def test_mantenedor_e_reconhecido_pelo_id_da_conta(self):
+        item = issue(1, associacao="CONTRIBUTOR")
+        self.assertFalse(painel.da_equipe(item))  # login igual não basta
+        item["user"]["id"] = 12684528
+        self.assertTrue(painel.da_equipe(item))
+
+    def test_bot_nunca_e_da_equipe(self):
+        item = issue(1)
+        item["user"]["type"] = "Bot"
+        self.assertFalse(painel.da_equipe(item))
+
+
 class SepararPrs(unittest.TestCase):
     def test_separa_equipe_externos_e_dependencias(self):
         grupos = painel.separar_prs([
