@@ -1,0 +1,35 @@
+#!/bin/sh
+# Identidade visual do BenchBoot: papel de parede, ícones, tela de entrada e de carregamento.
+set -eu
+
+# O xfdesktop usa este arquivo como fundo em todo monitor sem configuração própria. Trocar o
+# arquivo vale para qualquer saída de vídeo (HDMI-1, eDP-1...), que muda de um PC para outro.
+padrao=/usr/share/backgrounds/xfce/xfce-x.svg
+[ -f "$padrao" ] || { echo "Erro: papel de parede padrão do Xfce não encontrado em $padrao" >&2; exit 1; }
+dpkg-divert --local --rename --divert "$padrao.xfce" --add "$padrao"
+ln -s ../benchboot/bb-diag.svg "$padrao"
+
+# Pastas do Papirus em laranja, só com links, sem copiar os ícones. No Papirus, cada nome padrão
+# (folder-download, user-home...) é um link para a versão azul; aqui ele aponta para a laranja.
+achou=0
+for tam in 16 22 24 32 48 64; do
+    origem="/usr/share/icons/Papirus/${tam}x${tam}/places"
+    destino="/usr/share/icons/BenchBoot/${tam}x${tam}/places"
+    mkdir -p "$destino"
+    for icone in "$origem"/*.svg; do
+        [ -L "$icone" ] || continue
+        laranja="$(basename "$(readlink -f "$icone")" | sed -n 's/-blue/-orange/p')"
+        [ -n "$laranja" ] || continue
+        [ -e "$origem/$laranja" ] || continue
+        case "$(basename "$icone")" in *-blue*) continue ;; esac
+        ln -sf "$origem/$laranja" "$destino/$(basename "$icone")"
+        achou=1
+    done
+done
+[ "$achou" -eq 1 ] || { echo "Erro: pastas laranja do Papirus não encontradas" >&2; exit 1; }
+
+gtk-update-icon-cache -q -f /usr/share/icons/BenchBoot
+gtk-update-icon-cache -q -f /usr/share/icons/hicolor
+
+# Tela de carregamento (-R refaz o initrd com o tema dentro).
+plymouth-set-default-theme -R benchboot

@@ -2,7 +2,7 @@
 Type=Application
 Name=BB Diag
 Comment=Testes de GPU, bateria, fonte e laudo do equipamento
-Exec=xfce4-terminal --maximize --title "BB Diag" -x /usr/local/bin/bb-diag
-Icon=utilities-system-monitor
+Exec=xfce4-terminal --maximize --title "BB Diag" --icon bb-diag -x /usr/local/bin/bb-diag
+Icon=bb-diag
 Terminal=false
 Categories=System;
