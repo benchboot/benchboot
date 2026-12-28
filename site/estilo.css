@@ -199,6 +199,8 @@ pre code { background: none; padding: 0; color: inherit; }
 
 .nota { margin-top: 2rem; padding: 1rem 1.25rem; border: 1px solid var(--borda); background: var(--superficie); border-radius: var(--raio); color: var(--texto-suave); }
 .nota strong { color: var(--texto); }
+.nota ul { margin: 0; padding-left: 1.25rem; }
+.atualizado { margin-top: 1.5rem; font-size: 0.95rem; }
 
 .chamada { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
 .chamada p { color: var(--texto-suave); max-width: 40rem; margin: 0; }

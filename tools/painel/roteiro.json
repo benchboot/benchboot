@@ -1,46 +1,63 @@
 {
-  "_leia": "Roteiro técnico público do painel (site/painel.html). Só trabalho de engenharia: nada de valores, estratégia ou infraestrutura interna (lista em TERMOS_PROIBIDOS, no painel.py; o teste barra). O estado de cada item vem dos PRs listados (todos com merge = concluída; algum aberto = em andamento; sem PR = planejada). Use \"estado\" só para item sem PR que já terminou.",
+  "_leia": "Roteiro técnico público do painel. Só trabalho de engenharia: nada de valores, estratégia ou infraestrutura interna (lista em TERMOS_PROIBIDOS, no painel.py; o teste barra). Não precisa de edição a cada entrega: Issues da equipe com título \"feat(escopo): ...\" entram sozinhas na frente que tem o escopo, e o estado vem das Issues e dos PRs que as citam. Cite aqui, em \"issues\", só o que precisa de título melhor ou não segue esse formato. Use \"estado\" só para item sem Issue que já terminou.",
   "frentes": [
     {
-      "titulo": "App montador do pendrive",
-      "descricao": "App de Windows (.NET 11, WPF) que instala o Ventoy, baixa as ISOs dos Releases e confere o SHA-256.",
+      "titulo": "BB Maker",
+      "descricao": "App de Windows que instala o Ventoy, baixa as ISOs dos Releases, confere o SHA-256 e grava o pendrive.",
+      "escopos": ["app"],
       "itens": [
-        {"titulo": "Esqueleto e esteira de CI", "estado": "concluida"},
-        {"titulo": "Domínio: catálogo, plano de montagem e ventoy.json", "estado": "concluida"},
-        {"titulo": "Releases e hash: download com retomada e conferência de SHA-256", "estado": "concluida"},
-        {"titulo": "Discos e Ventoy: só pendrives USB, testado em disco virtual", "estado": "concluida"},
-        {"titulo": "Telas do assistente"},
-        {"titulo": "Download do Windows oficial"},
-        {"titulo": "Versão 1.0: assinatura, atestação, SBOM e teste na bancada"}
+        {"titulo": "Download com retomada, conferência de SHA-256 e gravação só em pendrive USB", "estado": "concluida"},
+        {"titulo": "Telas do assistente", "issues": [10]},
+        {"titulo": "Instalador por usuário ou para todos os usuários", "issues": [61]},
+        {"titulo": "Português e inglês, conforme o idioma do Windows", "issues": [47, 71]},
+        {"titulo": "Espanhol da América Latina", "issues": [93]},
+        {"titulo": "Atualizar o app sem perder as ISOs baixadas", "issues": [70]},
+        {"titulo": "Download oficial do Windows dentro do app", "issues": [9]},
+        {"titulo": "Versão 1.0", "issues": [8]}
       ]
     },
     {
-      "titulo": "Sistema Live",
-      "descricao": "WinPE com interface gráfica e Linux de diagnóstico de GPU, bateria e fonte.",
+      "titulo": "BB Diag",
+      "descricao": "Linux Live que testa GPU, bateria, fonte, CPU, RAM e discos, com laudo.",
+      "escopos": ["linux"],
       "itens": [
-        {"titulo": "Protótipo do WinPE (PhoenixPE) e do Linux de diagnóstico", "estado": "concluida"},
-        {"titulo": "Teste na bancada em BIOS e UEFI (docs/roteiro-de-testes.md)"},
-        {"titulo": "Primeiro Release do sistema Live (vX.Y.Z)"}
+        {"titulo": "Testes de GPU, bateria, fonte, CPU e RAM", "estado": "concluida"},
+        {"titulo": "Laudo de saúde do disco", "issues": [83]},
+        {"titulo": "Histórico de Uso do Windows, sem alterar o disco", "issues": [111]},
+        {"titulo": "Conferência da data e da hora do equipamento", "issues": [126]},
+        {"titulo": "Identidade visual do BenchBoot", "issues": [131]}
       ]
     },
     {
-      "titulo": "ISOs de terceiros",
-      "descricao": "Clonezilla, Rescuezilla, GParted e Memtest86+ espelhadas sem alteração, com hash conferido.",
+      "titulo": "BB Live",
+      "descricao": "Windows Live com interface gráfica. Cada técnico gera o seu, porque a ISO não pode ser redistribuída.",
+      "escopos": ["live", "winpe"],
+      "itens": [
+        {"titulo": "Protótipo com o PhoenixPE", "estado": "concluida"},
+        {"titulo": "Discos internos do equipamento protegidos contra gravação", "issues": [113]},
+        {"titulo": "Testes na bancada em BIOS, UEFI e Secure Boot", "issues": [6]}
+      ]
+    },
+    {
+      "titulo": "Pendrive e ISOs de terceiros",
+      "descricao": "Ventoy, Clonezilla, Rescuezilla, GParted e Memtest86+, sem alteração e com hash conferido.",
+      "escopos": ["isos", "ventoy"],
       "itens": [
         {"titulo": "Espelhamento automático nos Releases", "estado": "concluida"},
-        {"titulo": "Memtest86+ do site oficial e falha parcial no espelhamento", "estado": "concluida"}
+        {"titulo": "Links de código-fonte GPL nas notas do Release", "issues": [4]},
+        {"titulo": "Menu de boot com a marca BenchBoot", "issues": [133]}
       ]
     },
     {
       "titulo": "Projeto aberto",
-      "descricao": "Licença, convenções, segurança e esta página.",
+      "descricao": "Licença, convenções, documentação e esta página.",
+      "escopos": ["site", "repo"],
       "itens": [
-        {"titulo": "SemVer nas releases e padrão de branches e commits", "estado": "concluida"},
-        {"titulo": "Licença, avisos de terceiros, política de segurança e página", "estado": "concluida"},
-        {"titulo": "WinPE fora dos Releases públicos", "estado": "concluida"},
+        {"titulo": "Licença, avisos de terceiros e política de segurança", "estado": "concluida"},
         {"titulo": "Painel de desenvolvimento", "estado": "concluida"},
-        {"titulo": "Proteção da main e das tags de versão", "prs": [6]},
-        {"titulo": "Assinatura de código do app"}
+        {"titulo": "VM de testes para ISOs e pendrives virtuais", "issues": [95]},
+        {"titulo": "Assinatura de código do app", "issues": [7]},
+        {"titulo": "Documentação completa em inglês", "issues": [44]}
       ]
     }
   ]
