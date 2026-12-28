@@ -69,6 +69,14 @@ class TestAcoes(unittest.TestCase):
         _, eventos, _ = self.rodar("laudos")
         self.assertEqual((eventos[0]["caminho"], eventos[0]["na_memoria"]), (str(outra), "nao"))
 
+    def test_inventario_sem_codigos_de_cor(self):
+        # Sem um terminal conhecido, o inxi usa as cores de IRC, que não são ANSI.
+        self.falso("inxi", '[[ "$*" == *"-c 0"* ]] && echo "System:" || printf "\\00312System:\\003\\n"')
+        _, eventos, _ = self.rodar("inventario")
+        laudo = Path(next(e["arquivo"] for e in eventos if e["evento"] == "laudo")).read_text(encoding="utf-8")
+        self.assertIn("\nSystem:\n", laudo)
+        self.assertNotIn("\x03", laudo)
+
     def test_eventos_nao_entram_no_laudo(self):
         self.falso("upower", f'[[ $1 == -e ]] && echo /battery_BAT0 || echo "{BATERIA.format(cheia=35)}"')
         _, eventos, texto = self.rodar("bateria")
