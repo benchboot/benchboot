@@ -42,6 +42,9 @@ TERMOS_QUE_PEDEM_REVISAO = (
 )
 
 ASSOCIACOES_DA_EQUIPE = {"OWNER", "MEMBER", "COLLABORATOR"}
+# A associação informada pela API depende do token usado, então os mantenedores também são
+# reconhecidos pelo id da conta, que não muda com o login.
+IDS_DA_EQUIPE = {12684528}  # mendsec
 LOGIN_DEPENDABOT = "dependabot[bot]"
 
 ESTADOS = {"concluida": "Concluída", "andamento": "Em andamento", "planejada": "Planejada"}
@@ -117,7 +120,9 @@ def ultima_release(releases, prefixo, estavel):
 
 
 def da_equipe(item):
-    return item["user"]["type"] != "Bot" and item["author_association"] in ASSOCIACOES_DA_EQUIPE
+    autor = item["user"]
+    return autor["type"] != "Bot" and (
+        autor.get("id") in IDS_DA_EQUIPE or item["author_association"] in ASSOCIACOES_DA_EQUIPE)
 
 
 def _estado_das_issues(numeros, issues):

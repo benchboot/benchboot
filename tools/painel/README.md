@@ -25,6 +25,10 @@ tiver um dos termos de `TERMOS_PROIBIDOS` (em `painel.py`), e títulos de PR com
 termos aparecem como "título omitido". Esse tipo de acompanhamento interno fica fora deste
 repositório.
 
+A equipe é quem o GitHub informa como membro ou colaborador, mais as contas dos
+mantenedores em `IDS_DA_EQUIPE` (em `painel.py`), porque a associação informada pela API
+depende do token usado.
+
 Títulos de PRs de quem não é da equipe não são reproduzidos (aparecem só como contagem),
 para a página da BenchBoot não republicar texto de terceiros. Relatório de cobertura só
 vem de execução de push na `main`, nunca de código de PR.
