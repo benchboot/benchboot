@@ -27,5 +27,8 @@ public interface IArquivosDoPendrive
     /// <summary>Grava o menu (<c>ventoy/ventoy.json</c>) ou o registro (<c>benchboot.json</c>).</summary>
     Resultado GravarTexto(char letra, string caminho, string conteudo);
 
+    /// <summary>Grava o tema BenchBoot do menu em <c>ventoy/benchboot</c>. Não mexe em outros temas.</summary>
+    Resultado GravarTema(char letra);
+
     Resultado CriarPasta(char letra, string pasta);
 }

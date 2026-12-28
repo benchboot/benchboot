@@ -62,6 +62,7 @@ internal sealed class Ambiente
         Arquivos.CopiarAsync(default!, default, default!, default, default).ReturnsForAnyArgs(Resultado.Sucedeu());
         Arquivos.Apagar(default, default!).ReturnsForAnyArgs(Resultado.Sucedeu());
         Arquivos.GravarTexto(default, default!, default!).ReturnsForAnyArgs(Resultado.Sucedeu());
+        Arquivos.GravarTema(default).ReturnsForAnyArgs(Resultado.Sucedeu());
         Arquivos.CriarPasta(default, default!).ReturnsForAnyArgs(Resultado.Sucedeu());
         Cache.Pasta.Returns("C:\\BenchBootCache");
         Cache.Ocupado().Returns(Tamanho.DeGiB(2));

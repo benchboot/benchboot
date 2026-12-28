@@ -70,7 +70,8 @@ BenchBoot não pode ser publicada em Release público**.
 
 O site (`site/`) e o app BB Maker (`app/src/BenchBoot.App/Fontes`) levam as próprias fontes,
 sem buscar nada em serviços externos. No app, a Manrope vai em instâncias estáticas
-(Regular, SemiBold e Bold) geradas da fonte variável, sem outra alteração.
+(Regular, SemiBold e Bold) geradas da fonte variável, sem outra alteração. O tema do menu de boot
+(`ventoy/ventoy/benchboot`) usa a SemiBold convertida para o formato do GRUB (`.pf2`).
 
 | Fonte | Licença | Arquivo |
 | --- | --- | --- |

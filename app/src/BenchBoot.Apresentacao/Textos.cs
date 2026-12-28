@@ -355,13 +355,9 @@ public static class Textos
     public static string ProntoSubtitulo(object? arg0, object? arg1, object? arg2, object? arg3) =>
         string.Format(CultureInfo.CurrentCulture, Obter("ProntoSubtitulo"), arg0, arg1, arg2, arg3);
 
-    /// <summary>{0}. {1} · starts on its own in {2} s</summary>
-    public static string MenuPrimeiro(object? arg0, object? arg1, object? arg2) =>
-        string.Format(CultureInfo.CurrentCulture, Obter("MenuPrimeiro"), arg0, arg1, arg2);
-
-    /// <summary>{0}. {1}</summary>
-    public static string MenuItem(object? arg0, object? arg1) =>
-        string.Format(CultureInfo.CurrentCulture, Obter("MenuItem"), arg0, arg1);
+    /// <summary>{0} · starts on its own in {1} s</summary>
+    public static string MenuPadrao(object? arg0, object? arg1) =>
+        string.Format(CultureInfo.CurrentCulture, Obter("MenuPadrao"), arg0, arg1);
 
     /// <summary>SHA-256 hashes checked</summary>
     public static string HashesConferidos => Obter("HashesConferidos");

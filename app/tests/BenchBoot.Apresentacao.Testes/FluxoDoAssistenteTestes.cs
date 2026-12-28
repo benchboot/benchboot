@@ -151,7 +151,7 @@ public class FluxoDoAssistenteTestes
         await _ambiente.Ventoy.Received(1).InstalarAsync(Ambiente.Novo, new Aplicacao.Discos.OpcoesDoVentoy(true, true), Arg.Any<IProgress<int>?>());
         pronto.Titulo.ShouldBe("Pendrive F: pronto");
         pronto.Subtitulo.ShouldStartWith("BenchBoot v0.1.0 · 2 ISOs · 2,0 GB · montado em");
-        pronto.Menu.ShouldBe(["1. BB Diag (Linux): GPU, bateria e fonte · abre sozinho em 15 s", "2. GParted Live"]);
+        pronto.Menu.ShouldBe(["BB Diag (Linux): GPU, bateria e fonte · abre sozinho em 15 s", "GParted Live"]);
         pronto.Verificacao.Select(v => v.Valor).ShouldBe(["2 de 2", "instalado · GPT", "Ativado", "F:\\benchboot.json"]);
         pronto.Total.ShouldBe(Tamanho.DeMiB(2000));
         _ambiente.Historico.Received(1).Adicionar(Arg.Is<MontagemRegistrada>(m => m.Concluida && m.Isos == 2));

@@ -34,7 +34,7 @@ public sealed class MontarPendrive(
         PedidoDeMontagem pedido, IProgress<AvisoDeProgresso>? progresso, CancellationToken cancelamento)
     {
         var inicio = relogio.Agora;
-        var menu = MenuDoVentoy.Gerar([.. pedido.Selecionadas.Select(i => new ItemDoMenu(i))], pedido.Menu);
+        var menu = MenuDoVentoy.Gerar(pedido.Selecionadas, pedido.Menu);
         if (!menu.Sucesso)
         {
             return Falhou(menu.Erro!);
@@ -237,6 +237,13 @@ public sealed class MontarPendrive(
 
     private Resultado GravarMenu(char letra, string menu, IProgress<AvisoDeProgresso>? progresso)
     {
+        // O tema vai antes: o menu nunca aponta para arquivos que ainda não existem.
+        var tema = arquivos.GravarTema(letra);
+        if (!tema.Sucesso)
+        {
+            return tema;
+        }
+
         var gravado = arquivos.GravarTexto(letra, ArquivoDoMenu, menu);
         if (!gravado.Sucesso)
         {

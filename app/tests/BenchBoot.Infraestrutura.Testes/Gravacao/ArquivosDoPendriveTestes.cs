@@ -158,6 +158,24 @@ public sealed class ArquivosDoPendriveTestes : IDisposable
     }
 
     [Fact]
+    public void GravarTema_GravaTudoOQueOMenuUsaEPreservaOutrosTemas()
+    {
+        var outro = Path.Join(_pendrive.Caminho, "ventoy", "theme", "theme.txt");
+        Directory.CreateDirectory(Path.GetDirectoryName(outro)!);
+        File.WriteAllText(outro, "do técnico");
+
+        Arquivos.GravarTema('F').Sucesso.ShouldBeTrue();
+        Arquivos.GravarTema('F').Sucesso.ShouldBeTrue();
+
+        var tema = Path.Join(_pendrive.Caminho, "ventoy", "benchboot");
+        string[] usados = ["theme.txt", "fundo.png", "logo.png", "manrope-22.pf2", "manrope-14.pf2", "OFL-Manrope.txt",
+            "icons/bb-live.png", "icons/bb-diag.png", "icons/windows.png", "icons/resgate.png",
+            "icons/memoria.png", "icons/clonar.png", "icons/particoes.png", "icons/vtoyiso.png"];
+        usados.Where(a => !File.Exists(Path.Join(tema, a))).ShouldBeEmpty();
+        File.ReadAllText(outro).ShouldBe("do técnico");
+    }
+
+    [Fact]
     public void CriarPasta_SoLaudosEGravaVentoyIgnoreVazio()
     {
         Arquivos.CriarPasta('F', "Laudos").Sucesso.ShouldBeTrue();
