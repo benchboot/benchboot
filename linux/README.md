@@ -47,8 +47,9 @@ O `acao.py` escreve um objeto JSON por linha (`inicio`, `texto`, `laudo`, `medid
 sudo /usr/local/lib/bb-diag/acao.py discos
 ```
 
-Ctrl+C durante um teste encerra o teste e volta ao menu. O laudo de um teste interrompido diz que ele
-não terminou.
+Ctrl+C durante um teste encerra o teste e volta ao menu. No teste de vídeo em tela cheia, use Esc: as
+teclas vão para o teste, não para o menu. O laudo de um teste fechado antes do fim diz que ele não
+terminou, e não aprova nem reprova a peça.
 
 ## Como o laudo classifica o disco
 

@@ -21,15 +21,16 @@ acao() {
   sudo --preserve-env=DISPLAY,XAUTHORITY,LANG,LC_ALL,TERM "$(readlink -f "$PASTA_LIB/acao.py")" "$@"
 }
 
-# Mostra só o texto da ação. Ctrl+C para o teste e volta ao menu, em vez de fechar o BB Diag.
+# Ctrl+C para o teste e volta ao menu. Numa pergunta não faz nada, em vez de fechar o BB Diag.
+trap ':' INT
+
+# Mostra só o texto da ação.
 executar() {
-  trap ':' INT
   acao "$@" | (trap '' INT; jq -r --unbuffered '
     if .evento == "texto" then .linha
     elif .evento == "erro" then .mensagem
     elif .evento == "fim" and .estado == "interrompido" then "Teste interrompido. O resultado não aprova a peça."
     else empty end')
-  trap - INT
 }
 
 atualizar_laudos() {

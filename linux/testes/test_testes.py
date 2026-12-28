@@ -1,8 +1,12 @@
 """Testes das ações do BB Diag com comandos falsos no lugar dos que leem o equipamento."""
 import json
 import os
+import pty
+import select
+import signal
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -109,6 +113,32 @@ class TestAcoes(unittest.TestCase):
         self.falso("timeout", "exit 139")
         self.assertEqual(self.veredito("video-carga", "1"), [("video", "COM FALHA")])
 
+    def test_video_fechado_pelo_tecnico_nao_e_falha(self):
+        # Com Esc, o glmark2 termina com o código 0.
+        self.falso("glmark2", f"echo x >> {self.pasta}/vezes")
+        _, eventos, _ = self.rodar("video-carga", "1")
+        self.assertEqual([e["resultado"] for e in eventos if e["evento"] == "veredito"], ["NÃO TERMINADO"])
+        laudo = Path(eventos[0]["arquivo"]).read_text(encoding="utf-8")
+        self.assertIn("fechado antes do tempo", laudo)
+        self.assertNotIn("possível falha", laudo)
+        self.assertEqual((self.pasta / "vezes").read_text(encoding="utf-8"), "x\n", "não abre o vídeo de novo")
+
+    def fonte(self, codigo):
+        self.falso("sleep", "exec /bin/sleep 0.2")
+        self.falso("date", f"""[[ $1 == +%s ]] || exec /bin/date "$@"
+            n=$(cat {self.pasta}/n 2>/dev/null || echo 0); echo $((n + 40)) | tee {self.pasta}/n""")
+        for nome in ("sync", "sensors-detect"):
+            self.falso(nome, "exit 0")
+        self.falso("timeout", f"exit {codigo}")
+        _, eventos, _ = self.rodar("fonte", "1")
+        return Path(eventos[0]["arquivo"]).read_text(encoding="utf-8")
+
+    def test_fonte_so_conclui_com_a_carga_de_video_ate_o_fim(self):
+        self.assertIn("não desligou durante a carga", self.fonte(124))
+        incompleto = self.fonte(0)
+        self.assertNotIn("não desligou durante a carga", incompleto)
+        self.assertIn("a carga de vídeo parou antes do fim", incompleto)
+
     def test_video_por_software_nao_e_avaliado(self):
         self.falso("glxinfo", "echo 'OpenGL renderer string: llvmpipe'")
         self.assertEqual(self.veredito("video"), [("video", "NÃO TESTADA")])
@@ -168,6 +198,36 @@ class TestMenu(unittest.TestCase):
         self.assertIn("linha do teste\nTeste interrompido.", res.stdout)
         self.assertIn("Duração recusada", res.stdout)
         self.assertNotIn("veredito", res.stdout)
+
+    def test_ctrl_c_numa_pergunta_nao_fecha_o_menu(self):
+        with tempfile.TemporaryDirectory() as nome:
+            (Path(nome) / "sudo").write_text("#!/bin/bash\nexit 0\n", encoding="utf-8")
+            (Path(nome) / "sudo").chmod(0o755)
+            pid, terminal = pty.fork()
+            if pid == 0:
+                os.execvpe("bash", ["bash", str(BASE / "usr/local/bin/bb-diag")],
+                           {**os.environ, "PATH": f"{nome}:{os.environ['PATH']}", "TERM": "xterm", "LAUDOS_MEMORIA": f"{nome}/Laudos",
+                            "RELOGIO_CONFERIDO": f"{nome}/conferida"})
+            self.addCleanup(os.close, terminal)
+            for pergunta in ("Qual está certa? ", "Opção: "):
+                self.esperar(terminal, pergunta)
+                os.write(terminal, b"\x03")
+                time.sleep(0.5)
+                os.write(terminal, b"0\n")
+            limite = time.monotonic() + 10
+            while (fim := os.waitpid(pid, os.WNOHANG))[0] == 0 and time.monotonic() < limite:
+                time.sleep(0.05)
+            if fim[0] == 0:
+                os.kill(pid, signal.SIGKILL)
+                os.waitpid(pid, 0)
+                self.fail("o menu não saiu com a opção 0")
+            self.assertEqual(os.waitstatus_to_exitcode(fim[1]), 0)
+
+    def esperar(self, terminal, texto):
+        lido = b""
+        while texto.encode() not in lido:
+            self.assertTrue(select.select([terminal], [], [], 10)[0], f"sem '{texto}' em {lido!r}")
+            lido += os.read(terminal, 4096)
 
 
 if __name__ == "__main__":
