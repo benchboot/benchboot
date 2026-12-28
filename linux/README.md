@@ -114,7 +114,8 @@ Limites:
 
 - As datas vêm do relógio e do fuso do PC. O relatório mostra esse relógio: compare com a hora
   certa no momento da leitura.
-- O relatório avisa quando o relógio foi alterado ou os registros foram
+- O relatório avisa quando o relógio foi alterado, sem contar o acerto que o Windows faz ao voltar
+  da suspensão (ele aparece na linha do tempo), ou os registros foram
   apagados, mas só quando o próprio Windows anotou isso.
 - O Windows apaga registros antigos sozinho e pode ligar sem ninguém usando o PC.
 - Com a Inicialização Rápida, desligar pode aparecer como suspensão.

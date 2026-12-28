@@ -74,12 +74,22 @@ class TestProteger(ComandosFalsos):
 
 
 class TestFluxo(ComandosFalsos):
-    def discos(self, *linhas, particoes="sda1 vfat\\nsda3 ntfs"):
+    def discos(self, *linhas, **sistemas):
+        """Cada linha é um disco. `sistemas` traz o sistema de arquivos de cada partição."""
+        sistemas = sistemas or {"sda1": "vfat", "sda3": "ntfs"}
+        casos = "".join(f'*FSTYPE*/dev/{nome}) echo "{tipo}";;\n' for nome, tipo in sistemas.items())
+        nomes = "".join(f"{nome} part\\n" for nome in sistemas if nome != "sda")
         self.falso("lsblk", f'''case "$*" in
           *TRAN*) printf "{'\\n'.join(linhas)}\\n";;
-          *FSTYPE*) printf "{particoes}\\n";;
+          *MODEL*) echo 'Disco\\x20de\\x20Teste 100G';;
+          {casos}*FSTYPE*) echo;;
           *MOUNTPOINTS*) echo;;
+          *NAME,TYPE*) printf "sda disk\\n{nomes}";;
           *) printf "sda\\nsda1\\nsda3\\n";; esac''')
+        self.falso("blkid", "exit 2")
+
+    def ler(self, entrada=""):
+        return self.rodar(f'historico_uso "{self.pasta}/Laudos"', entrada)
 
     def test_sem_bloqueio_nenhuma_particao_e_aberta(self):
         self.discos("sda 256000000000 disk sata")
@@ -88,6 +98,7 @@ class TestFluxo(ComandosFalsos):
             self.falso(nome, "exit 0")
         res = self.rodar(f'historico_uso "{self.pasta}/Laudos"')
         self.assertNotRegex(self.chamadas(), r"(?m)^(mount|cryptsetup) ")
+        self.assertNotIn("Bloqueado para gravação", res.stdout)
         self.assertIn("Nenhum Windows foi lido", res.stdout)
 
     def test_disco_usb_fica_de_fora(self):
@@ -95,10 +106,44 @@ class TestFluxo(ComandosFalsos):
         self.falso("blockdev", "echo 1")
         res = self.rodar(f'historico_uso "{self.pasta}/Laudos"')
         self.assertNotIn("blockdev", self.chamadas())
-        self.assertIn("Nenhum Windows foi lido", res.stdout)
+        self.assertIn("Disco USB: não é lido", res.stdout)
+
+    def test_diz_o_que_achou_em_cada_particao(self):
+        self.discos("sda 256000000000 disk nvme", sda1="vfat", sda2="", sda3="ext4")
+        self.falso("blockdev", "echo 1")
+        res = self.ler()
+        self.assertIn("sda: Disco de Teste 100G", res.stdout)
+        self.assertIn("sda1: vfat, não é do Windows", res.stdout)
+        self.assertIn("sda2: sistema de arquivos não reconhecido", res.stdout)
+        self.assertIn("sda3: ext4, não é do Windows", res.stdout)
+        # Mesmo sem Windows, o disco fica bloqueado: a tela diz isso.
+        self.assertIn("blockdev --setro /dev/sda\n", self.chamadas())
+        self.assertIn("Bloqueado para gravação", res.stdout)
+        self.assertNotIn("RAID/VMD", res.stdout)
+
+    def test_disco_sem_particao(self):
+        self.discos("sda 256000000000 disk nvme", sda="")
+        self.falso("blockdev", "echo 1")
+        res = self.ler()
+        self.assertIn("Nenhuma partição encontrada", res.stdout)
+        self.assertNotEqual(res.returncode, 0)
+
+    def test_sem_disco_interno_sugere_olhar_a_bios(self):
+        self.discos("sdb 128000000000 disk usb")
+        self.assertIn("RAID/VMD", self.ler().stdout)
+
+    def test_acha_o_windows_que_o_udev_nao_anotou(self):
+        self.discos("sda 256000000000 disk nvme", sda3="")
+        self.falso("blkid", '[[ "$*" == *sda3 ]] && echo ntfs')
+        self.falso("blockdev", "echo 1")
+        self.falso("mount", "exit 1")
+        res = self.ler()
+        self.assertIn("sda3: ntfs", res.stdout)
+        self.assertRegex(self.chamadas(), r"mount -t ntfs-3g -o ro,\S+ /dev/sda3 ")
+        self.assertIn("Não foi possível abrir /dev/sda3", res.stdout)
 
     def test_bitlocker_sem_chave_nao_e_aberto(self):
-        self.discos("sda 256000000000 disk sata", particoes="sda3 BitLocker")
+        self.discos("sda 256000000000 disk sata", sda3="BitLocker")
         self.falso("blockdev", "echo 1")
         self.falso("cryptsetup", "exit 0")
         res = self.rodar(f'historico_uso "{self.pasta}/Laudos"', "n\n")
@@ -217,6 +262,7 @@ class TestDiscoReal(unittest.TestCase):
         subprocess.run(["blockdev", "--setro", self.dispositivo], check=True)
         res, destino = self.ler()
         self.assertEqual(res.returncode, 2)
+        self.assertIn("não tem Windows instalado", res.stdout)
         self.assertEqual(list(destino.iterdir()), [])
 
     @unittest.skipUnless(TEM_LEITORES, "precisa de python3-libevtx e python3-libregf")
