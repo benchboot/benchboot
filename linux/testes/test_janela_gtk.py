@@ -257,6 +257,8 @@ class TestJanelaAberta(unittest.TestCase):
             self.assertIn("NÃO TERMINADO", self.textos(janela))
             self.assertTrue(any(t.startswith("Teste parado aos") for t in self.textos(janela)))
             self.assertTrue(self.botao(janela, janela.t("comecar")).get_sensitive())
+            self.assertFalse([f for f in filhos(janela.rolagem) if isinstance(f, Gtk.Label) and f.get_selection_bounds()[0]],
+                             "nenhum valor aparece selecionado")
             (self.pasta / "pedidos").unlink()
 
     def test_clique_com_o_mouse_parado_numa_tela_nova(self):

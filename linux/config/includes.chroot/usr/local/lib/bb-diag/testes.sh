@@ -246,10 +246,13 @@ discos_vereditos() {
 }
 
 # ---------------------------------------------------------------- GPU
+# Verdadeiro quando quem desenha é a CPU: a placa de vídeo fica sem carga.
+gpu_por_software() { grep -qi 'llvmpipe\|softpipe' <<<"$(como_usuario glxinfo -B 2>/dev/null)"; }
+
 gpu_info() {
   echo "${NEGRITO}Placas de vídeo:${FIM}"; lspci -nnk | grep -A3 -Ei 'vga|3d|display'
   echo; echo "${NEGRITO}Renderizador OpenGL:${FIM}"; como_usuario glxinfo -B 2>/dev/null | grep -E 'OpenGL renderer|OpenGL version|Video memory' || echo "glxinfo indisponível"
-  if grep -qi 'llvmpipe\|softpipe' <<<"$(como_usuario glxinfo -B 2>/dev/null)"; then
+  if gpu_por_software; then
     echo "${VERMELHO}A GPU está em renderização por software: o teste 3D não vale. Verifique o driver/firmware.${FIM}"
     evento veredito peca=video resultado="NÃO TESTADO" motivo="Renderização por software"
   fi
@@ -290,14 +293,16 @@ gpu_estresse() {
     evento veredito peca=video-carga resultado="NÃO TERMINADO" motivo="Fechado antes de $minutos min"
     return
   fi
-  { echo; echo "Sensores ao final:"; sensors 2>/dev/null; echo
-    echo "Benchmark curto (pontuação):"; como_usuario glmark2 -s 1280x720 2>/dev/null | grep -E 'glmark2 Score' ; } | salvar -a "$f"
-  if [[ $rc -eq 124 ]] && grep -q 'renderização por software' "$f"; then
+  { echo; echo "Sensores ao final:"; sensors 2>/dev/null; echo; } | salvar -a "$f"
+  if [[ $rc -eq 124 ]] && gpu_por_software; then
     echo "${AMARELO}A carga rodou na CPU, não na placa de vídeo. O resultado não aprova o vídeo.${FIM}" | salvar -a "$f"
     evento veredito peca=video-carga resultado="NÃO TESTADO" motivo="Renderização por software"
   elif [[ $rc -eq 124 ]]; then
     echo "${VERDE}Estresse concluído sem queda do glmark2.${FIM}" | salvar -a "$f"
     evento veredito peca=video-carga resultado="SEM QUEDA" motivo="Carga de $minutos min"
+    # O resultado já saiu. Um segundo por cena: a pontuação inteira levaria mais de 5 minutos depois do fim do teste.
+    { echo "Pontuação rápida, só para comparar com outra pontuação rápida:"
+      como_usuario timeout 90 glmark2 -s 1280x720 -b :duration=1 2>/dev/null | grep -E 'glmark2 Score' || echo "não medida"; } | salvar -a "$f"
   else
     echo "${VERMELHO}glmark2 encerrou antes do tempo (código $rc): possível falha de GPU/driver.${FIM}" | salvar -a "$f"
     evento veredito peca=video-carga resultado="COM FALHA" motivo="glmark2 encerrou antes do tempo, com o código $rc"
@@ -404,6 +409,9 @@ LINHAS
   if [[ ${#fora[@]} -gt 0 ]]; then
     echo "Resultado: ATENÇÃO, tensão fora da faixa de ±5% da norma ATX."
     evento veredito peca=fonte resultado="ATENÇÃO" motivo="${fora[0]}" outros="$(printf '%s\n' "${fora[@]:1}")"
+  elif gpu_por_software; then
+    echo "Resultado: NÃO TESTADO. A carga de vídeo rodou na CPU, e a placa de vídeo ficou sem carga."
+    evento veredito peca=fonte resultado="NÃO TESTADO" motivo="Renderização por software: a placa de vídeo ficou sem carga"
   else
     echo "Resultado: SEM DESLIGAMENTO em $1 min de carga."
     evento veredito peca=fonte resultado="SEM DESLIGAMENTO" motivo="Carga de $1 min na CPU e no vídeo"

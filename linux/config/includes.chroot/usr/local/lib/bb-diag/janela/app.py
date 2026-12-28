@@ -509,8 +509,9 @@ class Janela(Gtk.ApplicationWindow):
         t, vivo, teste, agora = self.t, self.vivo, self.teste, time.monotonic()
         if "relogio" in vivo:
             falta = teste.restante(agora)
+            terminando = f"terminando_{teste.acao}" if f"terminando_{teste.acao}" in t.tabela else "terminando"
             vivo["relogio"].set_label(f"{falta // 60:02d}:{falta % 60:02d}")
-            vivo["faltam"].set_label(t("parando") if teste.parando else t("terminando") if not falta else
+            vivo["faltam"].set_label(t("parando") if teste.parando else t(terminando) if not falta else
                                      t("faltam", falta=modelo.duracao(falta), total=modelo.duracao(teste.total)))
             vivo["barra"].set_fraction(min(1, teste.decorrido(agora) / teste.total))
         leituras = teste or self.leituras
@@ -622,6 +623,8 @@ class Aplicativo(Gtk.Application):
         estilo.load_from_path(str(Path(__file__).with_name("estilo.css")))
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), estilo, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         Gtk.Window.set_default_icon_name("bb-diag")
+        # Sem isto, o primeiro valor da tela nova aparece selecionado quando recebe o foco.
+        Gtk.Settings.get_default().set_property("gtk-label-select-on-focus", False)
         janela = Janela(self, self.ajudante, self.textos)
         janela.maximize()
         janela.present()

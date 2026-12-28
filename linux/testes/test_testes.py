@@ -192,11 +192,16 @@ class TestAcoes(ComFalsos):
         self.assertEqual(self.rodar("cpu-memoria", "1")[0].returncode, 0)
 
     def test_video(self):
-        self.falso("timeout", "exit 124")
+        pontos = self.pasta / "pontos"
+        self.falso("timeout", f'[[ $1 == 90 ]] || exit 124; echo x >> {pontos}; shift; exec "$@"')
         self.falso("glmark2", "echo 'glmark2 Score: 10'")
-        self.assertEqual(self.veredito("video-carga", "1"), [("video-carga", "SEM QUEDA")])
+        _, eventos, _ = self.rodar("video-carga", "1")
+        self.assertEqual([(e["peca"], e["resultado"]) for e in eventos if e["evento"] == "veredito"], [("video-carga", "SEM QUEDA")])
+        self.assertIn("glmark2 Score: 10", Path(eventos[0]["arquivo"]).read_text(encoding="utf-8"))
+        pontos.unlink()
         self.falso("glxinfo", "echo 'OpenGL renderer string: llvmpipe'")
         self.assertEqual(self.veredito("video-carga", "1")[-1], ("video-carga", "NÃO TESTADO"))
+        self.assertFalse(pontos.exists(), "a pontuação da CPU não diz nada da placa")
         self.falso("timeout", "exit 139")
         self.assertEqual(self.veredito("video-carga", "1")[-1], ("video-carga", "COM FALHA"))
 
@@ -234,6 +239,12 @@ class TestAcoes(ComFalsos):
         self.fonte(139)
         self.assertEqual([(v["resultado"], v["motivo"]) for v in self.vereditos],
                          [("NÃO TERMINADO", "A carga de vídeo caiu, com o código 139")])
+
+    def test_fonte_nao_aprova_com_o_video_por_software(self):
+        self.falso("glxinfo", "echo 'OpenGL renderer string: llvmpipe'")
+        laudo = self.fonte(124)
+        self.assertEqual([v["resultado"] for v in self.vereditos], ["NÃO TESTADO"])
+        self.assertIn("a placa de vídeo ficou sem carga", laudo)
 
     def test_fonte_diz_as_tensoes_e_o_que_a_placa_nao_informa(self):
         laudo = self.fonte(124)
