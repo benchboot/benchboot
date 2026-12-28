@@ -5,6 +5,7 @@ set -uo pipefail
 
 VERDE=$'\e[32m'; AMARELO=$'\e[33m'; VERMELHO=$'\e[31m'; NEGRITO=$'\e[1m'; FIM=$'\e[0m'
 LAUDOS_ESTADO="${LAUDOS_ESTADO:-/run/bb-diag-laudos}"
+LAUDOS_FEITOS="$LAUDOS_ESTADO-feitos"
 
 BB_DIAG_MARCA="${BB_DIAG_MARCA:-}"
 PASTA_LIB="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
@@ -27,6 +28,12 @@ evento() {
   printf '%s%s\n' "$BB_DIAG_MARCA" "$(jq -cn --arg evento "$tipo" \
     '{evento: $evento} + ($ARGS.positional | map(capture("^(?<key>[^=]+)=(?<value>.*)$"; "s")) | from_entries)' \
     --args "$@")" >&4
+}
+
+# Anuncia um laudo e o anota na lista deste equipamento, que some ao reiniciar.
+laudo_novo() {
+  echo "${1##*/}" >> "$LAUDOS_FEITOS"
+  evento laudo arquivo="$1"
 }
 
 # Os programas gráficos não precisam de root: rodam como o usuário da área de trabalho.
@@ -67,22 +74,59 @@ cabecalho() {
 inventario() {
   local f
   f="$LAUDOS/Inventario_${MODELO}_$(CARIMBO).txt"
-  evento laudo arquivo="$f"
+  laudo_novo "$f"
   { cabecalho; inxi -c 0 -Fxxz --no-host 2>/dev/null || true; echo; smartctl --scan 2>/dev/null; } | salvar "$f"
   echo; echo "${VERDE}Salvo em $f${FIM}"
+}
+
+# Junta num arquivo só o laudo mais recente de cada tipo feito neste equipamento.
+laudo_completo() {
+  local f tipo nome achou=nao
+  f="$LAUDOS/Completo_${MODELO}_$(CARIMBO).txt"
+  for tipo in Disco Bateria GPU CPU_RAM Fonte Descarga Inventario; do
+    nome=$(grep "^${tipo}_.*[.]\(txt\|log\)$" "$LAUDOS_FEITOS" 2>/dev/null | tail -n 1)
+    [[ -n "$nome" && -f "$LAUDOS/$nome" ]] || continue
+    achou=sim
+    printf '===== %s =====\n\n' "$nome"
+    cat "$LAUDOS/$nome"
+    echo
+  done > "$f"
+  if [[ "$achou" == nao ]]; then
+    rm -f "$f"
+    echo "Nenhum laudo feito neste equipamento ainda."
+    return 1
+  fi
+  laudo_novo "$f"
+  echo "${VERDE}Salvo em $f${FIM}"
 }
 
 # ---------------------------------------------------------------- bateria
 bateria_dispositivos() { upower -e 2>/dev/null | grep -i battery; }
 
+# Uso: bateria_medidas PEÇA TEXTO_DO_UPOWER
+bateria_medidas() {
+  local rotulo campo valor
+  while IFS='|' read -r rotulo campo; do
+    valor=$(sed -n "s/^ *$campo: *//p" <<<"$2" | head -n 1)
+    [[ -z "$valor" ]] || evento medida peca="$1" nome="$rotulo" valor="$valor"
+  done <<'CAMPOS'
+Modelo|model
+Carga agora|percentage
+Capacidade atual|energy-full
+Capacidade de fábrica|energy-full-design
+Ciclos|charge-cycles
+CAMPOS
+}
+
 bateria_laudo() {
-  local f achou=0
+  local f achou=0 peca
   f="$LAUDOS/Bateria_${MODELO}_$(CARIMBO).txt"
-  evento laudo arquivo="$f"
+  laudo_novo "$f"
   {
     cabecalho
     for b in $(bateria_dispositivos); do
-      achou=1
+      achou=$((achou + 1))
+      peca=bateria; [[ $achou -eq 1 ]] || peca="bateria-$achou"
       local info full design cap
       info=$(upower -i "$b")
       echo "$info" | grep -E 'vendor|model|serial|technology|energy-full|energy-full-design|energy-rate|voltage|charge-cycles|capacity|state|percentage'
@@ -94,12 +138,16 @@ bateria_laudo() {
         (( $(echo "$cap < 80" | bc) )) && nota="DESGASTADA"
         (( $(echo "$cap < 60" | bc) )) && nota="TROCAR"
         echo "  => Saúde: ${cap}% da capacidade de fábrica  =>  $nota"
-        evento veredito peca=bateria resultado="$nota" motivo="${cap}% da capacidade de fábrica"
+        evento veredito peca="$peca" resultado="$nota" motivo="${cap}% da capacidade de fábrica"
+      else
+        echo "  => Saúde: NÃO FOI POSSÍVEL AVALIAR. A bateria não informou a capacidade."
+        evento veredito peca="$peca" resultado="NÃO FOI POSSÍVEL AVALIAR" motivo="A bateria não informou a capacidade"
       fi
+      bateria_medidas "$peca" "$info"
       echo
     done
-    [[ $achou -eq 1 ]] || echo "Nenhuma bateria encontrada (normal em desktop)."
-    [[ $achou -eq 1 ]] || evento veredito peca=bateria resultado=AUSENTE motivo="Nenhuma bateria encontrada"
+    [[ $achou -gt 0 ]] || echo "Nenhuma bateria encontrada (normal em desktop)."
+    [[ $achou -gt 0 ]] || evento veredito peca=bateria resultado=AUSENTE motivo="Nenhuma bateria encontrada"
   } | salvar "$f"
   echo "${VERDE}Salvo em $f${FIM}"
 }
@@ -114,7 +162,7 @@ bateria_descarga() {
 
   local f
   f="$LAUDOS/Descarga_${MODELO}_$(CARIMBO).csv"
-  evento laudo arquivo="$f.txt"
+  laudo_novo "$f.txt"
   echo "hora,energia_Wh,taxa_W,tensao_V,percentual" > "$f"
   # carga de uso típica e constante: glmark2 em janela pequena
   como_usuario glmark2 --run-forever -s 640x360 >/dev/null 2>&1 &
@@ -151,27 +199,36 @@ bateria_descarga() {
 disco_saude() {
   local f
   f="$LAUDOS/Disco_${MODELO}_$(CARIMBO).txt"
-  evento laudo arquivo="$f"
+  laudo_novo "$f"
   cabecalho | sem_cores > "$f"
   discos_laudo "$f"
   discos_vereditos "$f"
   echo "${VERDE}Salvo em $f${FIM}"
 }
 
-# Um veredito por disco, tirado do próprio laudo, para os dois nunca divergirem.
+# Um veredito por disco e as medidas dele, tirados do próprio laudo, para os dois nunca divergirem.
 discos_vereditos() {
-  local linha disco="" resultado=""
+  local linha disco="" local_disco=pc resultado="" motivo="" outros="" achou=nao
+  local -a medidas=()
   while IFS= read -r linha; do
     case "$linha" in
-      /dev/*) disco="${linha%%:*}"; resultado="" ;;
+      "OUTROS DISCOS USB") local_disco=usb ;;
+      /dev/*) disco="${linha%%:*}"; resultado="" motivo="" outros=""; medidas=("Modelo=${linha#*: }") ;;
       "  Resultado: "*) resultado="${linha#  Resultado: }" ;;
       "  Motivo: "*)
-        # Só o primeiro motivo, que é o mais grave.
-        [[ -n "$disco" && -n "$resultado" ]] || continue
-        evento veredito peca="$disco" resultado="$resultado" motivo="${linha#  Motivo: }"
+        # O primeiro motivo é o mais grave.
+        if [[ -z "$motivo" ]]; then motivo="${linha#  Motivo: }"; else outros+="${outros:+$'\n'}${linha#  Motivo: }"; fi ;;
+      "  "*": "*) linha="${linha#  }"; medidas+=("${linha%%: *}=${linha#*: }") ;;
+      "")
+        if [[ -n "$disco" && -n "$resultado" ]]; then
+          achou=sim
+          evento veredito peca="$disco" resultado="$resultado" motivo="$motivo" outros="$outros" local="$local_disco"
+          for linha in "${medidas[@]}"; do evento medida peca="$disco" nome="${linha%%=*}" valor="${linha#*=}"; done
+        fi
         disco="" ;;
     esac
   done < "$1"
+  [[ "$achou" == sim ]] || evento veredito peca=discos resultado=AUSENTE motivo="Nenhum disco encontrado"
 }
 
 # ---------------------------------------------------------------- GPU
@@ -180,15 +237,32 @@ gpu_info() {
   echo; echo "${NEGRITO}Renderizador OpenGL:${FIM}"; como_usuario glxinfo -B 2>/dev/null | grep -E 'OpenGL renderer|OpenGL version|Video memory' || echo "glxinfo indisponível"
   if grep -qi 'llvmpipe\|softpipe' <<<"$(como_usuario glxinfo -B 2>/dev/null)"; then
     echo "${VERMELHO}A GPU está em renderização por software: o teste 3D não vale. Verifique o driver/firmware.${FIM}"
-    evento veredito peca=video resultado="NÃO TESTADA" motivo="Renderização por software"
+    evento veredito peca=video resultado="NÃO TESTADO" motivo="Renderização por software"
   fi
+}
+
+# Só olha: sem o teste de estresse, o resultado diz se o vídeo funciona, não se aguenta carga.
+gpu_vereditos() {
+  local info placa
+  info=$(como_usuario glxinfo -B 2>/dev/null)
+  placa=$(lspci 2>/dev/null | grep -Ei 'vga|3d|display' | head -n 1 | sed 's/^[^ ]* [^:]*: //')
+  if ! grep -q 'OpenGL renderer' <<<"$info"; then
+    echo "Resultado: NÃO FOI POSSÍVEL AVALIAR. O vídeo não informou o renderizador."
+    evento veredito peca=video resultado="NÃO FOI POSSÍVEL AVALIAR" motivo="O vídeo não informou o renderizador"
+  elif ! grep -qi 'llvmpipe\|softpipe' <<<"$info"; then
+    echo "Resultado: FUNCIONANDO. Aceleração 3D ativa."
+    evento veredito peca=video resultado=FUNCIONANDO motivo="Aceleração 3D ativa"
+  fi
+  [[ -z "$placa" ]] || evento medida peca=video nome="Placa" valor="$placa"
+  evento medida peca=video nome="Renderizador" valor="$(sed -n 's/^OpenGL renderer string: //p' <<<"$info")"
+  evento medida peca=video nome="Versão do OpenGL" valor="$(sed -n 's/^OpenGL version string: //p' <<<"$info")"
 }
 
 gpu_estresse() {
   local minutos=$1
   local f
   f="$LAUDOS/GPU_${MODELO}_$(CARIMBO).txt"
-  evento laudo arquivo="$f"
+  laudo_novo "$f"
   gpu_info | salvar "$f"
   echo; echo "Rodando glmark2 em tela cheia por $minutos min. Observe artefatos, travamentos ou reinício. Esc fecha o teste." | salvar -a "$f"
   como_usuario timeout "$((minutos*60))" glmark2 --run-forever --fullscreen >/dev/null 2>&1
@@ -215,7 +289,7 @@ cpu_estresse() {
   local minutos=$1
   local f
   f="$LAUDOS/CPU_RAM_${MODELO}_$(CARIMBO).txt"
-  evento laudo arquivo="$f"
+  laudo_novo "$f"
   { cabecalho; echo "stress-ng: CPU em todos os núcleos + 70% da RAM por $minutos min"; } | salvar "$f"
   stress-ng --cpu 0 --vm 2 --vm-bytes 70% --verify --timeout "${minutos}m" --metrics-brief 2>&1 | salvar -a "$f"
   local rc=${PIPESTATUS[0]}
@@ -232,7 +306,7 @@ fonte_teste() {
 
   local f
   f="$LAUDOS/Fonte_${MODELO}_$(CARIMBO).log"
-  evento laudo arquivo="$f"
+  laudo_novo "$f"
   { cabecalho | sem_cores; echo "Início do teste de carga ($minutos min)"; sensors; } > "$f" 2>&1
   # O log vai sendo gravado no pendrive com sync: se a máquina desligar, o último registro fica salvo.
   stress-ng --cpu 0 --timeout "${minutos}m" >/dev/null 2>&1 &
@@ -264,9 +338,10 @@ case "$1" in
   hora) relogio_evento ;;
   acertar-hora) relogio_acertar "$2" ;;
   inventario) inventario ;;
+  laudo-completo) laudo_completo ;;
   bateria) bateria_laudo ;;
   bateria-descarga) bateria_descarga "$2" ;;
-  video) gpu_info ;;
+  video) gpu_info; gpu_vereditos ;;
   video-carga) gpu_estresse "$2" ;;
   cpu-memoria) cpu_estresse "$2" ;;
   fonte) fonte_teste "$2" ;;

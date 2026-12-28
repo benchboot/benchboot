@@ -1,0 +1,18 @@
+#!/usr/bin/python3 -I
+"""Abre a janela do BB Diag. Se ela não puder abrir, abre o menu de terminal no lugar."""
+import os
+import sys
+from pathlib import Path
+
+# Desenha pela CPU: a janela não pode depender da placa de vídeo que está em teste.
+os.environ["GSK_RENDERER"] = "cairo"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib/bb-diag"))
+
+try:
+    from janela.app import Aplicativo
+except (ImportError, ValueError) as erro:
+    print(f"A janela do BB Diag não abriu: {erro}", file=sys.stderr)
+    os.execvp("xfce4-terminal", ("xfce4-terminal", "--maximize", "--title", "BB Diag", "-x", "/usr/local/bin/bb-diag"))
+
+if __name__ == "__main__":
+    sys.exit(Aplicativo().run([]))

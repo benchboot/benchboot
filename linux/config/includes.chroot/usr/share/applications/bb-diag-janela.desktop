@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=BB Diag (window)
+Name[pt]=BB Diag (janela)
+Comment=Equipment check: disks, battery, video and reports
+Comment[pt]=Verificação do equipamento: discos, bateria, vídeo e laudos
+Exec=/usr/local/bin/bb-diag-janela
+Icon=bb-diag
+Terminal=false
+Categories=System;

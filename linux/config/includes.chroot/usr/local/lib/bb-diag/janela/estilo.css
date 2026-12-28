@@ -1,0 +1,47 @@
+/* Cores e fontes da marca BenchBoot. Os fundos claros de aviso usam texto escuro para manter o contraste. */
+window.bb { background: #16171B; color: #F7F4EE; font-family: Manrope, "DejaVu Sans", sans-serif; font-size: 16px; }
+.bb scrolledwindow, .bb viewport, .bb stack { background: none; }
+.bb .lateral { background: #101114; padding: 20px 14px; }
+.bb .marca { font-size: 20px; font-weight: 800; }
+.bb .suave { color: #B4AFA6; }
+.bb .pequeno { font-size: 14px; }
+.bb .titulo { font-size: 32px; font-weight: 800; }
+.bb .subtitulo { font-size: 20px; font-weight: 700; }
+.bb .forte { font-weight: 700; }
+.bb .mono { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 14px; }
+
+.bb button { background: transparent; background-image: none; box-shadow: none; text-shadow: none; color: #F7F4EE;
+  border: 1px solid #6A6E7A; border-radius: 10px; padding: 0 20px; min-height: 46px; font-weight: 700; }
+.bb button:hover { background: #24262D; }
+.bb button:disabled { color: #8A8780; border-color: #3A3D46; }
+.bb button:focus-visible { outline: 3px solid #FFB020; outline-offset: 2px; }
+.bb button.principal { background: #FFB020; color: #16171B; border-color: #FFB020; }
+.bb button.principal:hover { background: #FFC24D; }
+.bb button.principal:disabled { background: #33363F; color: #B4AFA6; border-color: #33363F; }
+.bb button.menor { min-height: 40px; padding: 0 16px; font-size: 15px; }
+.bb button.secao { border-color: transparent; color: #B4AFA6; padding: 0 12px; min-height: 44px; font-size: 15px; font-weight: 600; }
+.bb button.secao:hover { background: #24262D; color: #F7F4EE; }
+.bb button.secao:checked { background: #33363F; color: #F7F4EE; }
+
+.bb .linha { border-top: 1px solid #3A3D46; padding: 11px 0; }
+.bb .lista { border-bottom: 1px solid #3A3D46; }
+.bb .ruim { color: #F28B82; }
+.bb .atencao { color: #FFB020; }
+.bb .bom { color: #6CC48A; }
+.bb .neutro, .bb .ausente { color: #B4AFA6; }
+.bb .resultado { font-size: 15px; font-weight: 800; }
+
+.bb .faixa { border-radius: 14px; padding: 24px 28px; background: #24262D; color: #F7F4EE; }
+.bb .faixa.ruim { background: #F28B82; color: #16171B; }
+.bb .faixa.atencao { background: #FFB020; color: #16171B; }
+.bb .faixa.bom { background: #6CC48A; color: #16171B; }
+.bb .faixa .grande { font-size: 40px; font-weight: 800; }
+.bb .faixa .motivo { font-size: 18px; font-weight: 600; }
+.bb entry { background: #101114; color: #F7F4EE; border: 1px solid #6A6E7A; border-radius: 10px; min-height: 46px; padding: 0 14px; }
+.bb .aviso { border-radius: 14px; padding: 18px 24px; background: #FFB020; color: #16171B; }
+.bb .aviso button { background: #16171B; color: #F7F4EE; border-color: #16171B; }
+
+.bb progressbar trough { background: #33363F; min-height: 8px; border-radius: 4px; border: none; margin: 0; }
+.bb progressbar progress { background: #FFB020; min-height: 8px; border-radius: 4px; border: none; margin: 0; }
+.bb textview, .bb textview text { background: #101114; color: #F7F4EE; }
+.bb textview { border-radius: 10px; padding: 16px; }

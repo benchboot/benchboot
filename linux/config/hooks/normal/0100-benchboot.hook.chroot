@@ -4,7 +4,7 @@ set -e
 sed -i 's/^# *pt_BR.UTF-8/pt_BR.UTF-8/' /etc/locale.gen
 locale-gen
 update-locale LANG=pt_BR.UTF-8
-chmod 0755 /usr/local/bin/bb-diag
+chmod 0755 /usr/local/bin/bb-diag /usr/local/bin/bb-diag-janela
 chmod 0755 /usr/local/lib/bb-diag/confiar-atalho.sh
 chmod 0755 /usr/local/lib/bb-diag/acao.py
 # Atalho na área de trabalho de todo usuário novo (o live cria o usuário "tecnico")

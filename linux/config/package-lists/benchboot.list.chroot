@@ -11,6 +11,12 @@ locales
 console-setup
 keyboard-configuration
 
+# Janela do BB Diag (GTK 4)
+python3-gi
+gir1.2-gtk-4.0
+librsvg2-common
+fonts-manrope
+
 # Navegador
 firefox-esr
 firefox-esr-l10n-pt-br

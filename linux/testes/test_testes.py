@@ -12,6 +12,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1] / "config/includes.chroot"
 TESTES = BASE / "usr/local/lib/bb-diag/testes.sh"
+SEM_AVALIACAO = "NÃO FOI POSSÍVEL AVALIAR"
 BATERIA = """energy-full: {cheia} Wh
     energy-full-design: 50 Wh
     state: discharging"""
@@ -90,6 +91,10 @@ class TestAcoes(unittest.TestCase):
             self.falso("upower", f'[[ $1 == -e ]] && echo /battery_BAT0 || echo "{BATERIA.format(cheia=cheia)}"')
             self.assertEqual(self.veredito("bateria"), [("bateria", nota)])
 
+    def test_bateria_que_nao_informa_nao_e_boa(self):
+        self.falso("upower", "[[ $1 == -e ]] && printf '/battery_BAT0\\n/battery_BAT1\\n' || echo '  percentage: 50%'")
+        self.assertEqual(self.veredito("bateria"), [("bateria", SEM_AVALIACAO), ("bateria-2", SEM_AVALIACAO)])
+
     def test_sem_bateria_nao_e_bateria_boa(self):
         self.falso("upower", "exit 0")
         self.assertEqual(self.veredito("bateria"), [("bateria", "AUSENTE")])
@@ -101,9 +106,44 @@ class TestAcoes(unittest.TestCase):
         res, eventos, _ = self.rodar("discos")
         self.assertEqual(res.returncode, 0)
         laudo = Path(eventos[0]["arquivo"]).read_text(encoding="utf-8")
-        ultimo = eventos[-1]
-        self.assertEqual((ultimo["peca"], ultimo["resultado"]), ("/dev/sda", "TROCAR"))
-        self.assertIn(f"  Motivo: {ultimo['motivo']}\n", laudo)
+        veredito = next(e for e in eventos if e["evento"] == "veredito")
+        self.assertEqual((veredito["peca"], veredito["resultado"], veredito["local"]), ("/dev/sda", "TROCAR", "pc"))
+        self.assertIn(f"  Motivo: {veredito['motivo']}\n", laudo)
+        medidas = {e["nome"]: e["valor"] for e in eventos if e["evento"] == "medida" and e["peca"] == "/dev/sda"}
+        self.assertEqual(medidas["Setores realocados"], "304")
+        for nome, valor in medidas.items():
+            self.assertIn(f"/dev/sda: {valor}\n" if nome == "Modelo" else f"  {nome}: {valor}\n", laudo)
+
+    def test_disco_usb_e_todos_os_motivos(self):
+        laudo = self.pasta / "laudo.txt"
+        laudo.write_text("DISCOS DESTE PC\n\n/dev/sda: X: Y\n  Resultado: TROCAR\n  Motivo: um\n  Motivo: dois\n  Motivo: três\n\n"
+                         "OUTROS DISCOS USB\n\n/dev/sdb: Z\n  Resultado: BOM\n  Motivo: quatro\n  Tipo: HD\n\n"
+                         "DISCO DO BENCHBOOT (não faz parte do PC)\n\n/dev/sdc: W\n  O BB Diag iniciou deste disco. Nada: lido.\n\n",
+                         encoding="utf-8")
+        texto = TESTES.read_text(encoding="utf-8")
+        funcao = texto[texto.index("discos_vereditos() {"):texto.index("# ---------------------------------------------------------------- GPU")]
+        res = subprocess.run(["bash", "-uc", f'evento() {{ echo "$@"; }}\n{funcao}\ndiscos_vereditos "{laudo}"'],
+                             capture_output=True, text=True, check=True)
+        self.assertEqual(res.stdout, "veredito peca=/dev/sda resultado=TROCAR motivo=um outros=dois\ntrês local=pc\n"
+                                     "medida peca=/dev/sda nome=Modelo valor=X: Y\n"
+                                     "veredito peca=/dev/sdb resultado=BOM motivo=quatro outros= local=usb\n"
+                                     "medida peca=/dev/sdb nome=Modelo valor=Z\nmedida peca=/dev/sdb nome=Tipo valor=HD\n")
+
+    def test_sem_disco_nao_fica_calado(self):
+        self.assertEqual(self.veredito("discos"), [("discos", "AUSENTE")])
+
+    def test_laudo_completo_junta_os_desta_sessao(self):
+        self.assertEqual(self.rodar("laudo-completo")[0].returncode, 1)
+        self.assertEqual([p.name for p in self.laudos.iterdir()], [])
+        # Um laudo de outro equipamento no mesmo pendrive fica de fora.
+        (self.laudos / "Disco_outro_20260101_000000.txt").write_text("DE OUTRO PC", encoding="utf-8")
+        self.falso("upower", "exit 0")
+        for acao in ("discos", "bateria"):
+            self.rodar(acao)
+        _, eventos, _ = self.rodar("laudo-completo")
+        texto = Path(eventos[0]["arquivo"]).read_text(encoding="utf-8")
+        self.assertLess(texto.index("Nenhum disco interno encontrado"), texto.index("Nenhuma bateria encontrada"))
+        self.assertNotIn("DE OUTRO PC", texto)
 
     def test_cpu_e_memoria(self):
         self.assertEqual(self.veredito("cpu-memoria", "1"), [("cpu-memoria", "SEM ERROS")])
@@ -147,9 +187,14 @@ class TestAcoes(unittest.TestCase):
         self.assertNotIn("não desligou durante a carga", incompleto)
         self.assertIn("a carga de vídeo parou antes do fim", incompleto)
 
+    def test_video_so_funciona_com_prova(self):
+        self.assertEqual(self.veredito("video"), [("video", SEM_AVALIACAO)])
+        self.falso("glxinfo", "echo 'OpenGL renderer string: Mesa Intel UHD 630'")
+        self.assertEqual(self.veredito("video"), [("video", "FUNCIONANDO")])
+
     def test_video_por_software_nao_e_avaliado(self):
         self.falso("glxinfo", "echo 'OpenGL renderer string: llvmpipe'")
-        self.assertEqual(self.veredito("video"), [("video", "NÃO TESTADA")])
+        self.assertEqual(self.veredito("video"), [("video", "NÃO TESTADO")])
 
     def test_descarga_da_bateria_encerra_a_carga(self):
         self.falso("sleep", "exec /bin/sleep 0.2")
