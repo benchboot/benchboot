@@ -2,7 +2,7 @@
 # Histórico de Uso: lê, de um Windows instalado, os registros que mostram quando ele foi usado.
 # Regra: o disco lido nunca é alterado. Sem bloqueio de gravação confirmado, nada é aberto.
 # Só esta parte roda como root. Quem interpreta os arquivos é o historico_uso.py, sem privilégios.
-# Usa discos_listar e SYS_BLOCK, de saude-disco.sh.
+# Usa discos_listar, particao_sistema e SYS_BLOCK, de saude-disco.sh.
 
 USO_PASTA_LIB="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 USO_LOGS=(
@@ -74,12 +74,15 @@ uso_copiar_registros() (
   dispositivo="$1" destino="$2"
   ponto=$(mktemp -d)
   trap 'umount "$ponto" 2>/dev/null; rmdir "$ponto" 2>/dev/null' EXIT
-  mount -t ntfs-3g -o ro,nodev,nosuid,noexec "$dispositivo" "$ponto" 2>/dev/null || {
+  mount -t ntfs-3g -o ro,nodev,nosuid,noexec "$dispositivo" "$ponto" || {
     uso_t "Não foi possível abrir $dispositivo só para leitura." "Could not open $dispositivo read-only."
     exit 1
   }
 
-  config=$(uso_achar "$ponto" Windows System32 config) && uso_achar "$config" SYSTEM >/dev/null || exit 2
+  if ! config=$(uso_achar "$ponto" Windows System32 config) || ! uso_achar "$config" SYSTEM >/dev/null; then
+    uso_t "A partição foi aberta, mas não tem Windows instalado." "The partition was opened, but it has no Windows installed."
+    exit 2
+  fi
   eventos=$(uso_achar "$ponto" Windows System32 winevt Logs) || eventos=""
 
   copiar() {
@@ -166,31 +169,78 @@ uso_ler_particao() (
   uso_t "Salvo em $final" "Saved to $final"
 )
 
+# Partições de um disco com o sistema de arquivos ("-" se o Linux não reconhece). Um disco sem
+# tabela de partições, formatado direto, entra como se fosse uma partição.
+uso_particoes() {
+  local disco="$1" nome tipo sistema
+  while read -r nome tipo; do
+    sistema=""
+    [[ "$tipo" == disk || "$tipo" == part ]] && sistema=$(particao_sistema "$nome")
+    [[ "$tipo" == disk && -z "$sistema" ]] || echo "$nome ${sistema:--}"
+  done < <(lsblk -nro NAME,TYPE "/dev/$disco")
+}
+
+# Bloqueia a gravação em um disco interno, com ou sem Windows, lê o que houver de Windows nele e
+# diz o que encontrou em cada partição.
+# Retorna 0 se leu algum Windows.
+uso_ler_disco() {
+  local disco="$1" transporte="$2" destino="$3" volume particao sistema gravados lidos=0
+  local -a particoes
+  echo
+  echo "$disco: $(lsblk -dnro MODEL,SIZE "/dev/$disco" | sed 's/\\x20/ /g')"
+  if [[ "$transporte" == usb ]]; then
+    uso_t "  Disco USB: não é lido." "  USB disk: not read."
+    return 1
+  fi
+  gravados=$(uso_setores_gravados "$disco")
+  uso_proteger "$disco" || return 1
+  uso_t "  Bloqueado para gravação até reiniciar o BB Diag." "  Write-protected until BB Diag is restarted."
+  mapfile -t particoes < <(uso_particoes "$disco")
+  if [[ ${#particoes[@]} -eq 0 ]]; then
+    uso_t "  Nenhuma partição encontrada. O disco pode estar vazio ou fazer parte de um RAID." \
+          "  No partition found. The disk may be empty or part of a RAID."
+    return 1
+  fi
+  for volume in "${particoes[@]}"; do
+    read -r particao sistema <<< "$volume"
+    case "$sistema" in
+      ntfs|BitLocker) echo "  $particao: $sistema" ;;
+      -) uso_t "  $particao: sistema de arquivos não reconhecido, não é lida" "  $particao: unknown file system, not read" ;;
+      *) uso_t "  $particao: $sistema, não é do Windows" "  $particao: $sistema, not a Windows partition" ;;
+    esac
+  done
+  mapfile -t particoes < <(printf '%s\n' "${particoes[@]}" | awk '$2 == "ntfs" || $2 == "BitLocker"')
+  [[ ${#particoes[@]} -gt 0 ]] || return 1
+
+  for volume in "${particoes[@]}"; do
+    read -r particao sistema <<< "$volume"
+    echo
+    uso_t "Lendo $particao..." "Reading $particao..."
+    if uso_ler_particao "$disco" "$particao" "$sistema" "${destino}_$particao" "$gravados"; then
+      lidos=$((lidos + 1))
+    fi
+  done
+  [[ $lidos -gt 0 ]]
+}
+
 # Lê todos os Windows dos discos internos. Uso: historico_uso PASTA_DOS_LAUDOS [PREFIXO]
 historico_uso() {
-  local laudos="$1" prefixo="${2:-HistoricoDeUso}" lidos=0
-  local disco transporte particao sistema gravados linha volume
-  local -a discos particoes
-  uso_t "Os discos internos ficam bloqueados para gravação até reiniciar o BB Diag." \
-        "Internal disks stay read-only until BB Diag is restarted."
+  local laudos="$1" prefixo="${2:-HistoricoDeUso}" lidos=0 internos=0 disco transporte linha
+  local -a discos
   mapfile -t discos < <(discos_listar)
   for linha in "${discos[@]}"; do
     read -r disco transporte <<< "$linha"
-    [[ "$transporte" != usb ]] || continue
-    mapfile -t particoes < <(lsblk -nro NAME,FSTYPE "/dev/$disco" | awk '$2 == "ntfs" || $2 == "BitLocker"')
-    [[ ${#particoes[@]} -gt 0 ]] || continue
-    gravados=$(uso_setores_gravados "$disco")
-    uso_proteger "$disco" || continue
-    for volume in "${particoes[@]}"; do
-      read -r particao sistema <<< "$volume"
-      if uso_ler_particao "$disco" "$particao" "$sistema" "$laudos/${prefixo}_$particao" "$gravados"; then
-        lidos=$((lidos + 1))
-      fi
-    done
+    [[ "$transporte" == usb ]] || internos=$((internos + 1))
+    uso_ler_disco "$disco" "$transporte" "$laudos/$prefixo" && lidos=$((lidos + 1))
   done
-  if [[ $lidos -eq 0 ]]; then
-    uso_t "Nenhum Windows foi lido. Discos USB não entram. Se o disco interno não aparece, veja na BIOS se ele está em modo RAID/VMD." \
-          "No Windows was read. USB disks are not included. If the internal disk is missing, check the BIOS for RAID/VMD mode."
-    return 1
+  [[ $lidos -eq 0 ]] || return 0
+  echo
+  if [[ $internos -eq 0 ]]; then
+    uso_t "Nenhum disco interno apareceu. Veja na BIOS se ele está em modo RAID/VMD." \
+          "No internal disk was found. Check the BIOS for RAID/VMD mode."
+  else
+    uso_t "Nenhum Windows foi lido. O motivo está ao lado de cada disco, acima." \
+          "No Windows was read. The reason is next to each disk above."
   fi
+  return 1
 }

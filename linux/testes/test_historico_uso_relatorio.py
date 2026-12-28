@@ -102,6 +102,21 @@ class TestLinhaDoTempo(unittest.TestCase):
         self.assertEqual([e.tipo for e in eventos], ["relogio"])
         self.assertIn("2025-06-01 10:00:00", eventos[0].detalhe)
 
+    def test_separa_o_acerto_ao_acordar_de_uma_alteracao(self):
+        dormiu, acordou = "2026-01-05T10:00:00.1000000Z", "2026-01-05T11:30:00.5000000Z"
+        volta = registro(utc(2026, 1, 5, 10), "Microsoft-Windows-Kernel-Power", 107)
+        for nome, textos, extras, esperado in (
+                ("ao acordar", (acordou, dormiu, "2"), [volta], "acertou"),
+                ("Windows antigo, sem o motivo", (acordou, dormiu), [volta], "acertou"),
+                ("um programa mudou a hora", (acordou, dormiu, "1"), [volta], "relogio"),
+                ("para trás", (dormiu, acordou, "2"), [volta], "relogio"),
+                ("sem suspensão", (acordou, dormiu, "2"), [], "relogio"),
+                ("bem depois de acordar", (acordou, "2026-01-05T10:20:00.0000000Z", "2"), [volta], "relogio")):
+            with self.subTest(nome):
+                eventos = hu.linha_do_tempo([log("System", *extras, registro(utc(2026, 1, 5, 11, 30), KERNEL, 1, textos))])
+                self.assertEqual(eventos[-1].tipo, esperado)
+                self.assertIn("2026-01-05 10:", eventos[-1].detalhe)  # nunca some da linha do tempo
+
 
 class TestSistema(unittest.TestCase):
     def test_le_o_conjunto_em_uso_e_o_fuso(self):
@@ -189,6 +204,15 @@ class TestRelatorio(unittest.TestCase):
 
     def test_pede_para_conferir_o_relogio(self):
         self.assertIn("Compare agora o relógio do PC", self.relatorio())
+
+    def test_acerto_ao_acordar_nao_gera_aviso_mas_aparece(self):
+        volta = registro(utc(2026, 5, 1, 12), "Microsoft-Windows-Kernel-Power", 107)
+        acerto = registro(utc(2026, 5, 1, 14), KERNEL, 1, ("2026-05-01T14:00:00Z", "2026-05-01T12:00:00Z", "2"))
+        manual = registro(utc(2026, 5, 2, 14), KERNEL, 1, ("2026-05-02T14:00:00Z", "2026-05-02T12:00:00Z", "1"))
+        texto = self.relatorio([log("System", volta, acerto)])
+        self.assertIn("Relógio acertado ao voltar da suspensão", texto)
+        self.assertNotIn("foi alterado em mais", texto)
+        self.assertIn("foi alterado em mais", self.relatorio([log("System", volta, acerto, manual)]))
 
     def test_registro_minutos_depois_do_relogio_do_pc(self):
         sistema = hu.Sistema(fuso=timezone(timedelta(hours=-4)))  # 12:00 no relógio = 16:00 UTC
