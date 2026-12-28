@@ -68,7 +68,7 @@ inventario() {
   local f
   f="$LAUDOS/Inventario_${MODELO}_$(CARIMBO).txt"
   evento laudo arquivo="$f"
-  { cabecalho; inxi -Fxxz --no-host 2>/dev/null || true; echo; smartctl --scan 2>/dev/null; } | salvar "$f"
+  { cabecalho; inxi -c 0 -Fxxz --no-host 2>/dev/null || true; echo; smartctl --scan 2>/dev/null; } | salvar "$f"
   echo; echo "${VERDE}Salvo em $f${FIM}"
 }
 
