@@ -76,6 +76,14 @@ jobs:
           sudo /usr/bin/python3 -m unittest discover -s linux/testes -p 'test_historico_uso_coleta.py' -v 2>&1 | tee saida.txt
           ! grep -q skipped saida.txt
 
+      # Precisa de root para ocupar uma partição como o Ventoy faz e gravar nela mesmo assim.
+      - name: Testar a pasta dos laudos num pendrive Ventoy em uso
+        run: |
+          set -euo pipefail
+          sudo modprobe -a dm_mod loop vfat
+          sudo /usr/bin/python3 -m unittest discover -s linux/testes -p 'test_pasta_laudos.py' -v 2>&1 | tee saida.txt
+          ! grep -q skipped saida.txt
+
   # Só leitura: o build roda o código do PR (live-build num container privilegiado).
   build:
     name: Gerar a ISO do BB Diag

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # BB Diag (Linux Live)
 # Testes de GPU, bateria, fonte (carga + sensores), CPU/RAM, saúde do disco e laudo do equipamento.
-# Os laudos vão para <pendrive>/Laudos quando há partição gravável, senão para /tmp/Laudos.
+# Os laudos vão para a pasta Laudos do disco USB. Sem disco USB gravável, ficam na memória, com aviso.
 set -uo pipefail
 
 VERDE=$'\e[32m'; AMARELO=$'\e[33m'; VERMELHO=$'\e[31m'; NEGRITO=$'\e[1m'; FIM=$'\e[0m'
@@ -15,34 +15,16 @@ source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/saude-disco.sh"
 source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/laudo.sh"
 # shellcheck source=../lib/bb-diag/historico-uso.sh
 source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/historico-uso.sh"
+# shellcheck source=../lib/bb-diag/pasta-laudos.sh
+source "$(dirname "$(readlink -f "$0")")/../lib/bb-diag/pasta-laudos.sh"
 
-pasta_laudos() {
-  local alvo="" part fstype disco tran mp
-  # Procura uma partição de pendrive USB gravável (ex.: a exFAT do Ventoy)
-  while read -r part fstype; do
-    [[ "$fstype" =~ ^(exfat|vfat|ntfs)$ ]] || continue
-    disco=$(lsblk -no PKNAME "/dev/$part" 2>/dev/null | head -1)
-    tran=$(lsblk -dno TRAN "/dev/$disco" 2>/dev/null)
-    [[ "$tran" == "usb" ]] || continue
-    mp=$(findmnt -n -o TARGET "/dev/$part" 2>/dev/null | head -1)
-    if [[ -z "$mp" ]]; then
-      mp="/mnt/benchboot-$part"; mkdir -p "$mp"
-      mount "/dev/$part" "$mp" 2>/dev/null || continue
-    fi
-    if touch "$mp/.benchboot-teste" 2>/dev/null; then
-      rm -f "$mp/.benchboot-teste"; alvo="$mp/Laudos"; break
-    fi
-  done < <(lsblk -rno NAME,FSTYPE,TYPE | awk '$3=="part" && $2!="" {print $1, $2}')
-  [[ -n "$alvo" ]] || alvo="/tmp/Laudos"
-  mkdir -p "$alvo"; echo "$alvo"
-}
-
-LAUDOS="$(pasta_laudos)"
+laudos_atualizar
 MODELO="$(cat /sys/class/dmi/id/product_name 2>/dev/null | tr -c '[:alnum:]-' '_' | sed 's/_*$//')"
 # Com segundos: dois laudos feitos no mesmo minuto não podem ter o mesmo nome.
 CARIMBO() { date +%Y%m%d_%H%M%S; }
 
-pausa() { echo; read -rp "Enter para voltar ao menu..." _; }
+# Grava no disco o que ainda está em cache: o técnico pode desligar o PC logo depois do teste.
+pausa() { sync -f "$LAUDOS"; echo; read -rp "Enter para voltar ao menu..." _; }
 
 cabecalho() {
   echo "${NEGRITO}BB DIAG${FIM}  -  $(date '+%d/%m/%Y %H:%M')"
@@ -200,7 +182,8 @@ TXT
 
 # ---------------------------------------------------------------- menu
 while true; do
-  clear; cabecalho
+  laudos_atualizar
+  clear; cabecalho; laudos_aviso
   cat <<MENU
   1) Inventário do equipamento (laudo)
   2) Bateria: laudo de saúde
@@ -228,6 +211,6 @@ MENU
     9) abrir_pasta "$LAUDOS" "${SUDO_USER:-tecnico}" || pausa ;;
     10) disco_saude; pausa ;;
     11) historico_uso "$LAUDOS" "HistoricoDeUso_${MODELO}_$(CARIMBO)"; pausa ;;
-    0) exit 0 ;;
+    0) if laudos_pode_sair; then exit 0; fi ;;
   esac
 done
