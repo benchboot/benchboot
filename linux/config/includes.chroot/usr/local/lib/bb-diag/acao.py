@@ -9,8 +9,8 @@ um objeto JSON por linha:
   laudo     arquivo
   pasta     caminho, na_memoria
   hora      local, utc (a BIOS lida das duas formas), situacao
-  medida    nome, valor, unidade
-  veredito  peca, resultado, motivo
+  medida    peca, nome, valor, unidade (peca e unidade são opcionais)
+  veredito  peca, resultado, motivo, outros (demais motivos, um por linha), local (pc ou usb, só em disco)
   erro      mensagem
   fim       estado (concluido, falhou ou interrompido), codigo
 
@@ -41,6 +41,7 @@ ACOES = {
     "hora": (False, False),
     "acertar-hora": (False, False),
     "inventario": (False, False),
+    "laudo-completo": (False, False),
     "bateria": (False, False),
     "bateria-descarga": (True, False),
     "video": (False, False),

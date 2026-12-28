@@ -32,11 +32,27 @@ PC pode estar errado e guarda a hora local no Windows e UTC no Linux. O laudo di
 conferida e o que a BIOS marcava. O acerto vale até desligar e não muda o relógio da BIOS. A opção
 `h` do menu repete a conferência.
 
+## A janela
+
+A janela mostra o mesmo resultado dos laudos: ao abrir, verifica discos, bateria e vídeo, junta o
+inventário e diz o que trocar. Ela só lê. Está no menu de aplicativos, em **BB Diag (janela)**; o
+atalho da área de trabalho continua abrindo o menu de terminal, que também é a reserva se a janela
+não puder abrir.
+
+- Antes da primeira verificação, a janela pede a mesma conferência de data e hora do menu.
+- Peça ausente ou que não respondeu aparece como não avaliada, nunca como boa.
+- Os testes com carga (GPU, CPU, memória e fonte) ainda são feitos pelo menu de terminal.
+- **Salvar laudo completo** junta num arquivo só os laudos feitos desde que o BB Diag iniciou.
+- Teclado: Alt+1 a Alt+6 trocam de tela, F5 verifica de novo, Esc volta.
+- Com o sistema em português, a janela fica em português; em qualquer outra língua, em inglês. Os
+  laudos em arquivo continuam em português.
+
 ## Como o programa é dividido
 
 | Parte | Roda como | O que faz |
 | --- | --- | --- |
 | `bin/bb-diag` | usuário da área de trabalho | menu de terminal |
+| `bin/bb-diag-janela`, `lib/bb-diag/janela/` | usuário da área de trabalho | a janela, em Python e GTK 4, desenhada pela CPU para não depender da placa em teste |
 | `lib/bb-diag/acao.py` | root | aceita só as ações da lista dele, com a duração conferida, e para o teste inteiro quando pedido |
 | `lib/bb-diag/testes.sh` | root, chamado só pelo `acao.py` | os testes; os programas gráficos voltam a rodar como o usuário |
 
@@ -153,6 +169,9 @@ SVGs, o texto em Manrope já está em curvas, então nenhuma fonte precisa ser i
 ```bash
 sudo apt install jq ntfs-3g python3-libevtx python3-libregf
 python3 -m unittest discover -s linux/testes -v
+# a janela de verdade, com um ajudante de exemplo (sem GTK 4 ou sem tela, o comando acima pula)
+sudo apt install xvfb python3-gi gir1.2-gtk-4.0 librsvg2-common
+xvfb-run -a /usr/bin/python3 -m unittest discover -s linux/testes -p 'test_janela_gtk.py' -v
 # leitura de uma partição NTFS de verdade, numa imagem temporária (precisa de root)
 sudo python3 -m unittest discover -s linux/testes -p 'test_historico_uso_coleta.py' -v
 ```

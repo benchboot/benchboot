@@ -67,6 +67,15 @@ jobs:
             linux/config/includes.chroot/usr/local/bin/bb-diag
       - name: Testar os scripts do BB Diag
         run: python3 -m unittest discover -s linux/testes -v
+      # Abre a janela de verdade, com um ajudante de exemplo, numa tela virtual do tamanho mínimo.
+      - name: Testar a janela do BB Diag
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth python3-gi gir1.2-gtk-4.0 librsvg2-common
+          xvfb-run -a -s '-screen 0 1024x768x24' \
+            /usr/bin/python3 -m unittest discover -s linux/testes -p 'test_janela_gtk.py' -v 2>&1 | tee saida.txt
+          ! grep -q skipped saida.txt
       # Precisa de root para montar uma imagem NTFS e conferir que nenhum byte dela muda.
       - name: Testar a leitura sem gravação do Histórico de Uso
         run: |
