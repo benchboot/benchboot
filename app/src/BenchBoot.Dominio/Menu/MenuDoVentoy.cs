@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Unicode;
 using BenchBoot.Dominio.Catalogo;
 using BenchBoot.Dominio.Comum;
 
@@ -13,17 +12,35 @@ public static class MenuDoVentoy
 {
     public const int TempoMaximoEmSegundos = 3600;
 
+    private const string PrefixoDoBbLive = "BB-Live";
+
     private static readonly JsonSerializerOptions Formato = new()
     {
         WriteIndented = true,
         IndentSize = 2,
-        // Acentos saem legíveis; aspas e < > continuam escapados.
-        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
+        // O Ventoy não entende \uXXXX: "Memtest86+" apareceria como "Memtest86\u002B".
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    public static Resultado<string> Gerar(IReadOnlyCollection<ItemDoMenu> itens, OpcoesDoMenu opcoes)
+    /// <summary>Pasta do tema no pendrive, dentro de <c>ventoy/</c>.</summary>
+    public const string PastaDoTema = "ventoy/benchboot";
+
+    // Nome do arquivo -> ícone do tema (ventoy/ventoy/benchboot/icons). Sem ícone próprio, vale o genérico.
+    private static readonly (string Prefixo, string Icone)[] Icones =
+    [
+        (PrefixoDoBbLive, "bb-live"),
+        ("BB-Diag", "bb-diag"),
+        ("Windows", "windows"),
+        ("rescuezilla", "resgate"),
+        ("mt86plus", "memoria"),
+        ("memtest", "memoria"),
+        ("clonezilla", "clonar"),
+        ("gparted", "particoes"),
+    ];
+
+    public static Resultado<string> Gerar(IReadOnlyCollection<IsoDoCatalogo> isos, OpcoesDoMenu opcoes)
     {
-        if (itens.Count == 0)
+        if (isos.Count == 0)
         {
             return Resultado.Falhou<string>("menu.vazio", Textos.MenuVazio);
         }
@@ -33,27 +50,34 @@ public static class MenuDoVentoy
             return Resultado.Falhou<string>("menu.tempo-invalido", Textos.MenuTempoInvalido);
         }
 
-        var ordenados = itens.OrderBy(i => OrdemDoGrupo(i.Iso.Grupo)).ToList();
-        var padrao = opcoes.ArquivoPadrao ?? ordenados[0].Iso.Arquivo;
-        if (!ordenados.Any(i => string.Equals(i.Iso.Arquivo, padrao, StringComparison.OrdinalIgnoreCase)))
+        var padrao = opcoes.ArquivoPadrao ?? Padrao(isos).Arquivo;
+        if (!isos.Any(i => string.Equals(i.Arquivo, padrao, StringComparison.OrdinalIgnoreCase)))
         {
             return Resultado.Falhou<string>("menu.padrao-fora-do-menu", Textos.MenuPadraoForaDoMenu(padrao));
         }
 
+        var ordenadas = Ordenar(isos);
         var json = new JsonObject
         {
             ["control"] = Controles(opcoes.TempoEmSegundos, padrao),
-            ["menu_alias"] = Apelidos(ordenados),
-            ["menu_class"] = Classes(ordenados),
+            ["theme"] = Tema(),
+            ["menu_alias"] = Apelidos(ordenadas),
+            ["menu_class"] = Classes(ordenadas),
         };
         return Resultado.Sucedeu(json.ToJsonString(Formato));
     }
 
-    /// <summary>As ISOs na ordem em que aparecem no menu de boot.</summary>
+    /// <summary>As ISOs na ordem em que o Ventoy as mostra: pelo nome do arquivo, sem diferenciar maiúsculas.</summary>
     public static IReadOnlyList<IsoDoCatalogo> Ordenar(IEnumerable<IsoDoCatalogo> isos) =>
-        [.. isos.OrderBy(i => OrdemDoGrupo(i.Grupo))];
+        [.. isos.OrderBy(i => i.Arquivo, StringComparer.OrdinalIgnoreCase)];
 
-    // BenchBoot (WinPE, Linux) primeiro, depois instalar Windows, depois ferramentas de terceiros.
+    /// <summary>A ISO que abre sozinha: o BB Live; sem ele, a primeira do BenchBoot, do Windows ou de terceiros.</summary>
+    public static IsoDoCatalogo Padrao(IEnumerable<IsoDoCatalogo> isos) =>
+        Ordenar(isos)
+            .OrderBy(i => i.Arquivo.StartsWith(PrefixoDoBbLive, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+            .ThenBy(i => OrdemDoGrupo(i.Grupo))
+            .First();
+
     private static int OrdemDoGrupo(GrupoDeIso grupo) => grupo switch
     {
         GrupoDeIso.BenchBoot => 0,
@@ -75,24 +99,47 @@ public static class MenuDoVentoy
 
         controles.Add(Controle("VTOY_DEFAULT_IMAGE", Caminho(padrao)));
         controles.Add(Controle("VTOY_FILT_DOT_UNDERSCORE_FILE", "1"));
+        // Sem isto, o Ventoy para em "Boot in normal mode" e a ISO padrão não abre sozinha.
+        controles.Add(Controle("VTOY_SECONDARY_BOOT_MENU", "0"));
+        controles.Add(Controle("VTOY_MENU_LANGUAGE", IdiomaDoVentoy()));
         return controles;
     }
 
-    private static JsonArray Apelidos(List<ItemDoMenu> itens) =>
-        [.. itens.Select((item, i) => new JsonObject
+    // O mesmo idioma dos textos do app.
+    private static string IdiomaDoVentoy() => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName switch
+    {
+        "pt" => "pt_BR",
+        "es" => "es_ES",
+        _ => "en_US",
+    };
+
+    private static JsonObject Tema() => new()
+    {
+        ["file"] = $"/{PastaDoTema}/theme.txt",
+        // O Ventoy usa a primeira resolução que a tela aceitar.
+        ["gfxmode"] = "1920x1080,1366x768,1280x720,1024x768,auto",
+        ["ventoy_left"] = "8%",
+        ["ventoy_top"] = "100%-30",
+        ["ventoy_color"] = "#6E6B66",
+        ["fonts"] = new JsonArray($"/{PastaDoTema}/manrope-22.pf2", $"/{PastaDoTema}/manrope-14.pf2"),
+    };
+
+    private static JsonArray Apelidos(IReadOnlyList<IsoDoCatalogo> isos) =>
+        [.. isos.Select(iso => new JsonObject
         {
-            ["image"] = Caminho(item.Iso.Arquivo),
-            ["alias"] = $"{i + 1}. {TextoDeUmaLinha(item.Iso.Nome)}",
+            ["image"] = Caminho(iso.Arquivo),
+            ["alias"] = TextoDeUmaLinha(iso.Nome),
         })];
 
-    private static JsonArray Classes(List<ItemDoMenu> itens) =>
-        [.. itens
-            .Where(i => !string.IsNullOrWhiteSpace(i.ClasseDoTema))
-            .Select(i => new JsonObject
+    private static JsonArray Classes(IReadOnlyList<IsoDoCatalogo> isos) =>
+        [.. from iso in isos
+            let icone = Icones.FirstOrDefault(i => iso.Arquivo.StartsWith(i.Prefixo, StringComparison.OrdinalIgnoreCase)).Icone
+            where icone is not null
+            select new JsonObject
             {
-                ["key"] = SemExtensao(i.Iso.Arquivo),
-                ["class"] = i.ClasseDoTema,
-            })];
+                ["key"] = SemExtensao(iso.Arquivo),
+                ["class"] = icone,
+            }];
 
     private static JsonObject Controle(string chave, string valor) => new() { [chave] = valor };
 

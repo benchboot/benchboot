@@ -1,6 +1,7 @@
 using BenchBoot.Aplicacao.Gravacao;
 using BenchBoot.Dominio.Catalogo;
 using BenchBoot.Dominio.Comum;
+using BenchBoot.Dominio.Menu;
 using BenchBoot.Dominio.Montagem;
 
 namespace BenchBoot.Infraestrutura.Gravacao;
@@ -10,7 +11,7 @@ public sealed record VolumeDaUnidade(long BytesLivres, string Rotulo);
 
 /// <summary>
 /// Arquivos na raiz do pendrive. Só grava nomes conhecidos (ISOs com nome seguro, o menu, o
-/// registro e a pasta de laudos), e nunca fora da unidade.
+/// registro, o tema e a pasta de laudos), e nunca fora da unidade.
 /// </summary>
 public sealed class ArquivosDoPendrive(Func<char, string> raizDaUnidade, Func<string, VolumeDaUnidade> volume)
     : IArquivosDoPendrive
@@ -21,6 +22,7 @@ public sealed class ArquivosDoPendrive(Func<char, string> raizDaUnidade, Func<st
     /// <summary>Arquivo vazio que faz o Ventoy ignorar pastas de dados ao procurar imagens.</summary>
     public const string ArquivoIgnorarDoVentoy = ".ventoyignore";
 
+    private const string PrefixoDoTema = "tema/";
     private const string SufixoParcial = ".parcial";
     private const int TamanhoDoBloco = 4 * 1024 * 1024;
 
@@ -115,6 +117,20 @@ public sealed class ArquivosDoPendrive(Func<char, string> raizDaUnidade, Func<st
             File.WriteAllText(destino, conteudo);
         });
     }
+
+    public Resultado GravarTema(char letra) => Gravar(letra, MenuDoVentoy.PastaDoTema, () =>
+    {
+        var app = typeof(ArquivosDoPendrive).Assembly;
+        var pasta = Path.Join(raizDaUnidade(letra), MenuDoVentoy.PastaDoTema.Replace('/', Path.DirectorySeparatorChar));
+        foreach (var nome in app.GetManifestResourceNames().Where(n => n.StartsWith(PrefixoDoTema, StringComparison.Ordinal)))
+        {
+            var destino = Path.Join(pasta, nome[PrefixoDoTema.Length..].Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(destino)!);
+            using var origem = app.GetManifestResourceStream(nome)!;
+            using var escrita = File.Create(destino);
+            origem.CopyTo(escrita);
+        }
+    });
 
     public Resultado CriarPasta(char letra, string pasta)
     {

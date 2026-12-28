@@ -20,10 +20,10 @@ Na primeira inicialização com Secure Boot, o Ventoy pede para registrar a chav
 
 ## `ventoy.json`
 
-Define nomes amigáveis no menu e a ordem dos itens.
+Define os nomes no menu, o tema e a ISO que abre sozinha. A ordem é a do nome do arquivo.
 
 ## Tema BenchBoot
 
-`ventoy/theme/` tem o fundo, o logo, as fontes e os ícones do menu. As imagens saem dos SVGs
+`ventoy/benchboot/` tem o fundo, o logo, as fontes e os ícones do menu. As imagens saem dos SVGs
 de `marca/`, com `./ventoy/marca/gerar-tema.sh`. Os ícones são desenhos próprios, sem
-logotipos de terceiros. O `ventoy.json` ainda não liga o tema.
+logotipos de terceiros. O BB Maker leva a pasta dentro do app e a grava no pendrive.
