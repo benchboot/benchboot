@@ -214,7 +214,7 @@ class TestJanela(TestFluxo):
         self.assertEqual(res.returncode, 0)
         self.assertEqual((self.pasta / "lida").read_text(encoding="utf-8").strip(), chave)
         for texto in (res.stdout, res.stderr, self.chamadas(), (self.pasta / "processos").read_text(encoding="utf-8")):
-            self.assertFalse(grupo in texto)
+            self.assertNotIn(grupo, texto)
 
     def test_chave_errada_pede_de_novo(self):
         self.falso("cryptsetup", f'[[ $(grep -c "^cryptsetup" "{self.pasta}/chamadas") -ge 2 ]]')
