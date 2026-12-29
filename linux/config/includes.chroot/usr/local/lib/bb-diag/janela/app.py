@@ -58,7 +58,7 @@ class Janela(Gtk.ApplicationWindow):
         self.teste, self.vivo, self.minutos = None, None, {acao: padrao for acao, (_, padrao) in modelo.CARGAS.items()}
         self.sensores, self.leituras, self.sensores_falhou = None, None, False
         self.retomada, self.retomada_vista = None, False
-        self.historico, self.erro_chave = None, ""
+        self.historico, self.erro_chave, self.volta_do_laudo = None, "", "laudos"
         self.rolagem = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True)
         self.set_child(caixa(self._lateral(), self.rolagem, vertical=False))
         self._atalhos()
@@ -291,6 +291,7 @@ class Janela(Gtk.ApplicationWindow):
             self.aviso_chave.set_label(self.erro_chave)   # sem refazer a tela: o técnico corrige o que digitou
             self.aviso_chave.set_visible(True)
             campo.grab_focus()
+            campo.set_position(-1)   # o foco seleciona tudo, e a próxima tecla apagaria os 48 dígitos
             return
         campo.set_text("")
         self._responder_chave(f"chave {chave}")
@@ -332,7 +333,7 @@ class Janela(Gtk.ApplicationWindow):
 
     def voltar(self):
         if self.laudo_aberto:
-            self.laudo_aberto = None
+            self.laudo_aberto, self.secao = None, self.volta_do_laudo
             self.mostrar()
         elif self.teste and self.secao == modelo.CARGAS[self.teste.acao][0]:
             self.parar_teste()
@@ -340,6 +341,8 @@ class Janela(Gtk.ApplicationWindow):
             self.ir("inicio")
 
     def abrir_laudo(self, caminho):
+        # Só o relatório volta para onde foi aberto: é lá que está o resto da leitura.
+        self.volta_do_laudo = "historico" if self.secao == "historico" else "laudos"
         self.secao, self.laudo_aberto = "laudos", Path(caminho)
         self.mostrar()
 
@@ -604,14 +607,16 @@ class Janela(Gtk.ApplicationWindow):
 
     def _historico_fim(self):
         t, h = self.t, self.historico
-        if h.leituras:
+        if h.estado == "interrompido":
+            topo = self._cabecalho(t("historico_parado"), t("historico_parado_parte" if h.leituras else "historico_parado_texto"))
+        elif h.leituras:
             topo = self._cabecalho(t("historico_lido"), t("historico_salvo"))
-        elif h.estado == "interrompido":
-            topo = self._cabecalho(t("historico_parado"), t("historico_parado_texto"))
         else:
             sem_disco = not [d for d in h.discos.values() if d["situacao"] != "usb"]
             topo = self._cabecalho(t("historico_nada"), h.motivo or t("historico_sem_disco" if sem_disco else "historico_nada_texto"))
         tela = caixa(self._aviso_memoria(), topo, espaco=24)
+        for particao, motivo in h.falhas.items() if h.leituras else ():
+            tela.append(caixa(icones.do_tom("ruim"), texto(f"{particao}: {motivo}", "forte", hexpand=True), vertical=False, espaco=10))
         for leitura in h.leituras:
             tela.append(self._leitura(leitura))
         if h.discos:

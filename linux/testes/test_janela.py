@@ -314,6 +314,8 @@ class TestHistorico(unittest.TestCase):
         h = modelo.Historico()
         h.receber({"evento": "uso-disco", "disco": "sda", "nome": "X", "situacao": "falhou", "motivo": "não pegou"})
         self.assertEqual((h.bloqueados, h.etapas["bloquear"]), ([], ("falhou", "não pegou")))
+        h.receber(self.etapa("relatorio", "falhou", "sem espaço"))
+        self.assertEqual(h.falhas, {"sda3": "sem espaço"})
         h.receber({"evento": "uso-disco", "disco": "sdb", "nome": "Y", "situacao": "usb"})
         self.assertEqual((h.bloqueados, h.etapas["bloquear"][0]), ([], "falhou"))
 

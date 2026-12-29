@@ -213,8 +213,10 @@ class TestJanela(TestFluxo):
         res = self.rodar("uso_abrir_bitlocker sda3", f"chave {chave}\n")
         self.assertEqual(res.returncode, 0)
         self.assertEqual((self.pasta / "lida").read_text(encoding="utf-8").strip(), chave)
-        for texto in (res.stdout, res.stderr, self.chamadas(), (self.pasta / "processos").read_text(encoding="utf-8")):
-            self.assertNotIn(grupo, texto)
+        lugares = {"saída": res.stdout, "erros": res.stderr, "chamadas": self.chamadas(),
+                   "processos": (self.pasta / "processos").read_text(encoding="utf-8")}
+        # Se falhar, diz só o lugar: a lista de processos não deve ir para o log do CI, que é público.
+        self.assertEqual([lugar for lugar, texto in lugares.items() if grupo in texto], [])
 
     def test_chave_errada_pede_de_novo(self):
         self.falso("cryptsetup", f'[[ $(grep -c "^cryptsetup" "{self.pasta}/chamadas") -ge 2 ]]')

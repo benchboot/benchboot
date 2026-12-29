@@ -93,6 +93,11 @@ if sys.argv[2] == "historico-janela":
     for nome in ("abrir", "copiar", "relatorio"):
         etapa(nome, "feito")
     dizer(evento="uso-leitura", particao="sda3", pasta="PASTA", relatorio="sim")
+    if pathlib.Path("PASTA/segunda").exists():
+        dizer(evento="uso-chave", particao="sda4", motivo="")
+        sys.stdin.read()
+        print(json.dumps({"evento": "fim", "estado": "interrompido", "codigo": 0}))
+        sys.exit()
 for evento in eventos.get(sys.argv[2], []):
     print(json.dumps(evento))
 print(json.dumps({"evento": "fim", "estado": "concluido", "codigo": 0}))
@@ -416,6 +421,7 @@ class TestJanelaAberta(unittest.TestCase):
         campo = self.digitar_chave(janela, "135795")
         self.assertIn("A chave tem 48 dígitos, e você digitou 6.", self.textos(janela))
         self.assertEqual((campo.get_text(), self.respostas()), ("135795", []), "o que foi digitado fica para corrigir")
+        self.assertEqual((campo.get_selection_bounds(), campo.get_position()), ((), 6), "a próxima tecla não apaga a chave")
         self.digitar_chave(janela, "000011" * 8)
         self.esperar(lambda: janela.historico.pergunta and janela.historico.pergunta["motivo"])
         self.assertIn("A partição não abriu com essa chave.", self.textos(janela))
@@ -427,6 +433,9 @@ class TestJanelaAberta(unittest.TestCase):
         for esperado in ("Windows em sda3", "20/12/2026 08:14", "Aviso de exemplo", "sda1: vfat, não é do Windows", "sda3: lida"):
             self.assertIn(esperado, textos)
         self.assertNotIn("135795", " ".join(textos))
+        self.botao(janela, janela.t("historico_relatorio")).emit("clicked")
+        self.teclar(janela, "Escape")
+        self.assertEqual(janela.secao, "historico")
         self.assertLessEqual(janela.measure(Gtk.Orientation.HORIZONTAL, -1)[0], 1024)
 
     def test_historico_sem_a_chave_e_parado(self):
@@ -438,6 +447,18 @@ class TestJanelaAberta(unittest.TestCase):
             self.assertIn(janela.t(titulo), self.textos(janela))
             self.assertIn(janela.t("uso_bloqueado", nomes="sda"), self.textos(janela))
             (self.pasta / "respostas").unlink()
+
+    def test_historico_parado_depois_da_primeira_particao_nao_diz_que_terminou(self):
+        (self.pasta / "segunda").touch()
+        janela = self.esperando_chave()
+        self.digitar_chave(janela, "135795" * 8)
+        self.esperar(lambda: janela.historico.leituras and janela.historico.pergunta)
+        self.botao(janela, janela.t("parar_leitura")).emit("clicked")
+        self.esperar(lambda: not janela.ocupado)
+        textos = self.textos(janela)
+        self.assertIn(janela.t("historico_parado"), textos)
+        self.assertNotIn(janela.t("historico_lido"), textos)
+        self.assertIn("Windows em sda3", textos)
 
     def test_historico_sem_bloqueio_diz_o_motivo(self):
         (self.pasta / "sem-bloqueio").touch()

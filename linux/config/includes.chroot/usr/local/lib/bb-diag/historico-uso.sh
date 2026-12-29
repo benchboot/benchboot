@@ -210,7 +210,7 @@ uso_ler_particao() (
   # O nome definitivo só aparece com tudo gravado e conferido: uma pasta pela metade não passa por completa.
   if ! { mkdir -p "$parcial" && cp -r "$trabalho/registros" "$trabalho/SHA256.txt" "$parcial/" &&
          cp -r "$trabalho/saida/." "$parcial/" && sync -f "$parcial" && (cd "$parcial" && sha256sum --quiet -c SHA256.txt) &&
-         mv -T "$parcial" "$final"; }; then
+         mv -T "$parcial" "$final"; } 2>/dev/null; then
     rm -rf "${parcial:?}"
     uso_falhou relatorio "Falha ao gravar em $final. Confira o espaço livre no pendrive." \
                          "Failed to write to $final. Check the free space on the USB drive."

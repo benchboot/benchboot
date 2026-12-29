@@ -190,15 +190,10 @@ class Historico:
     ETAPAS = ("bloquear", "abrir", "copiar", "relatorio")
 
     def __init__(self):
-        self.discos, self.leituras, self.motivos = {}, [], {}
+        self.discos, self.leituras, self.motivos, self.falhas = {}, [], {}, {}
         self.particao, self.pergunta, self.parando = None, None, False
         self.estado, self.motivo = None, ""
-        self._recomecar("bloquear")
-
-    def _recomecar(self, primeira):
-        posicao = self.ETAPAS.index(primeira)
-        anteriores = {nome: self.etapas[nome] for nome in self.ETAPAS[:posicao]}
-        self.etapas = {**anteriores, **{nome: ("espera", "") for nome in self.ETAPAS[posicao:]}}
+        self.etapas = {nome: ("espera", "") for nome in self.ETAPAS}
 
     def receber(self, evento):
         """Devolve True quando a tela muda."""
@@ -207,21 +202,23 @@ class Historico:
             self.discos[evento["disco"]] = evento
             if evento["situacao"] == "usb":
                 return True
-            self._recomecar("bloquear")
             situacao = {"bloqueando": "fazendo", "bloqueado": "feito"}.get(evento["situacao"], "falhou")
             self.etapas["bloquear"] = (situacao, evento.get("motivo", ""))
         elif tipo == "uso-etapa":
             self.pergunta = None
             if evento["particao"] != self.particao:
                 self.particao = evento["particao"]
-                self._recomecar("abrir")
+                self.etapas.update({nome: ("espera", "") for nome in self.ETAPAS[1:]})
             self.etapas[evento["etapa"]] = (evento["situacao"], evento["motivo"])
             if evento["situacao"] in ("falhou", "pulado"):
                 self.motivos[self.particao] = evento["motivo"]
+            if evento["situacao"] == "falhou":
+                self.falhas[self.particao] = evento["motivo"]
         elif tipo == "uso-chave":
             self.pergunta = evento
         elif tipo == "uso-leitura":
             self.leituras.append(evento)
+            self.falhas.pop(evento["particao"], None)   # sem relatório, a própria leitura diz
         else:
             return False
         return True
