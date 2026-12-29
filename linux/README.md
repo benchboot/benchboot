@@ -48,7 +48,9 @@ não puder abrir.
   tensão só vale quando o sensor traz o nome da linha (+12V, +5V, +3.3V).
 - Sensores mostra as mesmas leituras, sem carga, enquanto a tela está aberta.
 - **Salvar laudo completo** junta num arquivo só os laudos feitos desde que o BB Diag iniciou.
-- Teclado: Alt+1 a Alt+9 trocam de tela, F5 verifica de novo, Esc volta.
+- **Histórico de Uso** mostra cada etapa da leitura: o bloqueio de gravação aparece antes do campo da
+  chave do BitLocker. Se o bloqueio falhar, nada é aberto e a tela diz o motivo.
+- Teclado: Alt+1 a Alt+9 e Alt+0 trocam de tela, F5 verifica de novo, Esc volta.
 - Com o sistema em português, a janela fica em português; em qualquer outra língua, em inglês. Os
   laudos em arquivo continuam em português.
 
@@ -127,7 +129,8 @@ sem gravar no disco. Use só em equipamento seu ou com autorização do dono.
 1. Bloqueia a gravação no disco interno e em todas as partições, e confere. Se o bloqueio falhar,
    ou se o disco já estiver aberto, para sem ler nada.
 2. Abre cada partição do Windows só para leitura. Com BitLocker, pede a chave de recuperação e
-   não a guarda.
+   não a guarda. Na janela, a chave vai da tela ao `cryptsetup` só pela entrada dos programas: não passa
+   por parâmetro, arquivo nem evento. Um número digitado errado é apontado antes da tentativa.
 3. Copia os registros de eventos (`System`, `Security`, redes e Wi-Fi) e os arquivos `SYSTEM` e
    `SOFTWARE` do registro do Windows. Nenhum documento é copiado.
 4. Fecha o disco e monta o relatório como usuário sem privilégios.
@@ -140,6 +143,9 @@ A pasta `HistoricoDeUso_<modelo>_<data>_<partição>`, dentro de `Laudos`, tem:
 | `linha-do-tempo.csv` | todos os eventos de ligar, desligar, suspender e entrar na sessão |
 | `registros/` | cópia dos arquivos lidos e dados da leitura (`coleta.txt`) |
 | `SHA256.txt` | SHA-256 de cada arquivo da pasta |
+
+O menu de terminal e a janela fazem a mesma leitura e gravam a mesma pasta. Enquanto ela é gravada, o nome
+termina em `.parcial`; parar a leitura fecha a partição e apaga o que ficou pela metade.
 
 A pasta traz nomes de usuários, do PC e de redes. Guarde como dado pessoal e apague quando não
 precisar mais.

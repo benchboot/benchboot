@@ -172,5 +172,57 @@ class TestExecucao(unittest.TestCase):
         self.assertFalse(vivo(pid))
 
 
+CHAVE = "-".join(["135795"] * 8)
+PERGUNTA = """pergunta() { echo "$BB_DIAG_MARCA"'{"evento":"uso-chave","particao":"sda3","motivo":""}'; }; """
+
+
+class TestChave(unittest.TestCase):
+    """A chave do BitLocker chega pela entrada, só quando a leitura a pede."""
+
+    def rodar(self, script, *linhas, ao_parar="true"):
+        codigo = RODAR.replace("True).rodar()", f"False, ['/bin/bash', '-c', {ao_parar!r}]).rodar()")
+        with subprocess.Popen([sys.executable, "-c", codigo, str(ACAO), PERGUNTA + script, "sim"],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as processo:
+            lidos = []
+            for linha in linhas:
+                for saida in processo.stdout:
+                    lidos.append(json.loads(saida))
+                    if lidos[-1]["evento"] == "uso-chave":
+                        break
+                processo.stdin.write(linha)
+                processo.stdin.flush()
+            lidos += eventos(processo.stdout.read())
+            return lidos
+
+    def test_entrega_a_chave_e_nao_a_repete_em_evento_nenhum(self):
+        lidos = self.rodar('pergunta; read -r r; [[ "$r" == "chave 135795-"* ]] && echo certa; pergunta; read -r r; echo "$r"',
+                           f"chave {CHAVE}\n", "pular\n")
+        self.assertEqual([e["linha"] for e in lidos if e["evento"] == "texto"], ["certa", "pular"])
+        self.assertNotIn("135795", json.dumps(lidos))
+
+    def test_chave_fora_do_formato_nao_chega_a_leitura(self):
+        ruins = [f"chave {c}\n" for c in ("123", CHAVE + "0", CHAVE.replace("-", ""), "$(id)")]
+        lidos = self.rodar('pergunta; read -r r; echo "$r"', *ruins, "pular\n")
+        self.assertEqual([e["linha"] for e in lidos if e["evento"] == "texto"], ["pular"])
+        self.assertEqual(sum(e["evento"] == "uso-chave" and bool(e["motivo"]) for e in lidos), len(ruins))
+
+    def test_resposta_sem_pergunta_e_descartada(self):
+        # A primeira linha traz duas respostas: só a que foi pedida vale.
+        lidos = self.rodar('pergunta; read -r r; echo "$r"; read -rt 0.5 r || echo nada', f"pular\nchave {CHAVE}\n")
+        self.assertEqual([e["linha"] for e in lidos if e["evento"] == "texto"], ["pular", "nada"])
+
+    def test_parar_a_leitura_fecha_o_que_ficou_aberto(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            lidos = self.rodar(f'trap "echo morreu >> {pasta}/ordem" EXIT; pergunta; read -r r', "parar\n",
+                               ao_parar=f"echo fechou >> {pasta}/ordem")
+            self.assertEqual(lidos[-1]["estado"], "interrompido")
+            self.assertEqual((Path(pasta) / "ordem").read_text(encoding="utf-8"), "morreu\nfechou\n")
+
+    def test_leitura_que_termina_nao_precisa_fechar(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            self.rodar("true", ao_parar=f"touch {pasta}/fechou")
+            self.assertEqual(list(Path(pasta).iterdir()), [])
+
+
 if __name__ == "__main__":
     unittest.main()

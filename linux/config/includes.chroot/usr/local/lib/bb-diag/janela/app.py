@@ -15,7 +15,7 @@ from . import icones, modelo  # noqa: E402
 from .ajudante import Ajudante  # noqa: E402
 from .textos import Textos, idioma  # noqa: E402
 
-SECOES = ("inicio", "discos", "bateria", "video", "cpu", "fonte", "sensores", "inventario", "laudos")
+SECOES = ("inicio", "discos", "bateria", "video", "cpu", "fonte", "sensores", "historico", "inventario", "laudos")
 LEITURAS = {   # o que cada teste mostra além das temperaturas: (campo, unidade)
     "cpu-memoria": (("erros_cpu", ""), ("erros_memoria", "")), "video-carga": (),
     "fonte": (("v12", " V"), ("v5", " V"), ("v33", " V")),
@@ -58,6 +58,7 @@ class Janela(Gtk.ApplicationWindow):
         self.teste, self.vivo, self.minutos = None, None, {acao: padrao for acao, (_, padrao) in modelo.CARGAS.items()}
         self.sensores, self.leituras, self.sensores_falhou = None, None, False
         self.retomada, self.retomada_vista = None, False
+        self.historico, self.erro_chave = None, ""
         self.rolagem = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True)
         self.set_child(caixa(self._lateral(), self.rolagem, vertical=False))
         self._atalhos()
@@ -90,7 +91,7 @@ class Janela(Gtk.ApplicationWindow):
             teclas.add_shortcut(Gtk.Shortcut(trigger=Gtk.ShortcutTrigger.parse_string(tecla),
                                              action=Gtk.CallbackAction.new(lambda *_: funcao() or True)))
         for numero, nome in enumerate(SECOES, 1):
-            ligar(f"<Alt>{numero}", lambda n=nome: self.ir(n) or self.botoes[n].grab_focus())
+            ligar(f"<Alt>{numero % 10}", lambda n=nome: self.ir(n) or self.botoes[n].grab_focus())
         ligar("F5", self.verificar)
         ligar("Escape", self.voltar)
         self.add_controller(teclas)
@@ -260,6 +261,45 @@ class Janela(Gtk.ApplicationWindow):
             self.ajudante.parar()
             self.mostrar()
 
+    # ------------------------------------------------------------ histórico de uso
+    def ler_historico(self):
+        if self.ocupado:
+            return
+        historico = self.historico = modelo.Historico()
+        self.ocupado, self.recado, self.erro_chave = True, "", ""
+
+        def receber(evento):
+            if historico.receber(evento) and self.secao in ("historico", "inicio") and not self.laudo_aberto:
+                self.mostrar()
+
+        def terminou(estado, motivo):
+            historico.terminar(estado, motivo)
+            self.ocupado = False
+            self.mostrar()
+        self.ajudante.rodar("historico-janela", receber, terminou)
+        self.ir("historico")
+
+    def parar_historico(self):
+        self.historico.parando = True
+        self.ajudante.parar()
+        self.mostrar()
+
+    def abrir_com_chave(self, campo):
+        chave, erro = modelo.chave_bitlocker(campo.get_text())
+        if erro:
+            self.erro_chave = self.t(erro[0], **erro[1])
+            self.aviso_chave.set_label(self.erro_chave)   # sem refazer a tela: o técnico corrige o que digitou
+            self.aviso_chave.set_visible(True)
+            campo.grab_focus()
+            return
+        campo.set_text("")
+        self._responder_chave(f"chave {chave}")
+
+    def _responder_chave(self, resposta):
+        self.erro_chave, self.historico.pergunta = "", None
+        self.ajudante.responder(resposta)
+        self.mostrar()
+
     def ler_sensores(self):
         """Lê enquanto a tela de sensores está aberta. Durante um teste, ela mostra as leituras do teste."""
         if self.sensores or self.teste or "laudos" not in self.verificacao.prontas:
@@ -310,7 +350,7 @@ class Janela(Gtk.ApplicationWindow):
                                  vertical=False, espaco=12))
         self.botoes[self.secao].set_active(True)
         self._mostrar_rodape()
-        self.vivo = None
+        self.vivo = self.campo_chave = None
         if self.secao != "sensores":
             self.parar_sensores()
             self.sensores_falhou = False
@@ -323,14 +363,16 @@ class Janela(Gtk.ApplicationWindow):
         elif self.teste and self.secao == modelo.CARGAS[self.teste.acao][0]:
             tela = self._tela_teste()
         else:
-            tela = {"inicio": self._tela_inicio, "inventario": self._tela_inventario, "sensores": self._tela_sensores,
+            tela = {"inicio": self._tela_inicio, "historico": self._tela_historico, "inventario": self._tela_inventario, "sensores": self._tela_sensores,
                     "laudos": self._tela_laudos}.get(self.secao, self._tela_peca)()
         tela.set_margin_top(32)
         tela.set_margin_bottom(32)
         tela.set_margin_start(36)
         tela.set_margin_end(36)
         self.rolagem.set_child(tela)
-        if refazer_foco:
+        if self.secao == "historico" and self.campo_chave and not self.laudo_aberto:
+            self.campo_chave.grab_focus()
+        elif refazer_foco:
             tela.child_focus(Gtk.DirectionType.TAB_FORWARD)
 
     def _mostrar_rodape(self):
@@ -414,6 +456,9 @@ class Janela(Gtk.ApplicationWindow):
         andamento = self.teste and caixa(texto(t("em_andamento"), "subtitulo", hexpand=True),
                                          botao(t("ver_teste"), lambda: self.ir(modelo.CARGAS[self.teste.acao][0])),
                                          vertical=False, espaco=16, classes=["aviso"])
+        if self.historico and self.historico.lendo:
+            andamento = caixa(texto(t("historico_espera_chave" if self.historico.pergunta else "historico_andamento"), "subtitulo", hexpand=True),
+                              botao(t("ver_leitura"), lambda: self.ir("historico")), vertical=False, espaco=16, classes=["aviso"])
         return caixa(andamento, self._aviso_memoria(), topo, lista, self.recado and texto(self.recado, "forte", selectable=True), acoes,
                      texto(t("carga_aviso"), "suave", "pequeno"),
                      caixa(texto(t("hora_conferida" if HORA_CONFERIDA.exists() else "hora_nao_conferida"), "suave", "pequeno", hexpand=True),
@@ -493,6 +538,131 @@ class Janela(Gtk.ApplicationWindow):
                      leituras, espaco=24)
         self._atualizar_vivo()
         return tela
+
+    # ------------------------------------------------------------ telas do histórico de uso
+    def _tela_historico(self):
+        if not self.historico:
+            return self._historico_inicio()
+        return self._historico_lendo() if self.historico.lendo else self._historico_fim()
+
+    def _etapas_do_historico(self, etapas):
+        """As quatro etapas, com o que aconteceu em cada uma."""
+        t, lista = self.t, caixa(espaco=18, valign=Gtk.Align.START)
+        for numero, nome in enumerate(modelo.Historico.ETAPAS, 1):
+            situacao, motivo = etapas.get(nome, ("espera", ""))
+            if nome == "abrir" and self.historico and self.historico.pergunta:
+                motivo = t("uso_aguardando")
+            tom = {"feito": "bom", "falhou": "ruim", "pulado": "neutro"}.get(situacao)
+            marca = icones.do_tom(tom, 28) if tom else texto(str(numero), "numero", "atencao" if situacao == "fazendo" else "suave",
+                                                             xalign=0.5, wrap=False, width_request=28, height_request=28)
+            marca.set_valign(Gtk.Align.START)
+            detalhe = motivo or t(f"uso_{nome}_{'feito' if situacao == 'feito' else 'sobre'}")
+            lista.append(caixa(marca, caixa(texto(t(f"uso_{nome}"), "forte", *(() if situacao != "espera" else ("suave",)), max_width_chars=30),
+                                            texto(detalhe, "suave", "pequeno", max_width_chars=34), hexpand=True), vertical=False, espaco=14))
+        return lista
+
+    def _faixa_do_bloqueio(self):
+        t, nomes = self.t, self.historico.bloqueados if self.historico else []
+        if not nomes:
+            return None
+        chave = "uso_bloqueado" if len(nomes) == 1 else "uso_bloqueados"
+        return caixa(icones.icone("cadeado", 28, icones.CORES["bom"]),
+                     caixa(texto(t(chave, nomes=", ".join(nomes)), "forte"), texto(t("uso_bloqueado_ate"), "suave", "pequeno"), espaco=4),
+                     vertical=False, espaco=16, classes=["faixa"])
+
+    def _historico_inicio(self):
+        t = self.t
+        return caixa(self._aviso_memoria(), self._cabecalho(t("historico"), t("historico_texto")), self._etapas_do_historico({}),
+                     texto(t("historico_autorizacao")),
+                     botao(t("historico_comecar"), self.ler_historico, "principal", sensitive=not self.ocupado),
+                     self.ocupado and texto(t("historico_espera"), "suave", "pequeno"), texto(t("historico_nota"), "suave", "pequeno"), espaco=24)
+
+    def _historico_lendo(self):
+        t, h = self.t, self.historico
+        if h.pergunta:
+            topo, esquerda = self._cabecalho(t("chave_titulo"), t("chave_texto", particao=h.pergunta["particao"])), self._pedido_da_chave()
+        else:
+            topo = self._cabecalho(t("historico_lendo"), t("parando_leitura") if h.parando else
+                                   t("historico_lendo_particao", particao=h.particao) if h.particao else None)
+            esquerda = None
+        etapas = self._etapas_do_historico(h.etapas)
+        if esquerda:
+            etapas = caixa(esquerda, etapas, vertical=False, espaco=40)
+        parar = botao(t("parar_leitura"), self.parar_historico, sensitive=not h.parando)
+        return caixa(topo, self._faixa_do_bloqueio(), etapas, parar, espaco=24)
+
+    def _pedido_da_chave(self):
+        t = self.t
+        campo = self.campo_chave = Gtk.PasswordEntry(show_peek_icon=True, hexpand=True, placeholder_text=t("chave_dica"), css_classes=["mono"])
+        campo.update_property([Gtk.AccessibleProperty.LABEL], [t("chave_nome")])
+        campo.connect("activate", lambda _: self.abrir_com_chave(campo))
+        recusada = self.historico.pergunta.get("motivo") or self.erro_chave
+        self.aviso_chave = texto(recusada, "atencao", "forte", visible=bool(recusada), max_width_chars=40)
+        return caixa(texto(t("chave_nome"), "forte"), campo, self.aviso_chave, texto(t("chave_uso"), "suave", "pequeno", max_width_chars=44),
+                     caixa(botao(t("chave_abrir"), lambda: self.abrir_com_chave(campo), "principal"),
+                           botao(t("chave_pular"), lambda: self._responder_chave("pular")), vertical=False, espaco=14), espaco=12)
+
+    def _historico_fim(self):
+        t, h = self.t, self.historico
+        if h.leituras:
+            topo = self._cabecalho(t("historico_lido"), t("historico_salvo"))
+        elif h.estado == "interrompido":
+            topo = self._cabecalho(t("historico_parado"), t("historico_parado_texto"))
+        else:
+            sem_disco = not [d for d in h.discos.values() if d["situacao"] != "usb"]
+            topo = self._cabecalho(t("historico_nada"), h.motivo or t("historico_sem_disco" if sem_disco else "historico_nada_texto"))
+        tela = caixa(self._aviso_memoria(), topo, espaco=24)
+        for leitura in h.leituras:
+            tela.append(self._leitura(leitura))
+        if h.discos:
+            lista = caixa(classes=["lista"])
+            for nome, disco in h.discos.items():
+                lista.append(self._disco_do_historico(nome, disco))
+            tela.append(caixa(texto(t("historico_discos"), "subtitulo"), lista, espaco=8))
+        faixa = self._faixa_do_bloqueio()
+        if faixa:
+            tela.append(faixa)
+        tela.append(botao(t("historico_de_novo"), self.ler_historico, sensitive=not self.ocupado))
+        return tela
+
+    def _leitura(self, leitura):
+        t, pasta = self.t, Path(leitura["pasta"])
+        relatorio = pasta / "relatorio.txt"
+        try:
+            pares, avisos, integridade = modelo.ler_relatorio(relatorio.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            pares, avisos, integridade = [], [t("historico_sem_relatorio")], []
+        linhas = caixa(classes=["lista"])
+        for nome, valor in pares:
+            linhas.append(caixa(texto(nome, "suave", max_width_chars=28, width_request=250, valign=Gtk.Align.START),
+                                texto(valor, "forte", hexpand=True), vertical=False, espaco=16, classes=["linha"]))
+        return caixa(texto(t("historico_windows", particao=leitura["particao"]), "subtitulo"), pares and linhas,
+                     *(caixa(icones.do_tom("atencao"), texto(aviso, hexpand=True), vertical=False, espaco=10) for aviso in avisos),
+                     *(texto(linha, "suave", "pequeno") for linha in integridade),
+                     caixa(leitura["relatorio"] == "sim" and botao(t("historico_relatorio"), lambda: self.abrir_laudo(relatorio), "principal"),
+                           botao(t("abrir_pasta"), lambda: self.abrir_fora("exo-open", str(pasta))), vertical=False, espaco=14, margin_top=6),
+                     espaco=10)
+
+    def _disco_do_historico(self, nome, disco):
+        """Um disco e o que aconteceu com cada partição: sem leitura, o motivo fica sempre à vista."""
+        t, h = self.t, self.historico
+        lidas = {leitura["particao"] for leitura in h.leituras}
+        linhas = [texto(f"{nome}: {disco['nome'].strip()}", "forte")]
+        if disco["situacao"] == "usb":
+            linhas.append(texto(t("disco_usb"), "suave", "pequeno"))
+        elif disco["situacao"] == "falhou":
+            linhas.append(texto(disco["motivo"], "ruim"))
+        elif disco["situacao"] == "bloqueado" and not h.particoes(nome):
+            linhas.append(texto(t("disco_sem_particao"), "suave", "pequeno"))
+        for particao, sistema in h.particoes(nome) if disco["situacao"] == "bloqueado" else ():
+            if particao in lidas:
+                motivo = t("particao_lida")
+            elif sistema in ("ntfs", "BitLocker"):
+                motivo = h.motivos.get(particao) or t("particao_nao_lida")
+            else:
+                motivo = t("particao_desconhecida") if sistema == "-" else t("particao_outra", sistema=sistema)
+            linhas.append(texto(f"{particao}: {motivo}", "suave", "pequeno"))
+        return caixa(*linhas, espaco=4, classes=["linha"])
 
     def _tela_sensores(self):
         t = self.t
@@ -600,7 +770,7 @@ class Janela(Gtk.ApplicationWindow):
 
     def _tela_laudo(self, caminho):
         try:
-            with open(caminho, encoding="utf-8", errors="replace") as arquivo:
+            with open(caminho, encoding="utf-8-sig", errors="replace") as arquivo:
                 conteudo = arquivo.read(MAIOR_LAUDO)
         except OSError as erro:
             conteudo = self.t("laudos_ilegivel", erro=erro.strerror)

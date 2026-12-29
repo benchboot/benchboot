@@ -49,3 +49,5 @@ window.bb { background: #16171B; color: #F7F4EE; font-family: Manrope, "DejaVu S
 .bb progressbar progress { background: #FFB020; min-height: 8px; border-radius: 4px; border: none; margin: 0; }
 .bb textview, .bb textview text { background: #101114; color: #F7F4EE; }
 .bb textview { border-radius: 10px; padding: 16px; }
+.bb .numero { border: 2px solid; border-radius: 14px; font-size: 14px; font-weight: 800; min-width: 24px; min-height: 24px; }
+.bb passwordentry { background: #101114; color: #F7F4EE; border: 1px solid #7C818E; border-radius: 10px; min-height: 46px; padding: 0 14px; }

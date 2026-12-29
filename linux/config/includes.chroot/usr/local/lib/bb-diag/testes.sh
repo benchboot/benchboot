@@ -444,6 +444,8 @@ case "$1" in
   sensores-ao-vivo) sensores_ao_vivo ;;
   retomada) carga_retomada ;;
   historico) historico_uso "$LAUDOS" "HistoricoDeUso_${MODELO}_$(CARIMBO)" ;;
+  historico-janela) historico_uso "$LAUDOS" "HistoricoDeUso_${MODELO}_$(CARIMBO)" ;;
+  historico-fechar) uso_fechar "$LAUDOS" ;;
   *) echo "Ação desconhecida." >&2; exit 2 ;;
 esac
 resultado=$?

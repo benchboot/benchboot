@@ -185,6 +185,92 @@ class Teste(Leituras):
         return sum(numero(self.ultima, campo) or 0 for campo in ("erros_cpu", "erros_memoria"))
 
 
+class Historico:
+    """Andamento e resultado de uma leitura do Histórico de Uso."""
+    ETAPAS = ("bloquear", "abrir", "copiar", "relatorio")
+
+    def __init__(self):
+        self.discos, self.leituras, self.motivos = {}, [], {}
+        self.particao, self.pergunta, self.parando = None, None, False
+        self.estado, self.motivo = None, ""
+        self._recomecar("bloquear")
+
+    def _recomecar(self, primeira):
+        posicao = self.ETAPAS.index(primeira)
+        anteriores = {nome: self.etapas[nome] for nome in self.ETAPAS[:posicao]}
+        self.etapas = {**anteriores, **{nome: ("espera", "") for nome in self.ETAPAS[posicao:]}}
+
+    def receber(self, evento):
+        """Devolve True quando a tela muda."""
+        tipo = evento.get("evento")
+        if tipo == "uso-disco":
+            self.discos[evento["disco"]] = evento
+            if evento["situacao"] == "usb":
+                return True
+            self._recomecar("bloquear")
+            situacao = {"bloqueando": "fazendo", "bloqueado": "feito"}.get(evento["situacao"], "falhou")
+            self.etapas["bloquear"] = (situacao, evento.get("motivo", ""))
+        elif tipo == "uso-etapa":
+            self.pergunta = None
+            if evento["particao"] != self.particao:
+                self.particao = evento["particao"]
+                self._recomecar("abrir")
+            self.etapas[evento["etapa"]] = (evento["situacao"], evento["motivo"])
+            if evento["situacao"] in ("falhou", "pulado"):
+                self.motivos[self.particao] = evento["motivo"]
+        elif tipo == "uso-chave":
+            self.pergunta = evento
+        elif tipo == "uso-leitura":
+            self.leituras.append(evento)
+        else:
+            return False
+        return True
+
+    def terminar(self, estado, motivo):
+        self.estado, self.motivo, self.pergunta = estado, motivo, None
+
+    @property
+    def lendo(self):
+        return self.estado is None
+
+    @property
+    def bloqueados(self):
+        return [nome for nome, disco in self.discos.items() if disco["situacao"] == "bloqueado"]
+
+    def particoes(self, disco):
+        """(nome, sistema de arquivos) do que foi achado no disco. O sistema "-" é um que o Linux não reconhece."""
+        linhas = self.discos[disco].get("sistemas", "").splitlines()
+        return [tuple(linha.split(" ", 1)) for linha in linhas if " " in linha]
+
+
+def chave_bitlocker(digitado):
+    """(chave no formato do acao.py, None) ou (None, (texto do erro, valores)).
+
+    Cada grupo da chave de recuperação é múltiplo de 11, então um dígito errado aparece antes da tentativa."""
+    numeros = re.sub(r"[\s-]", "", digitado)
+    if not re.fullmatch("[0-9]*", numeros):
+        return None, ("chave_letras", {})
+    if len(numeros) != 48:
+        return None, ("chave_tamanho", {"n": len(numeros)})
+    grupos = [numeros[i:i + 6] for i in range(0, 48, 6)]
+    for ordem, grupo in enumerate(grupos, 1):
+        if int(grupo) % 11 or int(grupo) // 11 > 0xFFFF:
+            return None, ("chave_grupo", {"n": ordem})
+    return "-".join(grupos), None
+
+
+def ler_relatorio(texto):
+    """O que a tela mostra do relatório do Histórico de Uso: (resumo em pares, avisos, integridade)."""
+    partes = {}
+    for bloco in texto.lstrip("\ufeff").split("\n\n"):
+        titulo_do_bloco, *linhas = bloco.strip("\n").split("\n")
+        partes[titulo_do_bloco] = [linha.strip() for linha in linhas]
+    resumo, avisos, integridade = (partes.get(pt) or partes.get(en) or [] for pt, en in
+                                   (("RESUMO", "SUMMARY"), ("AVISOS", "WARNINGS"), ("INTEGRIDADE", "INTEGRITY")))
+    pares = [tuple(p.strip() for p in linha.split(": ", 1)) for linha in resumo if ": " in linha]
+    return pares, [aviso.removeprefix("- ") for aviso in avisos], integridade
+
+
 def indicio(evento):
     """O que o último registro sugere, sem afirmar o defeito: a chave do texto."""
     v12, cpu, limite = (numero(evento, campo) for campo in ("v12", "cpu", "limite"))

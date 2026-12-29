@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -172,6 +173,93 @@ class TestFluxo(ComandosFalsos):
         self.assertEqual(res.stdout, "yes\n")
 
 
+class TestJanela(TestFluxo):
+    """Com a marca do acao.py, a leitura conta o andamento em eventos e recebe a chave pela entrada."""
+
+    def rodar(self, comando, entrada=""):
+        # O evento falso escreve um campo por linha, para um motivo com espaços não se confundir.
+        return super().rodar("""BB_DIAG_MARCA=x; evento() { printf 'EV %s|' "$1"; shift; printf '%s|' "$@" | tr '\\n' ','; echo; }; """
+                             + comando, entrada)
+
+    def eventos(self, res):
+        return [linha[3:] for linha in res.stdout.splitlines() if linha.startswith("EV ")]
+
+    def test_bloqueio_que_falha_diz_o_motivo_e_nao_abre_nada(self):
+        self.discos("sda 256000000000 disk sata", sda3="BitLocker")
+        self.falso("blockdev", "exit 1")
+        for nome in ("mount", "cryptsetup"):
+            self.falso(nome, "exit 0")
+        res = self.ler()
+        self.assertNotRegex(self.chamadas(), r"(?m)^(mount|cryptsetup) ")
+        self.assertEqual(len(self.eventos(res)), 2)
+        self.assertRegex(self.eventos(res)[1], r"^uso-disco\|disco=sda\|.*situacao=falhou\|motivo=Não foi possível bloquear a gravação em sda")
+
+    def test_a_chave_so_e_pedida_com_o_disco_bloqueado(self):
+        self.discos("sda 256000000000 disk sata", sda1="vfat", sda3="BitLocker")
+        self.falso("blockdev", "echo 1")
+        self.falso("cryptsetup", "exit 0")
+        eventos = self.eventos(self.ler("pular\n"))
+        self.assertIn("situacao=bloqueado|particoes=", eventos[1])
+        self.assertIn("|sistemas=sda1 vfat,sda3 BitLocker|", eventos[1])
+        self.assertEqual(eventos[2:4], ["uso-etapa|particao=sda3|etapa=abrir|situacao=fazendo|motivo=|",
+                                        "uso-chave|particao=sda3|motivo=|"])
+        self.assertIn("situacao=pulado", eventos[4])
+        self.assertNotIn("cryptsetup", self.chamadas())
+
+    def test_a_chave_vai_so_pela_entrada_do_cryptsetup(self):
+        grupo = str(secrets.randbelow(900000) + 100000)   # sorteado: não aparece por acaso na lista de processos
+        chave = "-".join([grupo] * 8)
+        self.falso("cryptsetup", f'read -r lida; echo "$lida" > "{self.pasta}/lida"; ps -eo args > "{self.pasta}/processos"; env >> "{self.pasta}/processos"')
+        res = self.rodar("uso_abrir_bitlocker sda3", f"chave {chave}\n")
+        self.assertEqual(res.returncode, 0)
+        self.assertEqual((self.pasta / "lida").read_text(encoding="utf-8").strip(), chave)
+        for texto in (res.stdout, res.stderr, self.chamadas(), (self.pasta / "processos").read_text(encoding="utf-8")):
+            self.assertFalse(grupo in texto)
+
+    def test_chave_errada_pede_de_novo(self):
+        self.falso("cryptsetup", f'[[ $(grep -c "^cryptsetup" "{self.pasta}/chamadas") -ge 2 ]]')
+        res = self.rodar("uso_abrir_bitlocker sda3", "chave 1\nchave 2\n")
+        self.assertEqual(res.returncode, 0)
+        pedidos = [e for e in self.eventos(res) if e.startswith("uso-chave")]
+        self.assertEqual(len(pedidos), 2)
+        self.assertIn("não abriu com essa chave", pedidos[1])
+
+    def test_janela_que_fechou_nao_fica_pedindo_a_chave(self):
+        self.falso("cryptsetup", "exit 1")
+        self.assertNotEqual(self.rodar("uso_abrir_bitlocker sda3", "").returncode, 0)
+        self.assertNotIn("cryptsetup", self.chamadas())
+
+    # Os pedidos do terminal são outros.
+    test_bitlocker_sem_chave_nao_e_aberto = test_bitlocker_abre_so_para_leitura = None
+    test_bitlocker_avisa_a_chave_errada_e_deixa_tentar_de_novo = test_bitlocker_desiste_e_diz_que_nao_leu = None
+
+
+class TestFechar(ComandosFalsos):
+    """O que sobra de uma leitura parada no meio."""
+
+    def test_fecha_a_particao_e_apaga_as_copias(self):
+        temporaria, laudos, abertos = (self.pasta / nome for nome in ("tmp", "Laudos", "mapper"))
+        (temporaria / "bb-diag-uso.Ab12cd/registros").mkdir(parents=True)
+        (temporaria / "outra").mkdir()
+        (laudos / "HistoricoDeUso_X_sda3.parcial/registros").mkdir(parents=True)
+        (laudos / "HistoricoDeUso_X_sda2").mkdir()
+        abertos.mkdir()
+        for nome in ("uso-sda3", "VentoyPart"):
+            (abertos / nome).touch()
+        self.falso("cryptsetup", "exit 0")
+        self.falso("mountpoint", "exit 0")
+        self.falso("umount", "exit 0")
+        res = self.rodar(f'USO_TEMPORARIO="{temporaria}/bb-diag-uso"; USO_ABERTOS="{abertos}"; uso_fechar "{laudos}"')
+        self.assertEqual(res.stderr, "")
+        self.assertEqual([p.name for p in laudos.iterdir()], ["HistoricoDeUso_X_sda2"])
+        self.assertIn("cryptsetup close uso-sda3\n", self.chamadas())
+        self.assertNotIn("VentoyPart", self.chamadas())
+        if os.geteuid() == 0:   # só conta o que o root criou
+            self.assertEqual([p.name for p in temporaria.iterdir()], ["outra"])
+            # Primeiro a pasta, depois a partição do BitLocker: a ordem contrária não fecha.
+            self.assertLess(self.chamadas().index("umount"), self.chamadas().index("cryptsetup"))
+
+
 class TestContagem(ComandosFalsos):
     def test_setores_gravados_vem_do_kernel(self):
         (self.pasta / "sys/sda").mkdir(parents=True)
@@ -257,6 +345,18 @@ class TestDiscoReal(unittest.TestCase):
                          ["SOFTWARE", "SYSTEM", "SYSTEM.LOG1", "System.evtx"])
         self.assertEqual((destino / "System.evtx").read_bytes(), b"ElfFile" * 500)
         self.assertNotIn(self.dispositivo, Path("/proc/mounts").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(TEM_LEITORES, "precisa de python3-libevtx e python3-libregf")
+    def test_pendrive_cheio_nao_deixa_pasta_pela_metade(self):
+        self.gravar_windows()
+        nome, laudos = Path(self.dispositivo).name, self.pasta / "Laudos"
+        laudos.mkdir()
+        subprocess.run(["mount", "-t", "tmpfs", "-o", "size=4k", "tmpfs", laudos], check=True)
+        self.addCleanup(subprocess.run, ["umount", laudos], check=False)
+        res = rodar(f'uso_ler_particao {nome} {nome} ntfs "{laudos}/Historico" 0')
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("Falha ao gravar", res.stdout)
+        self.assertEqual(list(laudos.iterdir()), [])
 
     def test_particao_sem_windows(self):
         subprocess.run(["blockdev", "--setro", self.dispositivo], check=True)
