@@ -11,6 +11,8 @@ TRACOS = {
     "cpu": '<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 3 v4 M14 3 v4 M10 17 v4 M14 17 v4 M3 10 h4 M3 14 h4 M17 10 h4 M17 14 h4"/>',
     "fonte": '<path d="M13 3 L6 13 h5 l-1 8 l8 -11 h-6 Z"/>',
     "sensores": '<path d="M10 13.5 V5 a2 2 0 0 1 4 0 V13.5 a4 4 0 1 1 -4 0 Z M12 9 v7"/>',
+    "historico": '<circle cx="12" cy="12" r="9"/><path d="M12 7 v5 l4 2"/>',
+    "cadeado": '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11 V8 a4 4 0 0 1 8 0 v3"/>',
     "inventario": '<path d="M9 6 h11 M9 12 h11 M9 18 h11 M4.5 6 v0.1 M4.5 12 v0.1 M4.5 18 v0.1"/>',
     "laudos": '<path d="M6 3 h8 l4 4 v14 H6 Z M9 12 h6 M9 16 h6"/>',
     "pendrive": '<path d="M8 3 h8 v6 H8 Z M6 9 h12 v12 H6 Z"/>',

@@ -61,6 +61,43 @@ if sys.argv[2] in ("cpu-memoria", "fonte", "sensores-ao-vivo"):
     print(json.dumps({"evento": "veredito", "peca": sys.argv[2], "resultado": "SEM ERROS", "motivo": "Carga de 10 min com verificação"}))
 if sys.argv[2] == "retomada" and pathlib.Path("PASTA/cortado").exists():
     print(pathlib.Path("PASTA/cortado").read_text())
+if sys.argv[2] == "historico-janela":
+    def dizer(**evento):
+        print(json.dumps(evento), flush=True)
+    def etapa(nome, situacao, motivo=""):
+        dizer(evento="uso-etapa", particao="sda3", etapa=nome, situacao=situacao, motivo=motivo)
+    disco = {"evento": "uso-disco", "disco": "sda", "nome": "SSD EXEMPLO 256G"}
+    dizer(**disco, situacao="bloqueando")
+    if pathlib.Path("PASTA/sem-bloqueio").exists():
+        dizer(**disco, situacao="falhou", motivo="Não foi possível bloquear a gravação em sda.")
+        print(json.dumps({"evento": "fim", "estado": "falhou", "codigo": 1}))
+        sys.exit()
+    dizer(**disco, situacao="bloqueado", particoes="2", sistemas="sda1 vfat\\nsda3 BitLocker")
+    etapa("abrir", "fazendo")
+    motivo = ""
+    while True:
+        dizer(evento="uso-chave", particao="sda3", motivo=motivo)
+        resposta = sys.stdin.readline().strip()
+        with open("PASTA/respostas", "a") as respostas:
+            respostas.write((resposta or "fechou") + "\\n")
+        if not resposta:
+            print(json.dumps({"evento": "fim", "estado": "interrompido", "codigo": 0}))
+            sys.exit()
+        if resposta == "pular":
+            etapa("abrir", "pulado", "Partição pulada, sem a chave")
+            print(json.dumps({"evento": "fim", "estado": "falhou", "codigo": 1}))
+            sys.exit()
+        if resposta.startswith("chave 135795"):
+            break
+        motivo = "A partição não abriu com essa chave."
+    for nome in ("abrir", "copiar", "relatorio"):
+        etapa(nome, "feito")
+    dizer(evento="uso-leitura", particao="sda3", pasta="PASTA", relatorio="sim")
+    if pathlib.Path("PASTA/segunda").exists():
+        dizer(evento="uso-chave", particao="sda4", motivo="")
+        sys.stdin.read()
+        print(json.dumps({"evento": "fim", "estado": "interrompido", "codigo": 0}))
+        sys.exit()
 for evento in eventos.get(sys.argv[2], []):
     print(json.dumps(evento))
 print(json.dumps({"evento": "fim", "estado": "concluido", "codigo": 0}))
@@ -154,7 +191,7 @@ class TestJanelaAberta(unittest.TestCase):
             janela = self.abrir(lingua)
             for numero, secao in enumerate(app.SECOES, 1):
                 with self.subTest(lingua=lingua, secao=secao):
-                    self.teclar(janela, f"<Alt>{numero}")
+                    self.teclar(janela, f"<Alt>{numero % 10}")
                     self.assertEqual(janela.secao, secao)
                     self.assertTrue(janela.botoes[secao].get_active())
                     self.assertIs(janela.get_focus(), janela.botoes[secao])
@@ -343,6 +380,94 @@ class TestJanelaAberta(unittest.TestCase):
             janela.parar_teste()
             self.esperar(lambda j=janela: not j.ocupado)
             (self.pasta / "pedidos").unlink()
+
+    def respostas(self):
+        arquivo = self.pasta / "respostas"
+        return arquivo.read_text(encoding="utf-8").splitlines() if arquivo.exists() else []
+
+    def esperando_chave(self, lingua="pt_BR.UTF-8"):
+        janela = self.abrir(lingua)
+        janela.ir("historico")
+        self.assertIsNone(janela.historico, "nada é lido nem bloqueado sozinho")
+        self.botao(janela, janela.t("historico_comecar")).emit("clicked")
+        self.esperar(lambda: janela.historico.pergunta)
+        return janela
+
+    def digitar_chave(self, janela, chave):
+        campo = next(f for f in filhos(janela.rolagem) if isinstance(f, Gtk.PasswordEntry))
+        campo.set_text(chave)
+        campo.emit("activate")
+        return campo
+
+    def test_historico_mostra_o_bloqueio_antes_de_pedir_a_chave(self):
+        for lingua in ("pt_BR.UTF-8", "en_US.UTF-8"):
+            janela = self.esperando_chave(lingua)
+            textos = self.textos(janela)
+            self.assertLess(textos.index(janela.t("uso_bloqueado", nomes="sda")), textos.index(janela.t("chave_nome")))
+            self.assertIn(janela.t("uso_aguardando"), textos)
+            self.assertTrue(janela.get_focus().is_ancestor(janela.campo_chave))
+            self.assertLessEqual(janela.measure(Gtk.Orientation.HORIZONTAL, -1)[0], 1024)
+            janela.ir("inicio")
+            self.assertIn(janela.t("historico_espera_chave"), self.textos(janela))
+            self.assertFalse(self.botao(janela, janela.t("verificar_de_novo")).get_sensitive())
+            janela.close()
+            self.esperar(lambda: self.respostas() == ["fechou"])   # fechar a janela para a leitura
+            (self.pasta / "respostas").unlink()
+
+    def test_historico_com_a_chave(self):
+        (self.pasta / "relatorio.txt").write_text(
+            "\ufeffHISTÓRICO DE USO\n\nRESUMO\n  Última vez que ligou: 20/12/2026 08:14\n\nAVISOS\n  - Aviso de exemplo\n", encoding="utf-8")
+        janela = self.esperando_chave()
+        campo = self.digitar_chave(janela, "135795")
+        self.assertIn("A chave tem 48 dígitos, e você digitou 6.", self.textos(janela))
+        self.assertEqual((campo.get_text(), self.respostas()), ("135795", []), "o que foi digitado fica para corrigir")
+        self.assertEqual((campo.get_selection_bounds(), campo.get_position()), ((), 6), "a próxima tecla não apaga a chave")
+        self.digitar_chave(janela, "000011" * 8)
+        self.esperar(lambda: janela.historico.pergunta and janela.historico.pergunta["motivo"])
+        self.assertIn("A partição não abriu com essa chave.", self.textos(janela))
+        self.assertEqual(next(f for f in filhos(janela.rolagem) if isinstance(f, Gtk.PasswordEntry)).get_text(), "")
+        self.digitar_chave(janela, "135795" * 8)
+        self.esperar(lambda: not janela.ocupado)
+        self.assertEqual(self.respostas()[1], "chave " + "-".join(["135795"] * 8))
+        textos = self.textos(janela)
+        for esperado in ("Windows em sda3", "20/12/2026 08:14", "Aviso de exemplo", "sda1: vfat, não é do Windows", "sda3: lida"):
+            self.assertIn(esperado, textos)
+        self.assertNotIn("135795", " ".join(textos))
+        self.botao(janela, janela.t("historico_relatorio")).emit("clicked")
+        self.teclar(janela, "Escape")
+        self.assertEqual(janela.secao, "historico")
+        self.assertLessEqual(janela.measure(Gtk.Orientation.HORIZONTAL, -1)[0], 1024)
+
+    def test_historico_sem_a_chave_e_parado(self):
+        for rotulo, resposta, titulo in (("chave_pular", "pular", "historico_nada"), ("parar_leitura", "fechou", "historico_parado")):
+            janela = self.esperando_chave()
+            self.botao(janela, janela.t(rotulo)).emit("clicked")
+            self.esperar(lambda j=janela: not j.ocupado)
+            self.assertEqual(self.respostas(), [resposta])
+            self.assertIn(janela.t(titulo), self.textos(janela))
+            self.assertIn(janela.t("uso_bloqueado", nomes="sda"), self.textos(janela))
+            (self.pasta / "respostas").unlink()
+
+    def test_historico_parado_depois_da_primeira_particao_nao_diz_que_terminou(self):
+        (self.pasta / "segunda").touch()
+        janela = self.esperando_chave()
+        self.digitar_chave(janela, "135795" * 8)
+        self.esperar(lambda: janela.historico.leituras and janela.historico.pergunta)
+        self.botao(janela, janela.t("parar_leitura")).emit("clicked")
+        self.esperar(lambda: not janela.ocupado)
+        textos = self.textos(janela)
+        self.assertIn(janela.t("historico_parado"), textos)
+        self.assertNotIn(janela.t("historico_lido"), textos)
+        self.assertIn("Windows em sda3", textos)
+
+    def test_historico_sem_bloqueio_diz_o_motivo(self):
+        (self.pasta / "sem-bloqueio").touch()
+        janela = self.abrir()
+        janela.ler_historico()
+        self.esperar(lambda: not janela.ocupado)
+        self.assertIn("Não foi possível bloquear a gravação em sda.", self.textos(janela))
+        self.assertNotIn(janela.t("uso_bloqueado", nomes="sda"), self.textos(janela))
+        self.assertEqual(self.respostas(), [], "a chave não é pedida")
 
     def test_ajudante_que_nao_abre_nao_aprova_nada(self):
         self.comando = (str(self.pasta / "nao-existe"),)

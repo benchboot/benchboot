@@ -294,6 +294,25 @@ class TestAcoes(ComFalsos):
         self.assertFalse(Path(f"/proc/{pid}").exists())
 
 
+class TestHistoricoNaJanela(ComFalsos):
+    def test_evento_leva_as_particoes_uma_por_linha(self):
+        # Um valor com mais de uma linha já sumiu do evento inteiro: a tela dizia que o disco não tinha partição.
+        self.falso("blockdev", "echo 1")
+        self.falso("blkid", "exit 2")
+        self.falso("lsblk", """case "$*" in
+          *TRAN*) echo "sda 256000000000 disk sata";;
+          *MODEL*) echo 'Exemplo 100G';;
+          *FSTYPE*/dev/sda1) echo vfat;; *FSTYPE*/dev/sda2) echo ext4;;  *FSTYPE*) echo;;
+          *NAME,TYPE*) printf 'sda disk\\nsda1 part\\nsda2 part\\n';;
+          *TYPE*) printf 'disk\\npart\\npart\\n';;
+          *MOUNTPOINTS*) echo;;
+          *NAME*) printf 'sda\\nsda1\\nsda2\\n';; esac""")
+        _, eventos, _ = self.rodar("historico-janela")
+        discos = [e for e in eventos if e["evento"] == "uso-disco"]
+        self.assertEqual([d["situacao"] for d in discos], ["bloqueando", "bloqueado"])
+        self.assertEqual((discos[1]["particoes"], discos[1]["sistemas"]), ("2", "sda1 vfat\nsda2 ext4"))
+
+
 class TestRetomada(ComFalsos):
     """O registro do teste, quando o equipamento desliga no meio."""
 

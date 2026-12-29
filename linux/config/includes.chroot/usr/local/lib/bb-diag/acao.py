@@ -13,6 +13,10 @@ um objeto JSON por linha:
             erros_cpu, erros_memoria, energia, taxa, percentual
   retomada  último registro de um teste cortado por um desligamento: acao, minutos, decorrido, laudo, mesmo e a amostra
   medida    peca, nome, valor, unidade (peca e unidade são opcionais)
+  uso-disco     disco, nome, situacao (bloqueando, bloqueado, falhou ou usb), motivo, particoes, sistemas (um por linha)
+  uso-etapa     particao, etapa (abrir, copiar ou relatorio), situacao (fazendo, feito, falhou ou pulado), motivo
+  uso-chave     particao, motivo: espera a chave do BitLocker, ou outra se o motivo diz que a anterior falhou
+  uso-leitura   particao, pasta, relatorio (sim ou nao)
   veredito  peca, resultado, motivo, outros (demais motivos, um por linha), local (pc ou usb, só em disco)
   erro      mensagem
   fim       estado (concluido, falhou ou interrompido), codigo
@@ -22,7 +26,9 @@ Uso: acao.py [--controle] ACAO [MINUTOS]
      acao.py --terminal ACAO
 
 Com --controle, a linha "parar" ou o fim da entrada interrompe a ação. É assim que um programa sem
-privilégio, que não pode enviar sinal a um processo do root, para um teste. Com --terminal, a ação
+privilégio, que não pode enviar sinal a um processo do root, para um teste. Depois de um uso-chave, a
+entrada aceita também "chave 000000-...-000000" ou "pular". A chave nunca vem como parâmetro, porque a
+lista de processos é visível, e não sai em evento nenhum. Com --terminal, a ação
 conversa direto com o terminal, sem JSON.
 """
 import json
@@ -56,9 +62,11 @@ ACOES = {
     "retomada": (False, False),
     "sensores": (False, True),
     "historico": (False, True),
+    "historico-janela": (False, False),
 }
 # "local" e "utc" usam o relógio da BIOS, lido na hora de acertar.
 FORMATO_DA_HORA = r"local|utc|[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}"
+FORMATO_DA_CHAVE = rb"chave (?:[0-9]{6}-){7}[0-9]{6}"
 # Só estas variáveis passam para os testes, e só com um valor do formato esperado.
 AMBIENTE = {
     "DISPLAY": r"[\w.-]*:\d+(\.\d+)?",
@@ -163,8 +171,11 @@ def apagar_registro(laudo):
 
 
 class Execucao:
-    def __init__(self, comando, env, controle=False, com_registro=False):
+    def __init__(self, comando, env, controle=False, com_registro=False, ao_parar=None):
+        """ao_parar: comando que fecha o que a ação deixa aberto quando é interrompida. Só a leitura do
+        Histórico de Uso tem um, e só ela recebe resposta pela entrada."""
         self.comando, self.env, self.controle, self.com_registro = comando, env, controle, com_registro
+        self.ao_parar, self.pergunta, self.pedido, self.respostas = ao_parar, None, b"", None
         self.laudo = None
         self.parar = False
         self.sobra = b""
@@ -175,6 +186,8 @@ class Execucao:
             dados = json.loads(linha[len(MARCA):])
             if dados["evento"] == "laudo":
                 self.laudo = dados["arquivo"]
+            elif dados["evento"] == "uso-chave":
+                self.pergunta = dados
             emitir(**dados)
         else:
             emitir("texto", linha=linha)
@@ -190,16 +203,37 @@ class Execucao:
         return bool(bloco)
 
     def ler_controle(self):
-        pedido = os.read(sys.stdin.fileno(), 4096)
-        if not pedido or b"parar" in pedido.split():
+        bloco = os.read(sys.stdin.fileno(), 4096)
+        *linhas, self.pedido = (self.pedido + bloco).split(b"\n")
+        if not bloco or b"parar" in (*linhas, self.pedido):
             self.parar = True
+            return
+        for linha in linhas:
+            self.responder(linha)
+
+    def responder(self, linha):
+        """Entrega a resposta à leitura, se ela está esperando uma."""
+        pergunta = self.pergunta
+        if not pergunta:
+            return
+        if linha != b"pular" and not re.fullmatch(FORMATO_DA_CHAVE, linha):
+            emitir(**{**pergunta, "motivo": "Chave fora do formato."})
+            return
+        self.pergunta = None
+        try:
+            self.respostas.write(linha + b"\n")
+            self.respostas.flush()
+        except BrokenPipeError:
+            pass   # a leitura acabou neste instante
 
     def rodar(self):
         """Devolve (estado, código)."""
         for sinal in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(sinal, lambda *_: setattr(self, "parar", True))
-        with subprocess.Popen(self.comando, env={**self.env, "BB_DIAG_MARCA": MARCA}, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        with subprocess.Popen(self.comando, env={**self.env, "BB_DIAG_MARCA": MARCA},
+                              stdin=subprocess.PIPE if self.ao_parar else subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, start_new_session=True) as processo:
+            self.respostas = processo.stdin
             try:
                 with selectors.DefaultSelector() as seletor:
                     seletor.register(processo.stdout, selectors.EVENT_READ)
@@ -225,6 +259,9 @@ class Execucao:
                     apagar_registro(self.laudo)
                 if self.parar or sys.exc_info()[0]:
                     anotar_interrupcao(self.laudo)
+                    if self.ao_parar:
+                        subprocess.run(self.ao_parar, env=self.env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.DEVNULL, start_new_session=True, check=False)
         if self.parar:
             return "interrompido", codigo
         return ("concluido" if codigo == 0 else "falhou"), codigo
@@ -242,7 +279,8 @@ def main(argumentos):
         os.execve(comando[0], comando, env)
     try:
         emitir("inicio", acao=acao, **({"duracao_s": parametro * 60} if ACOES[acao][0] else {}))
-        estado, codigo = Execucao(comando, env, modo == "controle", ACOES[acao][0]).rodar()
+        ao_parar = ["/bin/bash", str(TESTES), "historico-fechar"] if acao == "historico-janela" else None
+        estado, codigo = Execucao(comando, env, modo == "controle", ACOES[acao][0], ao_parar).rodar()
         emitir("fim", estado=estado, codigo=codigo)
     except BrokenPipeError:
         with open(os.devnull, "w", encoding="utf-8") as nulo:

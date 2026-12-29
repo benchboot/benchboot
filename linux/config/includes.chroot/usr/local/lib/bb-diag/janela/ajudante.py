@@ -49,6 +49,15 @@ class Ajudante:
             motivo = str(erro)
         self.entregar(ao_terminar, estado, motivo)
 
+    def responder(self, resposta):
+        """Responde ao que a ação perguntou. É por aqui que passa a chave do BitLocker, nunca por parâmetro."""
+        if self.processo and self.processo.poll() is None:
+            try:
+                self.processo.stdin.write(f"{resposta}\n")
+                self.processo.stdin.flush()
+            except (OSError, ValueError):
+                pass   # a ação terminou ou foi parada neste instante
+
     def parar(self):
         self.parado = True
         if self.processo and self.processo.poll() is None:

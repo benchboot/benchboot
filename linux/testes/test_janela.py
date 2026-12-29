@@ -279,5 +279,76 @@ class TestAjudante(unittest.TestCase):
         self.assertEqual(fim, [("interrompido", "")])
 
 
+class TestHistorico(unittest.TestCase):
+    CHAVE = ["135795", "000011", "720885", "000000", "135795", "135795", "135795", "135795"]
+
+    @staticmethod
+    def etapa(etapa, situacao, motivo="", particao="sda3"):
+        return {"evento": "uso-etapa", "particao": particao, "etapa": etapa, "situacao": situacao, "motivo": motivo}
+
+    def bloqueado(self, sistemas="sda3 BitLocker"):
+        h = modelo.Historico()
+        h.receber({"evento": "uso-disco", "disco": "sda", "nome": "X 1T", "situacao": "bloqueando"})
+        self.assertEqual((h.etapas["bloquear"][0], h.bloqueados), ("fazendo", []))
+        h.receber({"evento": "uso-disco", "disco": "sda", "nome": "X 1T", "situacao": "bloqueado", "particoes": "1", "sistemas": sistemas})
+        return h
+
+    def test_etapas_seguem_a_leitura(self):
+        h = self.bloqueado()
+        self.assertEqual((h.etapas["bloquear"][0], h.bloqueados), ("feito", ["sda"]))
+        h.receber(self.etapa("abrir", "fazendo"))
+        h.receber({"evento": "uso-chave", "particao": "sda3", "motivo": ""})
+        self.assertTrue(h.pergunta)
+        h.receber(self.etapa("abrir", "feito"))
+        self.assertIsNone(h.pergunta)
+        h.receber(self.etapa("abrir", "fazendo", particao="sda4"))
+        self.assertEqual([h.etapas[e][0] for e in h.ETAPAS], ["feito", "fazendo", "espera", "espera"])
+        h.receber(self.etapa("abrir", "pulado", "sem Windows", "sda4"))
+        self.assertEqual(h.motivos, {"sda4": "sem Windows"})
+        self.assertFalse(h.receber({"evento": "texto", "linha": "x"}))
+        self.assertTrue(h.lendo)
+        h.terminar("falhou", "")
+        self.assertFalse(h.lendo)
+
+    def test_disco_que_nao_bloqueou_nunca_aparece_como_bloqueado(self):
+        h = modelo.Historico()
+        h.receber({"evento": "uso-disco", "disco": "sda", "nome": "X", "situacao": "falhou", "motivo": "não pegou"})
+        self.assertEqual((h.bloqueados, h.etapas["bloquear"]), ([], ("falhou", "não pegou")))
+        h.receber(self.etapa("relatorio", "falhou", "sem espaço"))
+        self.assertEqual(h.falhas, {"sda3": "sem espaço"})
+        h.receber({"evento": "uso-disco", "disco": "sdb", "nome": "Y", "situacao": "usb"})
+        self.assertEqual((h.bloqueados, h.etapas["bloquear"][0]), ([], "falhou"))
+
+    def test_particoes_do_disco(self):
+        self.assertEqual(self.bloqueado("sda1 vfat\nsda2 -\n").particoes("sda"), [("sda1", "vfat"), ("sda2", "-")])
+        self.assertEqual(self.bloqueado("").particoes("sda"), [])
+
+    def test_chave_com_ou_sem_hifens(self):
+        certa = "-".join(self.CHAVE)
+        for digitada in (certa, "".join(self.CHAVE), " " + " ".join(self.CHAVE) + "\n"):
+            self.assertEqual(modelo.chave_bitlocker(digitada), (certa, None))
+
+    def test_chave_com_erro_diz_onde(self):
+        casos = (("", ("chave_tamanho", {"n": 0})), ("-".join(self.CHAVE)[:-1], ("chave_tamanho", {"n": 47})),
+                 ("minha senha", ("chave_letras", {})), ("١" * 48, ("chave_letras", {})),
+                 ("-".join([*self.CHAVE[:2], "135796", *self.CHAVE[3:]]), ("chave_grupo", {"n": 3})),
+                 ("-".join([*self.CHAVE[:7], "720896"]), ("chave_grupo", {"n": 8})))
+        for digitada, erro in casos:
+            with self.subTest(erro=erro):
+                self.assertEqual(modelo.chave_bitlocker(digitada), (None, erro))
+                self.assertTrue(T(erro[0], **erro[1]) and EN(erro[0], **erro[1]))
+
+    def test_le_o_relatorio_de_verdade_nas_duas_linguas(self):
+        import historico_uso as uso   # pylint: disable=import-outside-toplevel
+        coleta = {"gravados_antes": "0", "gravados_depois": "8"}
+        for lang in ("pt_BR", "en_US"):
+            relatorio = uso.montar_relatorio(uso.Caso(coleta, [], uso.Sistema(), uso.Programas(), [], ["System.evtx"]), uso.Textos(lang))
+            pares, avisos, integridade = modelo.ler_relatorio("\ufeff" + relatorio)
+            self.assertEqual(len(pares), 5)
+            self.assertTrue(any("System.evtx" in a for a in avisos))
+            self.assertTrue(any("8" in linha for linha in integridade), "a gravação no disco precisa aparecer")
+        self.assertEqual(modelo.ler_relatorio(""), ([], [], []))
+
+
 if __name__ == "__main__":
     unittest.main()
