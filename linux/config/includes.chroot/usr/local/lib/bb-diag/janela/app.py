@@ -785,9 +785,9 @@ class Janela(Gtk.ApplicationWindow):
 
 
 class Aplicativo(Gtk.Application):
-    def __init__(self, ajudante=None, ambiente=None):
+    def __init__(self, ajudante=None, ambiente=None, ao_aparecer=None):
         super().__init__(application_id="com.benchboot.BBDiag", flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
-        self.ajudante = ajudante or Ajudante(GLib.idle_add)
+        self.ajudante, self.ao_aparecer = ajudante or Ajudante(GLib.idle_add), ao_aparecer
         self.textos = Textos(idioma(os.environ if ambiente is None else ambiente))
 
     def do_activate(self):   # pylint: disable=arguments-differ
@@ -801,5 +801,17 @@ class Aplicativo(Gtk.Application):
         # Sem isto, o primeiro valor da tela nova aparece selecionado quando recebe o foco.
         Gtk.Settings.get_default().set_property("gtk-label-select-on-focus", False)
         janela = Janela(self, self.ajudante, self.textos)
+        if self.ao_aparecer:
+            quadros = []
+
+            def quadro(*_):
+                """O segundo quadro só vem depois de o primeiro ter sido desenhado."""
+                quadros.append(1)
+                if len(quadros) < 2:
+                    janela.queue_draw()
+                    return GLib.SOURCE_CONTINUE
+                self.ao_aparecer()
+                return GLib.SOURCE_REMOVE
+            janela.add_tick_callback(quadro)
         janela.maximize()
         janela.present()

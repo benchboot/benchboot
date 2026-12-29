@@ -72,7 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb xauth python3-gi gir1.2-gtk-4.0 librsvg2-common
+          sudo apt-get install -y --no-install-recommends xvfb xauth dbus-daemon python3-gi gir1.2-gtk-4.0 librsvg2-common
           xvfb-run -a -s '-screen 0 1024x768x24' \
             /usr/bin/python3 -m unittest discover -s linux/testes -p 'test_janela_gtk.py' -v 2>&1 | tee saida.txt
           ! grep -q skipped saida.txt

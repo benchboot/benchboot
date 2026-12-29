@@ -391,8 +391,9 @@ class TestRetomada(ComFalsos):
 
 class TestMenu(unittest.TestCase):
     def test_menu_e_atalho_nao_rodam_como_root(self):
-        atalho = (BASE / "etc/skel/Desktop/bb-diag.desktop").read_text(encoding="utf-8")
-        self.assertNotIn("sudo", atalho)
+        for atalho in ("etc/skel/Desktop/bb-diag.desktop", "etc/xdg/autostart/bb-diag.desktop",
+                       "usr/share/applications/bb-diag-terminal.desktop"):
+            self.assertNotIn("sudo", (BASE / atalho).read_text(encoding="utf-8"))
 
     def test_menu_mostra_o_texto_e_volta(self):
         """Menu de verdade, com um sudo falso no lugar do ajudante."""

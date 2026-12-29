@@ -35,9 +35,9 @@ conferida e o que a BIOS marcava. O acerto vale até desligar e não muda o rel�
 ## A janela
 
 A janela mostra o mesmo resultado dos laudos: ao abrir, verifica discos, bateria e vídeo, junta o
-inventário e diz o que trocar. Essa verificação só lê. Está no menu de aplicativos, em **BB Diag (janela)**; o
-atalho da área de trabalho continua abrindo o menu de terminal, que também é a reserva se a janela
-não puder abrir.
+inventário e diz o que trocar. Essa verificação só lê. Ela abre sozinha quando a área de trabalho
+carrega, e o atalho **BB Diag** a abre de novo. Se ela não aparecer em 90 s, ou se cair, o menu de terminal abre
+no lugar e diz isso. O menu também está em Aplicativos > Sistema > **BB Diag (terminal)**.
 
 - Antes da primeira verificação, a janela pede a mesma conferência de data e hora do menu.
 - Peça ausente ou que não respondeu aparece como não avaliada, nunca como boa.

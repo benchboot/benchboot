@@ -62,13 +62,18 @@ máquina desliga ou reinicia. Para laudo de fonte, use também o testador de fon
 TXT
 }
 
-[[ -e "$RELOGIO_CONFERIDO" ]] || { clear; relogio_perguntar; }
+# O bb-diag-janela abre este menu quando a janela falha.
+SEM_JANELA=""
+[[ "${1:-}" != --sem-janela ]] || SEM_JANELA="${NEGRITO}A janela do BB Diag não abriu ou fechou sozinha.${FIM} Este menu faz os mesmos testes."
+aviso_sem_janela() { [[ -z "$SEM_JANELA" ]] || printf '%s\n\n' "$SEM_JANELA"; }
+
+[[ -e "$RELOGIO_CONFERIDO" ]] || { clear; aviso_sem_janela; relogio_perguntar; }
 # Se o equipamento desligou no meio de um teste, mostra o último registro que ficou no pendrive.
 RETOMADA=$(executar retomada)
 [[ -z "$RETOMADA" ]] || { clear; echo "$RETOMADA"; pausa; }
 while true; do
   atualizar_laudos
-  clear; cabecalho; laudos_aviso
+  clear; aviso_sem_janela; cabecalho; laudos_aviso
   cat <<MENU
   1) Inventário do equipamento (laudo)
   2) Bateria: laudo de saúde
