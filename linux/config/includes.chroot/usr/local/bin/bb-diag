@@ -63,6 +63,9 @@ TXT
 }
 
 [[ -e "$RELOGIO_CONFERIDO" ]] || { clear; relogio_perguntar; }
+# Se o equipamento desligou no meio de um teste, mostra o último registro que ficou no pendrive.
+RETOMADA=$(executar retomada)
+[[ -z "$RETOMADA" ]] || { clear; echo "$RETOMADA"; pausa; }
 while true; do
   atualizar_laudos
   clear; cabecalho; laudos_aviso

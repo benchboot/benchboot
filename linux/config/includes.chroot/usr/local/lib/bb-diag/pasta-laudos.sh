@@ -43,12 +43,16 @@ laudos_no_usb() {
 # Define LAUDOS. Chamada a cada volta do menu: se os laudos estão na memória e aparece um disco
 # USB, copia para ele o que já foi feito.
 laudos_atualizar() {
-  local usb
+  local usb arquivo
   [[ -z "${LAUDOS:-}" || "$LAUDOS" == "$LAUDOS_MEMORIA" ]] || return 0
   LAUDOS="$LAUDOS_MEMORIA"
   mkdir -p "$LAUDOS"
   usb=$(laudos_no_usb) || return 0
-  if cp -r "$LAUDOS_MEMORIA/." "$usb/" && sync -f "$usb"; then LAUDOS="$usb"; fi
+  # Os arquivos ocultos ficam: são o registro de um teste que ainda roda, não um laudo.
+  for arquivo in "$LAUDOS_MEMORIA"/*; do
+    [[ ! -e "$arquivo" ]] || cp -r "$arquivo" "$usb/" || return 0
+  done
+  if sync -f "$usb"; then LAUDOS="$usb"; fi
 }
 
 laudos_na_memoria() { [[ "$LAUDOS" == "$LAUDOS_MEMORIA" ]]; }

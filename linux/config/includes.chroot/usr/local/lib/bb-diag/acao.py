@@ -9,6 +9,9 @@ um objeto JSON por linha:
   laudo     arquivo
   pasta     caminho, na_memoria
   hora      local, utc (a BIOS lida das duas formas), situacao
+  amostra   cpu, limite, gpu (°C), v12, v5, v33 (volts); vazio quando o equipamento não informa; conforme o teste,
+            erros_cpu, erros_memoria, energia, taxa, percentual
+  retomada  último registro de um teste cortado por um desligamento: acao, minutos, decorrido, laudo, mesmo e a amostra
   medida    peca, nome, valor, unidade (peca e unidade são opcionais)
   veredito  peca, resultado, motivo, outros (demais motivos, um por linha), local (pc ou usb, só em disco)
   erro      mensagem
@@ -49,6 +52,8 @@ ACOES = {
     "cpu-memoria": (True, False),
     "fonte": (True, False),
     "discos": (False, False),
+    "sensores-ao-vivo": (False, False),
+    "retomada": (False, False),
     "sensores": (False, True),
     "historico": (False, True),
 }
@@ -66,6 +71,8 @@ AMBIENTE = {
 # Começo das linhas que o testes.sh escreve como evento. A parte sorteada a cada execução impede que um
 # texto vindo do equipamento, como o nome de um disco, passe por evento.
 MARCA = f"\x1e{secrets.token_hex(8)} "
+# O carga.sh mantém estes registros enquanto um teste roda. Se sobrarem, é porque o equipamento desligou.
+REGISTROS_DO_TESTE = (".bb-diag-teste-1.json", ".bb-diag-teste-2.json")
 AVISO_INTERROMPIDO = "TESTE INTERROMPIDO antes do fim. O resultado não aprova a peça."
 
 
@@ -147,9 +154,17 @@ def anotar_interrupcao(laudo):
             os.fsync(arquivo.fileno())
 
 
+def apagar_registro(laudo):
+    for nome in REGISTROS_DO_TESTE if laudo else ():
+        try:
+            (Path(laudo).parent / nome).unlink(missing_ok=True)
+        except OSError:
+            pass   # pendrive retirado no meio do teste
+
+
 class Execucao:
-    def __init__(self, comando, env, controle=False):
-        self.comando, self.env, self.controle = comando, env, controle
+    def __init__(self, comando, env, controle=False, com_registro=False):
+        self.comando, self.env, self.controle, self.com_registro = comando, env, controle, com_registro
         self.laudo = None
         self.parar = False
         self.sobra = b""
@@ -206,6 +221,8 @@ class Execucao:
                 # Também quando quem lia a saída fechou: nenhum teste fica rodando sem dono.
                 encerrar(processo.pid)
                 codigo = processo.wait()
+                if self.com_registro:
+                    apagar_registro(self.laudo)
                 if self.parar or sys.exc_info()[0]:
                     anotar_interrupcao(self.laudo)
         if self.parar:
@@ -225,7 +242,7 @@ def main(argumentos):
         os.execve(comando[0], comando, env)
     try:
         emitir("inicio", acao=acao, **({"duracao_s": parametro * 60} if ACOES[acao][0] else {}))
-        estado, codigo = Execucao(comando, env, modo == "controle").rodar()
+        estado, codigo = Execucao(comando, env, modo == "controle", ACOES[acao][0]).rodar()
         emitir("fim", estado=estado, codigo=codigo)
     except BrokenPipeError:
         with open(os.devnull, "w", encoding="utf-8") as nulo:

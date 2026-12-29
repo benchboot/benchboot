@@ -35,17 +35,29 @@ conferida e o que a BIOS marcava. O acerto vale até desligar e não muda o rel�
 ## A janela
 
 A janela mostra o mesmo resultado dos laudos: ao abrir, verifica discos, bateria e vídeo, junta o
-inventário e diz o que trocar. Ela só lê. Está no menu de aplicativos, em **BB Diag (janela)**; o
+inventário e diz o que trocar. Essa verificação só lê. Está no menu de aplicativos, em **BB Diag (janela)**; o
 atalho da área de trabalho continua abrindo o menu de terminal, que também é a reserva se a janela
 não puder abrir.
 
 - Antes da primeira verificação, a janela pede a mesma conferência de data e hora do menu.
 - Peça ausente ou que não respondeu aparece como não avaliada, nunca como boa.
-- Os testes com carga (GPU, CPU, memória e fonte) ainda são feitos pelo menu de terminal.
+- Os testes com carga (CPU e memória, vídeo, fonte e descarga da bateria) só começam quando o técnico
+  manda. A tela mostra o tempo que falta, as temperaturas, os erros e as tensões. O botão ou Esc para o
+  teste, e um teste parado não aprova a peça.
+- Tensão ou temperatura que o equipamento não informa aparece como não informada, nunca como zero. A
+  tensão só vale quando o sensor traz o nome da linha (+12V, +5V, +3.3V).
+- Sensores mostra as mesmas leituras, sem carga, enquanto a tela está aberta.
 - **Salvar laudo completo** junta num arquivo só os laudos feitos desde que o BB Diag iniciou.
-- Teclado: Alt+1 a Alt+6 trocam de tela, F5 verifica de novo, Esc volta.
+- Teclado: Alt+1 a Alt+9 trocam de tela, F5 verifica de novo, Esc volta.
 - Com o sistema em português, a janela fica em português; em qualquer outra língua, em inglês. Os
   laudos em arquivo continuam em português.
+
+## Se o equipamento desligar durante um teste
+
+Enquanto um teste com carga roda, o último registro (tempo, temperaturas e tensões) é gravado na pasta
+dos laudos a cada 5 s, ora em `.bb-diag-teste-1.json`, ora em `.bb-diag-teste-2.json`. Os arquivos somem
+quando o teste termina ou é parado. Se sobraram, o equipamento desligou: no próximo início pelo mesmo pendrive, a janela e o menu mostram o
+registro uma vez e o anotam no laudo do teste. Sem pendrive, os laudos ficam na memória e o registro se perde.
 
 ## Como o programa é dividido
 
@@ -56,8 +68,8 @@ não puder abrir.
 | `lib/bb-diag/acao.py` | root | aceita só as ações da lista dele, com a duração conferida, e para o teste inteiro quando pedido |
 | `lib/bb-diag/testes.sh` | root, chamado só pelo `acao.py` | os testes; os programas gráficos voltam a rodar como o usuário |
 
-O `acao.py` escreve um objeto JSON por linha (`inicio`, `texto`, `laudo`, `medida`, `veredito`,
-`erro`, `fim`), descrito no começo do arquivo. O menu mostra só o `texto`. Para testar à mão:
+O `acao.py` escreve um objeto JSON por linha (`inicio`, `texto`, `laudo`, `amostra`,
+`medida`, `veredito`, `retomada`, `erro`, `fim`), descrito no começo do arquivo. O menu mostra só o `texto`. Para testar à mão:
 
 ```bash
 sudo /usr/local/lib/bb-diag/acao.py discos

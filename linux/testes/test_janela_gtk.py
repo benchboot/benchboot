@@ -44,7 +44,24 @@ AJUDANTE = """import json, pathlib, sys
 if sys.argv[2] == "acertar-hora":
     pathlib.Path("PASTA/acerto").write_text(sys.argv[3])
     pathlib.Path("PASTA/conferida").touch()
-for evento in json.loads(EVENTOS).get(sys.argv[2], []):
+eventos = json.loads(EVENTOS)
+if sys.argv[2] in ("cpu-memoria", "fonte", "sensores-ao-vivo"):
+    with open("PASTA/pedidos", "a") as pedidos:
+        pedidos.write(" ".join(sys.argv[2:]) + "\\n")
+    print(json.dumps({"evento": "laudo", "arquivo": "PASTA/Disco_Exemplo.txt"}))
+    for cpu in ("61", "71"):
+        print(json.dumps({"evento": "amostra", "cpu": cpu, "limite": "100", "gpu": "", "v12": "11.98", "v5": "", "v33": "",
+                          "erros_cpu": "0", "erros_memoria": "0"}), flush=True)
+    if not pathlib.Path("PASTA/termina").exists():
+        sys.stdin.read()   # roda até a janela mandar parar
+        with open("PASTA/pedidos", "a") as pedidos:
+            pedidos.write("parou\\n")
+        print(json.dumps({"evento": "fim", "estado": "interrompido", "codigo": 0}))
+        sys.exit()
+    print(json.dumps({"evento": "veredito", "peca": sys.argv[2], "resultado": "SEM ERROS", "motivo": "Carga de 10 min com verificação"}))
+if sys.argv[2] == "retomada" and pathlib.Path("PASTA/cortado").exists():
+    print(pathlib.Path("PASTA/cortado").read_text())
+for evento in eventos.get(sys.argv[2], []):
     print(json.dumps(evento))
 print(json.dumps({"evento": "fim", "estado": "concluido", "codigo": 0}))
 """
@@ -203,6 +220,129 @@ class TestJanelaAberta(unittest.TestCase):
             janela.ir(secao)
             with self.subTest(secao=secao):
                 self.assertLessEqual(janela.measure(Gtk.Orientation.HORIZONTAL, -1)[0], 1024)
+
+    def pedidos(self):
+        arquivo = self.pasta / "pedidos"
+        return arquivo.read_text(encoding="utf-8").splitlines() if arquivo.exists() else []
+
+    def em_teste(self, lingua="pt_BR.UTF-8"):
+        janela = self.abrir(lingua)
+        janela.ir("cpu")
+        self.assertEqual(self.pedidos(), [], "nenhum teste com carga começa sozinho")
+        self.botao(janela, janela.t("comecar")).emit("clicked")
+        self.esperar(lambda: len(janela.teste.pontos) == 2)
+        janela._atualizar_vivo()   # pylint: disable=protected-access  # sem esperar o próximo segundo
+        return janela
+
+    def test_teste_mostra_o_tempo_e_as_leituras(self):
+        janela = self.em_teste()
+        self.assertEqual(self.pedidos(), ["cpu-memoria 10"])
+        textos = self.textos(janela)
+        for esperado in ("Testando CPU e memória", "71 °C", "100 °C", "não informada", "0"):
+            self.assertIn(esperado, textos)
+        self.assertRegex(" ".join(textos), r"Faltam 9 min \d+ s de 10 min|Faltam 10 min de 10 min")
+        self.assertTrue(any(isinstance(f, Gtk.Picture) for f in filhos(janela.rolagem)), "gráfico")
+        janela.ir("inicio")
+        self.assertIn(janela.t("em_andamento"), self.textos(janela))
+        for rotulo in ("salvar_completo", "verificar_de_novo"):
+            self.assertFalse(self.botao(janela, janela.t(rotulo)).get_sensitive())
+
+    def test_esc_e_o_botao_param_o_teste(self):
+        for parar in (lambda j: self.teclar(j, "Escape"), lambda j: self.botao(j, j.t("parar")).emit("clicked")):
+            janela = self.em_teste()
+            parar(janela)
+            self.assertIn(janela.t("parando"), self.textos(janela))
+            self.esperar(lambda j=janela: not j.ocupado)
+            self.assertEqual(self.pedidos()[-1], "parou")
+            self.assertIn("NÃO TERMINADO", self.textos(janela))
+            self.assertTrue(any(t.startswith("Teste parado aos") for t in self.textos(janela)))
+            self.assertTrue(self.botao(janela, janela.t("comecar")).get_sensitive())
+            self.assertFalse([f for f in filhos(janela.rolagem) if isinstance(f, Gtk.Label) and f.get_selection_bounds()[0]],
+                             "nenhum valor aparece selecionado")
+            (self.pasta / "pedidos").unlink()
+
+    def test_clique_com_o_mouse_parado_numa_tela_nova(self):
+        janela = self.abrir()
+        janela.ir("cpu")
+        comecar = self.botao(janela, janela.t("comecar"))
+        self.esperar(lambda: comecar.get_width() > 0)
+        for destacado, esperado in ((True, []), (False, ["cpu-memoria"])):
+            pedidos = []
+            with unittest.mock.patch.object(janela, "comecar_teste", pedidos.append):
+                _, area = comecar.compute_bounds(janela)
+                ponto = (area.get_x() + area.get_width() / 2, area.get_y() + area.get_height() / 2)
+                mudar = comecar.set_state_flags if destacado else comecar.unset_state_flags
+                mudar(Gtk.StateFlags.PRELIGHT, *((False,) if destacado else ()))
+                janela._apertou(*ponto)   # pylint: disable=protected-access
+                janela._soltou(*ponto)   # pylint: disable=protected-access
+            # Com o destaque, o GTK entrega o clique sozinho: a janela não pode dar o segundo.
+            self.assertEqual(pedidos, esperado)
+
+    def test_teste_que_termina_mostra_o_resultado_e_fica_no_inicio(self):
+        (self.pasta / "termina").touch()
+        janela = self.abrir()
+        janela.minutos["cpu-memoria"] = 3
+        janela.comecar_teste("cpu-memoria")
+        self.esperar(lambda: not janela.ocupado)
+        self.assertEqual(self.pedidos(), ["cpu-memoria 3"])
+        self.assertIn("SEM ERROS", self.textos(janela))
+        janela.verificar()
+        self.esperar(lambda: janela.verificacao.terminou and not janela.ocupado)
+        janela.ir("inicio")
+        self.assertIn("SEM ERROS", self.textos(janela))
+        self.assertNotIn("FALTA TESTAR", self.textos(janela))
+
+    def test_duracao_digitada(self):
+        janela = self.abrir()
+        janela.ir("fonte")
+        campo = next(f for f in filhos(janela.rolagem) if isinstance(f, Gtk.SpinButton))
+        self.assertEqual(campo.get_value_as_int(), 15)
+        campo.set_text("7")
+        self.botao(janela, janela.t("comecar")).emit("clicked")
+        self.esperar(lambda: self.pedidos())
+        self.assertEqual(self.pedidos(), ["fonte 7"])
+        janela.close()
+        self.esperar(lambda: "parou" in self.pedidos())   # fechar a janela também para
+
+    def test_sensores_leem_so_com_a_tela_aberta(self):
+        janela = self.abrir()
+        janela.ir("sensores")
+        self.esperar(lambda: janela.leituras and len(janela.leituras.pontos) == 2)
+        self.assertFalse(janela.ocupado)
+        self.assertIn("11,98 V", self.textos(janela))
+        self.assertIn("não informada", self.textos(janela))
+        janela.ir("inicio")
+        self.esperar(lambda: self.pedidos() == ["sensores-ao-vivo", "parou"])
+
+    def test_sensores_que_param_avisam(self):
+        (self.pasta / "termina").touch()
+        janela = self.abrir()
+        janela.ir("sensores")
+        self.esperar(lambda: janela.sensores_falhou)
+        self.assertEqual(self.pedidos(), ["sensores-ao-vivo"], "não tenta para sempre")
+
+    def test_teste_cortado_aparece_ao_abrir(self):
+        cortado = {"evento": "retomada", "acao": "fonte", "minutos": "15", "decorrido": "440", "mesmo": "sim", "equipamento": "X",
+                   "laudo": str(self.pasta / LAUDO), "cpu": "78", "limite": "100", "gpu": "", "v12": "11.21", "v5": "4.98", "v33": ""}
+        (self.pasta / "cortado").write_text(json.dumps(cortado), encoding="utf-8")
+        janela = self.abrir()
+        textos = self.textos(janela)
+        for esperado in ("O equipamento desligou durante o teste", "11,21 V", "não informada", janela.t("indicio_12v")):
+            self.assertIn(esperado, textos)
+        self.assertTrue(any("7 min 20 s de um teste de 15 min" in t for t in textos))
+        self.botao(janela, janela.t("retomada_continuar")).emit("clicked")
+        self.assertIn("ATENÇÃO", self.textos(janela))
+        janela.verificar()
+        self.esperar(lambda: janela.verificacao.terminou and not janela.ocupado)
+        self.assertIsNone(janela.retomada, "só aparece uma vez")
+
+    def test_telas_de_teste_cabem_em_1024(self):
+        for lingua in ("pt_BR.UTF-8", "en_US.UTF-8"):
+            janela = self.em_teste(lingua)
+            self.assertLessEqual(janela.measure(Gtk.Orientation.HORIZONTAL, -1)[0], 1024)
+            janela.parar_teste()
+            self.esperar(lambda j=janela: not j.ocupado)
+            (self.pasta / "pedidos").unlink()
 
     def test_ajudante_que_nao_abre_nao_aprova_nada(self):
         self.comando = (str(self.pasta / "nao-existe"),)

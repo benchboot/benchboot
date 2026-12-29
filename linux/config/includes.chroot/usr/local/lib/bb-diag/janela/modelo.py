@@ -5,12 +5,17 @@ from datetime import datetime
 from pathlib import Path
 
 ETAPAS = ("laudos", "discos", "bateria", "video", "inventario")
+# Testes que exigem o equipamento. ação: (seção da janela, minutos sugeridos). A peça tem o nome da ação.
+CARGAS = {"cpu-memoria": ("cpu", 10), "video-carga": ("video", 10), "fonte": ("fonte", 15), "bateria-descarga": ("bateria", 30)}
+ESPERA_DA_DESCARGA = 15   # segundos que o teste dá para o técnico desconectar o carregador
+PONTOS_DO_GRAFICO = 300
 SEM_AVALIACAO = "NÃO FOI POSSÍVEL AVALIAR"
 # Resultado fora desta tabela é "neutro": nunca aparece como bom.
 TONS = {
     "TROCAR": "ruim", "COM FALHA": "ruim", "COM ERROS": "ruim",
     "ATENÇÃO": "atencao", "DESGASTADA": "atencao",
     "BOM": "bom", "BOA": "bom", "FUNCIONANDO": "bom", "SEM ERROS": "bom", "SEM QUEDA": "bom",
+    "SEM DESLIGAMENTO": "bom",
 }
 ORDEM = {"ruim": 0, "atencao": 1, "neutro": 2, "bom": 3, "ausente": 4}
 CORES_ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -47,15 +52,18 @@ class Peca:
 
 
 def grupo_da_peca(peca):
+    if peca in CARGAS:
+        return CARGAS[peca][0]
     if peca.startswith("/dev/") or peca == "discos":
         return "discos"
     return "bateria" if peca.startswith("bateria") else "video"
 
 
 class Verificacao:
-    def __init__(self):
-        self.pecas = {}
-        self.laudos = {}
+    def __init__(self, anterior=None):
+        """Verificar de novo não apaga o resultado dos testes com carga, que demoram e já terminaram."""
+        self.pecas = {n: p for n, p in anterior.pecas.items() if n in CARGAS} if anterior else {}
+        self.laudos = {n: a for n, a in anterior.laudos.items() if n in CARGAS} if anterior else {}
         self.pasta = None
         self.na_memoria = False
         self.inventario = []
@@ -71,6 +79,8 @@ class Verificacao:
             self.inventario.append(CORES_ANSI.sub("", evento["linha"]))
         elif tipo == "veredito":
             peca = evento["peca"]
+            if etapa in CARGAS and peca != etapa:
+                return   # o teste com carga também lê a placa de vídeo, que já tem o próprio resultado
             self.pecas[peca] = Peca(peca, grupo_da_peca(peca), evento["resultado"], evento.get("motivo", ""),
                                     [m for m in evento.get("outros", "").split("\n") if m],
                                     usb=evento.get("local") == "usb")
@@ -80,8 +90,36 @@ class Verificacao:
     def terminar(self, etapa, estado, motivo):
         """Fim de uma etapa. Peça sem veredito aparece como não avaliada, em vez de sumir."""
         self.prontas.add(etapa)
-        if etapa in ("discos", "bateria", "video") and not self.do_grupo(etapa):
+        if etapa in ("discos", "bateria", "video") and not [p for p in self.do_grupo(etapa) if p.id not in CARGAS]:
             self.pecas[etapa] = Peca(etapa, etapa, SEM_AVALIACAO, motivo if estado != "concluido" else "")
+
+    def esquecer(self, acao):
+        self.pecas.pop(acao, None)
+        self.laudos.pop(acao, None)
+
+    def terminar_teste(self, teste, estado, motivo, agora):
+        """Fim de um teste com carga. Sem veredito, o teste não chegou ao fim e não aprova a peça."""
+        if teste.acao in self.pecas:
+            return
+        if teste.erros:
+            resultado, motivo = "COM ERROS", "A verificação encontrou erros durante a carga"
+        elif estado == "interrompido":
+            resultado, motivo = "NÃO TERMINADO", f"Teste parado aos {duracao(teste.decorrido(agora))}"
+        else:
+            resultado = SEM_AVALIACAO
+        peca = Peca(teste.acao, grupo_da_peca(teste.acao), resultado, motivo)
+        if teste.maxima is not None:
+            peca.medidas["Temperatura máxima da CPU"] = f"{teste.maxima} °C"
+        self.pecas[teste.acao] = peca
+
+    def retomar(self, evento):
+        """O equipamento desligou no meio de um teste. Só conta para este equipamento."""
+        acao = evento["acao"]
+        if evento["mesmo"] != "sim":
+            return
+        self.pecas[acao] = Peca(acao, grupo_da_peca(acao), "ATENÇÃO", "O equipamento desligou durante o teste")
+        if evento.get("laudo"):
+            self.laudos[acao] = evento["laudo"]
 
     @property
     def terminou(self):
@@ -95,6 +133,70 @@ class Verificacao:
         return sorted(self.pecas.values(), key=lambda p: ORDEM[p.tom])
 
 
+def numero(evento, campo):
+    """Número de uma amostra, ou None quando o equipamento não informa."""
+    try:
+        return float(evento.get(campo) or "")
+    except ValueError:
+        return None
+
+
+def duracao(segundos):
+    minutos, resto = divmod(int(segundos), 60)
+    return " ".join(p for p in (minutos and f"{minutos} min", (resto or not minutos) and f"{resto} s") if p)
+
+
+class Leituras:
+    """Amostras de temperatura e tensão, na ordem em que chegam."""
+
+    def __init__(self, comeco):
+        self.comeco, self.pontos, self.ultima, self.maxima = comeco, [], {}, None
+
+    def receber(self, evento, agora):
+        if evento.get("evento") != "amostra":
+            return
+        self.ultima = evento
+        cpu = numero(evento, "cpu")
+        if cpu is not None:
+            self.maxima = max(round(cpu), self.maxima or 0)
+            self.pontos.append((agora - self.comeco, cpu))
+        if len(self.pontos) > 2 * PONTOS_DO_GRAFICO:
+            # Junta de dois em dois e fica com o mais quente: o gráfico não esconde um pico.
+            self.pontos = [max(self.pontos[i:i + 2], key=lambda ponto: ponto[1]) for i in range(0, len(self.pontos), 2)]
+
+
+class Teste(Leituras):
+    def __init__(self, acao, minutos, comeco):
+        super().__init__(comeco)
+        self.acao, self.minutos, self.parando = acao, minutos, False
+
+    @property
+    def total(self):
+        return self.minutos * 60 + (ESPERA_DA_DESCARGA if self.acao == "bateria-descarga" else 0)
+
+    def decorrido(self, agora):
+        return max(0, agora - self.comeco)
+
+    def restante(self, agora):
+        return max(0, round(self.total - self.decorrido(agora)))
+
+    @property
+    def erros(self):
+        return sum(numero(self.ultima, campo) or 0 for campo in ("erros_cpu", "erros_memoria"))
+
+
+def indicio(evento):
+    """O que o último registro sugere, sem afirmar o defeito: a chave do texto."""
+    v12, cpu, limite = (numero(evento, campo) for campo in ("v12", "cpu", "limite"))
+    if evento["acao"] == "bateria-descarga":
+        return "indicio_bateria"
+    if v12 is not None and v12 < 11.4:
+        return "indicio_12v"
+    if cpu is not None and limite and cpu >= limite - 5:
+        return "indicio_calor"
+    return "indicio_nenhum"
+
+
 def nome_curto(peca, textos):
     """Como a peça é chamada numa frase: "HD", "SSD USB"."""
     tipo = peca.medidas.get("Tipo", "")
@@ -105,9 +207,11 @@ def nome_curto(peca, textos):
 
 def nome_na_lista(peca, textos, todas=()):
     """Nome com a capacidade. Se outro disco de todas tem o mesmo nome, leva também o do sistema, como sda."""
+    if peca.id in ("video-carga", "bateria-descarga"):
+        return textos(f"nome_{peca.id}")
     if peca.grupo != "discos":
-        numero = peca.id.rpartition("-")[2]
-        return textos(peca.grupo) + (f" {numero}" if numero.isdigit() else "")
+        ordem = peca.id.rpartition("-")[2]
+        return textos(peca.grupo) + (f" {ordem}" if ordem.isdigit() else "")
     if peca.id == "discos":
         return textos("discos")
     nome = nome_curto(peca, textos)
@@ -129,6 +233,8 @@ def _na_frase(peca, textos, todas, lugar=False):
         return textos("na_bateria" if lugar else "a_bateria")
     if peca.grupo == "video":
         return textos("no_video" if lugar else "o_video")
+    if peca.grupo in ("cpu", "fonte"):
+        return textos(f"na_{peca.grupo}" if lugar else f"a_{peca.grupo}")
     nome = nome_curto(peca, textos)
     if sum(p.grupo == "discos" and nome_curto(p, textos) == nome for p in todas) > 1:
         nome = nome_na_lista(peca, textos, todas)   # dois SSDs: a frase precisa dizer qual
@@ -141,8 +247,13 @@ def titulo(verificacao, textos):
     for peca in todas:
         por_tom.setdefault(peca.tom, []).append(peca)
     ruins, atencao, neutros = (por_tom.get(t, []) for t in ("ruim", "atencao", "neutro"))
+    neutros = [p for p in neutros if p.id not in CARGAS]   # um teste parado aparece na lista, não no veredito
     frases = []
-    if ruins:
+    if ruins and ruins[0].id in CARGAS and len(ruins) == 1:
+        frases.append(textos(f"defeito_{ruins[0].id}"))   # o erro pode ser da CPU ou da memória: não manda trocar
+    elif any(p.id in CARGAS for p in ruins):
+        frases.append(textos("defeito_varios", n=len(ruins)))
+    elif ruins:
         frases.append(textos("trocar", o_nome=_na_frase(ruins[0], textos, todas)) if len(ruins) == 1
                       else textos("trocar_varios", n=len(ruins)))
     if len(atencao) == 1 and atencao[0].resultado == "DESGASTADA":
@@ -159,6 +270,8 @@ def titulo(verificacao, textos):
 
 
 def o_que_fazer(peca, textos):
+    if peca.id in CARGAS:
+        return textos(f"faca_{peca.id}_{'medida' if peca.resultado == 'MEDIDA' else peca.tom}")
     grupo = "disco" if peca.grupo == "discos" else peca.grupo
     return textos(f"faca_{grupo}_{peca.tom}")
 

@@ -12,9 +12,14 @@ class Ajudante:
 
     def __init__(self, entregar, comando=COMANDO):
         self.entregar, self.comando = entregar, tuple(comando)
-        self.processo = None
+        self.processo, self.parado = None, False
+
+    def outro(self):
+        """Para uma leitura que corre ao lado da ação principal."""
+        return Ajudante(self.entregar, self.comando)
 
     def rodar(self, acao, ao_receber, ao_terminar, *parametros):
+        self.parado = False
         thread = threading.Thread(target=self._rodar, args=((acao, *parametros), ao_receber, ao_terminar), daemon=True)
         thread.start()
         return thread
@@ -26,6 +31,8 @@ class Ajudante:
             with subprocess.Popen([*self.comando, "--controle", *pedido], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace") as processo:
                 self.processo = processo
+                if self.parado:   # o pedido de parada chegou antes de o processo existir
+                    self.parar()
                 for linha in processo.stdout:
                     try:
                         evento = json.loads(linha)
@@ -43,6 +50,7 @@ class Ajudante:
         self.entregar(ao_terminar, estado, motivo)
 
     def parar(self):
+        self.parado = True
         if self.processo and self.processo.poll() is None:
             try:
                 self.processo.stdin.close()
