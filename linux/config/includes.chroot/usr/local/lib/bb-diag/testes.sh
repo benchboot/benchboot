@@ -28,7 +28,7 @@ exec 4>&1   # os eventos não podem cair dentro do laudo quando o texto passa po
 evento() {
   local tipo=$1; shift
   printf '%s%s\n' "$BB_DIAG_MARCA" "$(jq -cn --arg evento "$tipo" \
-    '{evento: $evento} + ($ARGS.positional | map(capture("^(?<key>[^=]+)=(?<value>.*)$"; "s")) | from_entries)' \
+    '{evento: $evento} + ($ARGS.positional | map(capture("^(?<key>[^=]+)=(?<value>.*)$"; "p")) | from_entries)' \
     --args "$@")" >&4
 }
 
