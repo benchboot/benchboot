@@ -1,18 +1,61 @@
 #!/usr/bin/python3 -I
-"""Abre a janela do BB Diag. Se ela não puder abrir, abre o menu de terminal no lugar."""
+"""Abre a janela do BB Diag. Se ela não abrir, ou se cair, abre o menu de terminal no lugar.
+
+A janela roda num processo filho, que avisa quando apareceu. Assim, nem um travamento do vídeo nem uma
+biblioteca que derruba o programa deixam o técnico sem os testes.
+"""
 import os
+import select
+import signal
 import sys
 from pathlib import Path
 
-# Desenha pela CPU: a janela não pode depender da placa de vídeo que está em teste.
-os.environ["GSK_RENDERER"] = "cairo"
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib/bb-diag"))
+ESPERA = 90   # segundos: um pendrive lento demora para carregar o GTK
+MENU = ("xfce4-terminal", "--maximize", "--title", "BB Diag", "--icon", "bb-diag", "-x", "/usr/local/bin/bb-diag", "--sem-janela")
 
-try:
-    from janela.app import Aplicativo
-except (ImportError, ValueError) as erro:
-    print(f"A janela do BB Diag não abriu: {erro}", file=sys.stderr)
-    os.execvp("xfce4-terminal", ("xfce4-terminal", "--maximize", "--title", "BB Diag", "-x", "/usr/local/bin/bb-diag"))
+
+def abrir_janela(aviso):
+    """Roda no filho. Devolve 0 só se a janela apareceu ou se já havia outra aberta."""
+    # Desenha pela CPU: a janela não pode depender da placa de vídeo que está em teste.
+    os.environ["GSK_RENDERER"] = "cairo"
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib/bb-diag"))
+    from janela.app import Aplicativo   # pylint: disable=import-outside-toplevel
+
+    apareceu = []
+
+    def ao_aparecer():
+        apareceu.append(True)
+        os.write(aviso, b"1")
+    aplicativo = Aplicativo(ao_aparecer=ao_aparecer)
+    aplicativo.register(None)
+    ja_aberta = aplicativo.get_is_remote()   # o GTK esquece isso quando o run termina
+    codigo = aplicativo.run([])
+    return codigo if apareceu or ja_aberta else codigo or 1
+
+
+def vigiar(filho, leitura):
+    """Espera a janela aparecer e depois fechar. Devolve o motivo da falha, ou None se correu bem."""
+    prontos, _, _ = select.select([leitura], [], [], ESPERA)
+    if not prontos:
+        os.kill(filho, signal.SIGKILL)
+        os.waitpid(filho, 0)
+        return f"não apareceu em {ESPERA} s"
+    codigo = os.waitstatus_to_exitcode(os.waitpid(filho, 0)[1])
+    return f"terminou com o código {codigo}" if codigo else None
+
+
+def main():
+    leitura, aviso = os.pipe()
+    filho = os.fork()
+    if not filho:
+        os.close(leitura)
+        sys.exit(abrir_janela(aviso))
+    os.close(aviso)
+    motivo = vigiar(filho, leitura)
+    if motivo:
+        print(f"A janela do BB Diag {motivo}. Abrindo o menu de terminal.", file=sys.stderr, flush=True)
+        os.execvp(MENU[0], MENU)
+
 
 if __name__ == "__main__":
-    sys.exit(Aplicativo().run([]))
+    main()

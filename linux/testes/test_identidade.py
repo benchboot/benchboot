@@ -27,7 +27,15 @@ class TestAtalhoEIcones(unittest.TestCase):
     def test_atalho_usa_o_icone_do_bb_diag_no_atalho_e_na_janela(self):
         atalho = (CHROOT / "etc/skel/Desktop/bb-diag.desktop").read_text(encoding="utf-8")
         self.assertIn("\nIcon=bb-diag\n", atalho)
-        self.assertIn("--icon bb-diag ", atalho)
+        terminal = (CHROOT / "usr/share/applications/bb-diag-terminal.desktop").read_text(encoding="utf-8")
+        self.assertIn("--icon bb-diag ", terminal)
+
+    def test_atalho_e_inicio_abrem_a_janela_e_o_menu_de_terminal_continua_no_menu(self):
+        atalho = CHROOT / "etc/skel/Desktop/bb-diag.desktop"
+        self.assertIn("\nExec=/usr/local/bin/bb-diag-janela\n", atalho.read_text(encoding="utf-8"))
+        self.assertEqual(atalho.read_bytes(), (CHROOT / "etc/xdg/autostart/bb-diag.desktop").read_bytes())
+        terminal = (CHROOT / "usr/share/applications/bb-diag-terminal.desktop").read_text(encoding="utf-8")
+        self.assertIn(" -x /usr/local/bin/bb-diag\n", terminal)
 
     def test_menu_de_aplicativos_tem_o_mesmo_atalho(self):
         self.assertEqual(

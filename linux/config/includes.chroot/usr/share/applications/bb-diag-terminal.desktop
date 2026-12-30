@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=BB Diag (terminal)
+Comment=Equipment check in a text menu, for when the window does not open
+Comment[pt]=Verificação do equipamento em menu de texto, para quando a janela não abre
+Exec=xfce4-terminal --maximize --title "BB Diag" --icon bb-diag -x /usr/local/bin/bb-diag
+Icon=bb-diag
+Terminal=false
+Categories=System;

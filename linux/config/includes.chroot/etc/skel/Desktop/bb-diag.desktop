@@ -1,8 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=BB Diag
-Comment=Testes de GPU, bateria, fonte e laudo do equipamento
-Exec=xfce4-terminal --maximize --title "BB Diag" --icon bb-diag -x /usr/local/bin/bb-diag
+Comment=Equipment check: disks, battery, video, load tests and reports
+Comment[pt]=Verificação do equipamento: discos, bateria, vídeo, testes com carga e laudos
+Exec=/usr/local/bin/bb-diag-janela
 Icon=bb-diag
 Terminal=false
 Categories=System;

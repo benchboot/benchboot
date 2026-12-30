@@ -3,6 +3,8 @@
 import itertools
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -474,6 +476,38 @@ class TestJanelaAberta(unittest.TestCase):
         janela = self.abrir()
         self.assertFalse([p.id for p in janela.verificacao.em_ordem() if p.tom == "bom"])
         self.assertEqual(len(janela.verificacao.prontas), len(modelo.ETAPAS))
+
+    def test_segunda_abertura_mostra_a_primeira_e_a_queda_abre_o_menu(self):
+        """O bb-diag-janela de verdade, numa sessão D-Bus só dele e sem o ajudante."""
+        copia = self.pasta / "local"
+        shutil.copytree(CHROOT / "usr/local", copia, ignore=shutil.ignore_patterns("__pycache__"))
+        for nome, corpo in (("sudo", "exit 1"), ("xfce4-terminal", f'echo "$*" >> "{self.pasta}/menu"')):
+            falso = copia / "bin" / nome
+            falso.write_text(f"#!/bin/sh\n{corpo}\n", encoding="utf-8")
+            falso.chmod(0o755)
+        lancador = [sys.executable, "-I", str(copia / "bin/bb-diag-janela")]
+        roteiro = """import os, signal, subprocess, sys, time
+from gi.repository import Gio, GLib
+primeira = subprocess.Popen(sys.argv[1:])
+onibus = Gio.bus_get_sync(Gio.BusType.SESSION)
+def aberta():
+    return onibus.call_sync("org.freedesktop.DBus", "/", "org.freedesktop.DBus", "NameHasOwner",
+                            GLib.Variant("(s)", ("com.benchboot.BBDiag",)), None, 0, -1, None)[0]
+prazo = time.monotonic() + 30
+while not aberta() and time.monotonic() < prazo:
+    time.sleep(.2)
+time.sleep(3)
+print("segunda", subprocess.call(sys.argv[1:]), "primeira", primeira.poll(), flush=True)
+print("menu", os.path.exists(os.environ["MENU"]), flush=True)
+filho = open(f"/proc/{primeira.pid}/task/{primeira.pid}/children").read().split()[0]
+os.kill(int(filho), signal.SIGSEGV)
+print("depois", primeira.wait(30), "menu", os.path.exists(os.environ["MENU"]), flush=True)
+"""
+        res = subprocess.run(["dbus-run-session", "--", sys.executable, "-c", roteiro, *lancador], text=True, capture_output=True,
+                             timeout=90, check=False, env={**os.environ, "PATH": f"{copia}/bin:{os.environ['PATH']}",
+                                                           "MENU": str(self.pasta / "menu")})
+        ditos = [linha for linha in res.stdout.splitlines() if linha.startswith(("segunda", "menu", "depois"))]
+        self.assertEqual(ditos, ["segunda 0 primeira None", "menu False", "depois 0 menu True"], res.stderr)
 
 
 if __name__ == "__main__":
